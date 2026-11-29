@@ -1,8 +1,8 @@
-/* HamzaEditz UI v7 — Apple Store glass theme (companion to hamza-ui.css v7).
-   The brand header lives ONLY on the tools page (home.html); tool pages
-   get no injected header/hero/footer. Full-screen app pages get one tiny
-   Home link. This script adds the theme fonts. (The v6 starfield was
-   retired in v7 — the light colour wash now lives in hamza-ui.css.) */
+/* HamzaEditz UI v8 — solid premium light theme (companion to hamza-ui.css v8),
+   same design system as dhunn.me. The brand header lives ONLY on the tools
+   page (home.html); tool pages get no injected header/hero/footer.
+   Full-screen app pages get one tiny Home link. This script adds the
+   theme fonts (Sora + Manrope + JetBrains Mono for mono accents). */
 (() => {
   const root = document.documentElement;
   root.dataset.theme = 'light';
@@ -22,7 +22,7 @@
     const p2 = document.createElement('link'); p2.rel = 'preconnect'; p2.href = 'https://fonts.gstatic.com'; p2.crossOrigin = '';
     const f = document.createElement('link');
     f.rel = 'stylesheet'; f.setAttribute('data-hz-fonts', '');
-    f.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap';
+    f.href = 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap';
     document.head.appendChild(p1); document.head.appendChild(p2); document.head.appendChild(f);
   }
 

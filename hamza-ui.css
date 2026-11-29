@@ -1,81 +1,77 @@
 /* ============================================================
-   HamzaEditz UI v7 — Apple Store glass theme, same design as
-   the Dhunn page: light iOS look (#f5f5f7), frosted-glass
-   cards (backdrop blur), sticky glass header, Apple blue
-   (#0071e3) pill buttons, SF-style typography.
+   HamzaEditz UI v8 — solid premium light theme, same design
+   system as dhunn.me (approved 2026-11-29): solid colours,
+   Sora headings + Manrope body, white cards with a soft
+   layered shadow on #F6F6F9, deep violet accent (#6D28D9).
+   No glass, no backdrop blur, no gradient washes.
    Shared by every page on hamzaeditz.tech
    ============================================================ */
 :root, :root[data-theme="dark"], :root[data-theme="light"]{
   color-scheme:light;
-  --hz-bg:#f5f5f7; --hz-bg2:#fbfbfd;
-  --hz-card:rgba(255,255,255,.85); --hz-card-solid:#ffffff; --hz-card-hover:rgba(255,255,255,.94);
-  --hz-fg:#1d1d1f; --hz-fg2:#3a3a3c; --hz-muted:#626267; --hz-muted2:#59595f; --hz-link:#0060c9;
-  --hz-line:rgba(0,0,0,.10); --hz-line2:rgba(0,0,0,.16);
-  --hz-accent:#0071e3; --hz-accent2:#0071e3; --hz-accent3:#0a84ff;
-  --hz-grad:linear-gradient(115deg,#0071e3,#0a84ff);
-  --hz-header:rgba(251,251,253,.72);
-  --hz-shadow:0 10px 34px rgba(31,38,135,.13);
-  --hz-input:rgba(255,255,255,.92);
-  --hz-chip:rgba(255,255,255,.85);
-  --hz-glass-brd:rgba(255,255,255,.65);
+  --hz-bg:#F6F6F9; --hz-bg2:#ffffff;
+  --hz-card:#ffffff; --hz-card-solid:#ffffff; --hz-card-hover:#ffffff;
+  --hz-fg:#1C1930; --hz-fg2:#3A3654; --hz-muted:#5E5A75; --hz-muted2:#59595F; --hz-link:#6D28D9;
+  --hz-line:#E9E7F2; --hz-line2:#D9D5E8;
+  --hz-accent:#6D28D9; --hz-accent2:#6D28D9; --hz-accent3:#7C3AED;
+  --hz-grad:#6D28D9;
+  --hz-header:#ffffff;
+  --hz-shadow:0 1px 2px rgba(23,16,45,.04),0 12px 32px rgba(23,16,45,.07);
+  --hz-input:#ffffff;
+  --hz-chip:#F1EAFB;
+  --hz-glass-brd:#E9E7F2;
+  --hz-font-head:"Sora","Segoe UI",system-ui,sans-serif;
+  --hz-font-body:"Manrope",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
 }
-html{background:#f5f5f7}
+html{background:#F6F6F9}
 html:not(.hz-app) body{
-  background-color:#f5f5f7!important;
-  background-image:
-    radial-gradient(560px 420px at 12% -6%,rgba(0,113,227,.20),transparent 65%),
-    radial-gradient(520px 420px at 96% 12%,rgba(175,82,222,.16),transparent 65%),
-    radial-gradient(640px 520px at 50% 108%,rgba(48,176,199,.15),transparent 65%),
-    linear-gradient(180deg,#fbfbfd,#f5f5f7)!important;
-  background-attachment:fixed!important;
+  background-color:#F6F6F9!important;
+  background-image:none!important;
   color:var(--hz-fg)!important;
-  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,"Segoe UI",Arial,sans-serif!important;
+  font-family:var(--hz-font-body)!important;
   -webkit-font-smoothing:antialiased;
   line-height:1.55;overflow-x:clip;
 }
 html:not(.hz-app) h1,html:not(.hz-app) h2,html:not(.hz-app) h3{
-  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif!important;
-  font-weight:700;letter-spacing:-.015em;color:var(--hz-fg);
+  font-family:var(--hz-font-head)!important;
+  font-weight:700;letter-spacing:-.02em;color:var(--hz-fg);
 }
-::selection{background:rgba(0,113,227,.25);color:#1d1d1f}
-*{scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.25) transparent}
+::selection{background:rgba(109,40,217,.18);color:#1C1930}
+*{scrollbar-width:thin;scrollbar-color:rgba(28,25,48,.28) transparent}
 ::-webkit-scrollbar{width:9px;height:9px}
-::-webkit-scrollbar-thumb{background:rgba(0,0,0,.22);border-radius:99px}
-:focus-visible{outline:2px solid rgba(0,113,227,.55);outline-offset:2px}
+::-webkit-scrollbar-thumb{background:rgba(28,25,48,.24);border-radius:99px}
+:focus-visible{outline:2px solid rgba(109,40,217,.55);outline-offset:2px}
 
-/* starfield retired in v7 — the soft colour wash (body background
-   above) replaces it. Kept selectors so any cached markup stays
-   invisible instead of flashing the old dark glows. */
+/* starfield + colour-wash glows retired — the solid ground
+   replaces them. Kept selectors so any cached markup stays
+   invisible instead of flashing the old glows. */
 #hz-stars{display:none!important}
-.hz-glow{position:fixed;border-radius:50%;filter:blur(120px);z-index:0;pointer-events:none;opacity:.5}
-.hz-glow-a{width:460px;height:460px;background:rgba(0,113,227,.16);top:-160px;left:-120px}
-.hz-glow-b{width:400px;height:400px;background:rgba(175,82,222,.14);bottom:-140px;right:-120px}
+.hz-glow{display:none!important}
 
 /* Legacy page variables — content pages only; full-screen app pages
    (hz-app) keep 100% of their own design system. */
 :root:not(.hz-app), :root:not(.hz-app)[data-theme="dark"], :root:not(.hz-app)[data-theme="light"]{
-  --bg-color:#f5f5f7; --bg:#f5f5f7; --background:#f5f5f7; --bg-dark:#f5f5f7;
-  --card-color:rgba(255,255,255,.85); --card-bg:rgba(255,255,255,.85); --surface:rgba(255,255,255,.85); --surface-color:rgba(255,255,255,.85);
-  --surface-hover:rgba(255,255,255,.94); --card-hover:rgba(255,255,255,.94);
-  --bg-light:rgba(255,255,255,.85); --bg-lighter:rgba(255,255,255,.94); --card-light:rgba(255,255,255,.85);
-  --text-color:#1d1d1f; --text:#1d1d1f; --fg:#1d1d1f; --text-main:#1d1d1f;
-  --text-muted:#626267; --text-second:#626267; --secondary-text:#626267; --muted:#626267; --text-secondary:#626267;
-  --accent:#0071e3; --accent-color:#0071e3; --primary:#0071e3; --primary-color:#0071e3;
-  --accent-grad:linear-gradient(115deg,#0071e3,#0a84ff);
-  --border:rgba(0,0,0,.10); --border-color:rgba(0,0,0,.10);
-  --line:rgba(0,0,0,.10); --line-subtle:rgba(0,0,0,.06);
-  --input-bg:rgba(255,255,255,.92);
-  --md-bg:#f5f5f7; --md-surface:rgba(255,255,255,.88); --md-surface-container:rgba(255,255,255,.82);
-  --md-on-surface:#1d1d1f; --md-on-surface-variant:#626267; --md-outline:rgba(0,0,0,.14);
-  --md-primary:#0071e3; --md-on-primary:#fff; --md-primary-container:rgba(0,113,227,.12);
+  --bg-color:#F6F6F9; --bg:#F6F6F9; --background:#F6F6F9; --bg-dark:#F6F6F9;
+  --card-color:#ffffff; --card-bg:#ffffff; --surface:#ffffff; --surface-color:#ffffff;
+  --surface-hover:#ffffff; --card-hover:#ffffff;
+  --bg-light:#ffffff; --bg-lighter:#ffffff; --card-light:#ffffff;
+  --text-color:#1C1930; --text:#1C1930; --fg:#1C1930; --text-main:#1C1930;
+  --text-muted:#5E5A75; --text-second:#5E5A75; --secondary-text:#5E5A75; --muted:#5E5A75; --text-secondary:#5E5A75;
+  --accent:#6D28D9; --accent-color:#6D28D9; --primary:#6D28D9; --primary-color:#6D28D9;
+  --accent-grad:#6D28D9;
+  --border:#E9E7F2; --border-color:#E9E7F2;
+  --line:#E9E7F2; --line-subtle:#EFEAFB;
+  --input-bg:#ffffff;
+  --md-bg:#F6F6F9; --md-surface:#ffffff; --md-surface-container:#ffffff;
+  --md-on-surface:#1C1930; --md-on-surface-variant:#5E5A75; --md-outline:#D9D5E8;
+  --md-primary:#6D28D9; --md-on-primary:#fff; --md-primary-container:#F1EAFB;
 }
 
-/* ---------- Header: light glass bar, hairline bottom ---------- */
-.hz-header{position:sticky;top:0;z-index:60;background:var(--hz-header);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-bottom:1px solid rgba(0,0,0,.06)}
+/* ---------- Header: solid white bar, hairline bottom ---------- */
+.hz-header{position:sticky;top:0;z-index:60;background:var(--hz-header);border-bottom:1px solid var(--hz-line);box-shadow:0 1px 2px rgba(23,16,45,.04)}
 .hz-header-in{max-width:920px;margin:0 auto;padding:11px 20px;display:flex;align-items:center;gap:16px}
-.hz-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--hz-fg);font-weight:600;font-size:1.02rem}
+.hz-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--hz-fg);font-weight:600;font-size:1.02rem;font-family:var(--hz-font-head)}
 .hz-brand svg{width:30px;height:30px;border-radius:8px;display:block}
-.hz-brand .hz-tag{font-size:.66rem;font-weight:700;color:var(--hz-accent);background:rgba(0,113,227,.10);border-radius:6px;padding:2.5px 6px;letter-spacing:.05em}
+.hz-brand .hz-tag{font-size:.66rem;font-weight:700;color:var(--hz-accent);background:var(--hz-chip);border-radius:6px;padding:2.5px 6px;letter-spacing:.05em}
 .hz-nav{margin-left:auto;display:flex;align-items:center;gap:20px}
 .hz-nav a{color:var(--hz-muted);text-decoration:none;font-weight:600;font-size:.9rem;display:inline-flex;align-items:center;min-height:44px}
 .hz-nav a:hover{color:var(--hz-accent)}
@@ -85,7 +81,7 @@ html:not(.hz-app) h1,html:not(.hz-app) h2,html:not(.hz-app) h3{
 
 /* ---------- Page head ---------- */
 .hz-hero{max-width:920px;margin:0 auto;padding:28px 20px 6px;display:flex;gap:16px;align-items:flex-start;position:relative;z-index:1}
-.hz-medal{width:64px;height:64px;flex:none;border-radius:18px;background:linear-gradient(135deg,var(--c1),var(--c2));display:grid;place-items:center;box-shadow:0 8px 22px rgba(31,38,135,.20)}
+.hz-medal{width:64px;height:64px;flex:none;border-radius:18px;background:var(--c1,#6D28D9);display:grid;place-items:center;box-shadow:0 8px 22px rgba(23,16,45,.18)}
 .hz-medal svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .hz-hero h1{font-size:1.45rem;line-height:1.2;margin:1px 0 0}
 .hz-hero .hz-eyebrow{color:var(--hz-link);font-weight:600;font-size:.86rem}
@@ -97,16 +93,16 @@ html:not(.hz-app) h1,html:not(.hz-app) h2,html:not(.hz-app) h3{
 .hz-foot{border-top:1px solid var(--hz-line);margin-top:44px}
 .hz-foot-in{max-width:920px;margin:0 auto;padding:20px 20px 28px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:center;color:var(--hz-muted);font-size:.8rem;text-align:center}
 .hz-foot a{color:var(--hz-link);text-decoration:none;font-weight:600;margin-left:14px}
-.hz-foot .hz-fbrand{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--hz-fg);font-size:.9rem}
+.hz-foot .hz-fbrand{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--hz-fg);font-size:.9rem;font-family:var(--hz-font-head)}
 .hz-foot .hz-fbrand svg{width:21px;height:21px;border-radius:6px}
 
 /* ---------- App pages: one tiny home link, nothing else ---------- */
-.hz-backlink{position:fixed;top:10px;left:10px;z-index:9999;display:inline-flex;align-items:center;gap:6px;background:rgba(251,251,253,.78);border:1px solid rgba(0,0,0,.08);color:var(--hz-fg);border-radius:999px;padding:7px 13px;font:600 .82rem -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(31,38,135,.14);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
+.hz-backlink{position:fixed;top:10px;left:10px;z-index:9999;display:inline-flex;align-items:center;gap:6px;background:#ffffff;border:1px solid var(--hz-line2);color:var(--hz-fg);border-radius:999px;padding:7px 13px;font:600 .82rem "Manrope",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(23,16,45,.10)}
 .hz-backlink:hover{color:var(--hz-accent)}
 
 /* ---------- Content skin (content pages only) ---------- */
 html:not(.hz-app) .container,html:not(.hz-app) .card,html:not(.hz-app) .box,html:not(.hz-app) .content,html:not(.hz-app) .panel,html:not(.hz-app) .wrapper{
-  background:var(--hz-card)!important;border:1px solid var(--hz-line2)!important;border-radius:20px!important;
+  background:var(--hz-card)!important;border:1px solid var(--hz-line)!important;border-radius:20px!important;
   box-shadow:var(--hz-shadow)!important;
   position:relative;z-index:1;
 }
@@ -118,20 +114,20 @@ html:not(.hz-app) input,html:not(.hz-app) textarea,html:not(.hz-app) select{
 html:not(.hz-app) input,html:not(.hz-app) select{min-height:44px}
 html:not(.hz-app) input::placeholder,html:not(.hz-app) textarea::placeholder{color:var(--hz-muted2)!important}
 html:not(.hz-app) input:focus,html:not(.hz-app) textarea:focus,html:not(.hz-app) select:focus{
-  border-color:var(--hz-accent)!important;box-shadow:0 0 0 3px rgba(0,113,227,.25)!important;outline:none!important;
+  border-color:var(--hz-accent)!important;box-shadow:0 0 0 3px rgba(109,40,217,.22)!important;outline:none!important;
 }
 html:not(.hz-app) button,html:not(.hz-app) .btn,html:not(.hz-app) a.button,html:not(.hz-app) input[type="submit"],html:not(.hz-app) input[type="button"]{
-  background:#0071e3!important;background-image:none!important;color:#fff!important;border:1px solid transparent!important;
-  border-radius:999px!important;font-weight:600!important;box-shadow:0 6px 16px rgba(0,113,227,.22)!important;animation:none!important;
+  background:#6D28D9!important;background-image:none!important;color:#fff!important;border:1px solid transparent!important;
+  border-radius:999px!important;font-weight:600!important;box-shadow:0 6px 16px rgba(109,40,217,.25)!important;animation:none!important;
 }
-html:not(.hz-app) button:hover,html:not(.hz-app) .btn:hover,html:not(.hz-app) a.button:hover,html:not(.hz-app) input[type="submit"]:hover{background:#0060c9!important}
-html:not(.hz-app) button:active,html:not(.hz-app) .btn:active,html:not(.hz-app) a.button:active,html:not(.hz-app) input[type="submit"]:active{background:#0057b8!important}
+html:not(.hz-app) button:hover,html:not(.hz-app) .btn:hover,html:not(.hz-app) a.button:hover,html:not(.hz-app) input[type="submit"]:hover{background:#5B21B6!important}
+html:not(.hz-app) button:active,html:not(.hz-app) .btn:active,html:not(.hz-app) a.button:active,html:not(.hz-app) input[type="submit"]:active{background:#4C1D95!important}
 html:not(.hz-app) a{color:var(--hz-link)}
 html:not(.hz-app) table{border-color:var(--hz-line)}
 html:not(.hz-app) th,html:not(.hz-app) td{border-color:var(--hz-line)}
 html:not(.hz-app) th{background:var(--hz-chip)}
 html:not(.hz-app) hr{border:none;border-top:1px solid var(--hz-line)}
-html:not(.hz-app) code,html:not(.hz-app) pre{background:rgba(255,255,255,.55)!important;color:var(--hz-fg)!important;border-radius:8px}
+html:not(.hz-app) code,html:not(.hz-app) pre{background:#F4F3F8!important;color:var(--hz-fg)!important;border-radius:8px}
 html:not(.hz-app) pre{border:1px solid var(--hz-line)}
 html:not(.hz-app) img,html:not(.hz-app) video{border-radius:12px;max-width:100%}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
