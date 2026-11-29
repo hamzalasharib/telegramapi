@@ -3,23 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dhunn — Music Player for Android</title>
-<meta name="description" content="Dhunn is a free offline music player for Android. It plays the music stored on your phone, with synced lyrics, an equalizer and YouTube Music search. No account required.">
+<title>Download Dhunn APK for Android — Free Music Player</title>
+<meta name="description" content="Download the Dhunn APK for Android. Dhunn is a free music player for the songs stored on your phone, with synced lyrics, an equalizer and YouTube search. Version 2.43.0, 12 MB, no account needed.">
 <link rel="canonical" href="https://dhunn.me/">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/jpeg" href="assets/icon.jpg">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dhunn">
-<meta property="og:title" content="Dhunn — Music Player for Android">
-<meta property="og:description" content="A free offline music player for Android. Synced lyrics, an equalizer and YouTube Music search. No account required.">
+<meta property="og:title" content="Download Dhunn APK for Android — Free Music Player">
+<meta property="og:description" content="A free music player for the songs on your phone. Synced lyrics, an equalizer and YouTube search. Version 2.43.0, 12 MB, no account needed.">
 <meta property="og:url" content="https://dhunn.me/">
 <meta property="og:image" content="https://dhunn.me/assets/hero.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Dhunn — Music Player for Android">
-<meta name="twitter:description" content="A free offline music player for Android. Synced lyrics, an equalizer and YouTube Music search. No account required.">
+<meta name="twitter:title" content="Download Dhunn APK for Android — Free Music Player">
+<meta name="twitter:description" content="A free music player for the songs on your phone. Synced lyrics, an equalizer and YouTube search. Version 2.43.0, 12 MB, no account needed.">
 <meta name="twitter:image" content="https://dhunn.me/assets/hero.jpg">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Dhunn","operatingSystem":"Android","applicationCategory":"MultimediaApplication","softwareVersion":"2.43.0","fileSize":"12 MB","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Hamza Shafiq"},"downloadUrl":"https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/dhunn/DHUNN-v2.43.0.apk","url":"https://dhunn.me/"}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Dhunn","operatingSystem":"Android","applicationCategory":"Music Player","softwareVersion":"2.43.0","fileSize":"12 MB","dateModified":"2026-11-28","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Hamza Shafiq"},"downloadUrl":"https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/dhunn/DHUNN-v2.43.0.apk","url":"https://dhunn.me/"}
 </script>
 <style>
 :root{
@@ -37,7 +37,7 @@ img{max-width:100%;display:block}
 a{color:var(--blue-d)}
 a:focus-visible,.btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
-/* Header */
+/* Top bar */
 header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line)}
 .hbar{display:flex;align-items:center;gap:12px;min-height:58px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:700;font-size:19px;letter-spacing:-.01em}
@@ -53,23 +53,33 @@ nav a.nl:hover{text-decoration:underline}
 .btn:hover{background:var(--blue-d)} .btn:active{background:var(--blue-a)}
 .btn svg{flex:0 0 auto}
 .btn.small{min-height:44px;padding:0 18px;font-size:15px}
-.btn.big{min-height:50px;padding:0 28px;font-size:17px}
+.btn.big{min-height:54px;padding:0 34px;font-size:17px}
 .btn.plain{background:#fff;color:var(--blue-d);border:1px solid #c9c9cd}
 .btn.plain:hover{background:#f5f5f7}
-/* Hero */
-.hero{padding:64px 0 52px}
-.hero .appicon{width:76px;height:76px;border-radius:18px;border:1px solid var(--line)}
-.hero h1{font-size:44px;line-height:1.1;letter-spacing:-.025em;font-weight:700;margin-top:22px}
-.hero .pitch{font-size:20px;color:var(--mut);max-width:560px;margin-top:12px;letter-spacing:-.01em}
-.hero .cta{margin-top:28px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.hero .facts{margin-top:18px;color:var(--faint);font-size:14px}
-.heroshot{margin-top:44px;border:1px solid var(--line);border-radius:12px;overflow:hidden;max-width:100%}
+/* App header card */
+.apphead{padding:40px 0 0}
+.appcard{border:1px solid var(--line);border-radius:16px;padding:26px}
+.appcard .top{display:flex;gap:20px;align-items:center}
+.appcard .appicon{width:92px;height:92px;border-radius:20px;border:1px solid var(--line);flex:0 0 auto}
+.appcard h1{font-size:34px;line-height:1.1;letter-spacing:-.02em;font-weight:700}
+.appcard .dev{color:var(--mut);font-size:16px;margin-top:4px}
+.appcard .tag{color:var(--mut);font-size:15px;margin-top:8px;max-width:520px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:0 32px;margin-top:24px;border-top:1px solid var(--line)}
+.fact{padding:13px 0 11px;border-bottom:1px solid var(--line)}
+.fact .fl{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--faint)}
+.fact .fv{font-size:16px;font-weight:600;margin-top:2px}
+.dlblock{margin-top:26px}
+.dlblock .note{color:var(--faint);font-size:14px;margin-top:10px}
+.heroshot{margin-top:36px;border:1px solid var(--line);border-radius:12px;overflow:hidden;max-width:100%}
 .heroshot picture{display:block}
 .heroshot img{width:100%;height:auto;aspect-ratio:16/9}
 /* Sections */
 section{padding:52px 0;border-top:1px solid var(--line)}
+section.first{border-top:0}
 h2{font-size:27px;letter-spacing:-.02em;font-weight:700}
-.sub{color:var(--mut);max-width:620px;margin-top:8px;font-size:16px}
+.sub{color:var(--mut);max-width:640px;margin-top:8px;font-size:16px}
+.intro p{color:var(--mut);font-size:16.5px;max-width:680px;margin-top:14px}
+.intro p:first-of-type{margin-top:16px}
 /* Features */
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 48px;margin-top:12px}
 .fitem{display:flex;gap:14px;padding:20px 0;border-bottom:1px solid var(--line)}
@@ -96,6 +106,11 @@ h2{font-size:27px;letter-spacing:-.02em;font-weight:700}
 .step .n{flex:0 0 auto;width:30px;height:30px;border:1.5px solid var(--ink);border-radius:50%;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;margin-top:2px}
 .step h3{font-size:16px;font-weight:600}
 .step p{color:var(--mut);font-size:15px;margin-top:2px;max-width:560px}
+/* FAQ */
+.faq{margin-top:12px}
+.faq .q{padding:20px 0;border-bottom:1px solid var(--line)}
+.faq h3{font-size:16.5px;font-weight:600;letter-spacing:-.01em}
+.faq p{color:var(--mut);font-size:15.5px;margin-top:4px;max-width:640px}
 /* Support */
 .support p{color:var(--mut);margin-top:8px;max-width:560px;font-size:16px}
 .support .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
@@ -107,10 +122,13 @@ footer a{color:var(--blue-d);text-decoration:none}
 footer a:hover{text-decoration:underline}
 @media (max-width:700px){
   .grid{grid-template-columns:1fr}
-  .hero{padding:44px 0 40px}
-  .hero h1{font-size:36px}
-  .hero .pitch{font-size:18px}
-  .heroshot{border:0;border-radius:0;overflow:visible;margin-top:36px}
+  .facts{grid-template-columns:1fr 1fr}
+  .appcard{padding:20px}
+  .appcard .top{gap:16px}
+  .appcard .appicon{width:72px;height:72px;border-radius:16px}
+  .appcard h1{font-size:28px}
+  .dlblock .btn.big{width:100%}
+  .heroshot{border:0;border-radius:0;overflow:visible;margin-top:32px}
   .heroshot picture{display:block}
   .heroshot img{display:block;width:300px;height:auto;aspect-ratio:760/1351;margin-left:auto;margin-right:auto;border:1px solid var(--line);border-radius:16px}
   nav a.nl{display:none}
@@ -127,90 +145,45 @@ footer a:hover{text-decoration:underline}
       <a class="nl" href="#features">Features</a>
       <a class="nl" href="#screenshots">Screenshots</a>
       <a class="nl" href="#whatsnew">What's New</a>
-      <a class="nl" href="#support">Support</a>
+      <a class="nl" href="#faq">FAQ</a>
       <a class="btn small" href="https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/dhunn/DHUNN-v2.43.0.apk">Download</a>
     </nav>
   </div>
 </header>
 
 <main>
-  <div class="wrap hero">
-    <img class="appicon" src="assets/icon.jpg" alt="Dhunn app icon">
-    <h1>Dhunn</h1>
-    <p class="pitch">A free music player for the songs stored on your phone. No account, no sign-up.</p>
-    <div class="cta">
-      <a class="btn big" href="https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/dhunn/DHUNN-v2.43.0.apk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Download for Android</a>
+  <div class="wrap apphead" id="download">
+    <div class="appcard">
+      <div class="top">
+        <img class="appicon" src="assets/icon.jpg" alt="Dhunn app icon">
+        <div>
+          <h1>Dhunn</h1>
+          <p class="dev">by Hamza Shafiq</p>
+          <p class="tag">A free music player for the songs stored on your phone. No account, no sign-up.</p>
+        </div>
+      </div>
+      <div class="facts">
+        <div class="fact"><div class="fl">Version</div><div class="fv">2.43.0</div></div>
+        <div class="fact"><div class="fl">Size</div><div class="fv">12 MB</div></div>
+        <div class="fact"><div class="fl">Updated</div><div class="fv">28 November 2026</div></div>
+        <div class="fact"><div class="fl">Requires Android</div><div class="fv">7.0 and up</div></div>
+        <div class="fact"><div class="fl">Category</div><div class="fv">Music Player</div></div>
+        <div class="fact"><div class="fl">Price</div><div class="fv">Free</div></div>
+      </div>
     </div>
-    <p class="facts">Version 2.43.0 &middot; 12 MB &middot; Android &middot; Free</p>
+    <div class="dlblock">
+      <a class="btn big" href="https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/dhunn/DHUNN-v2.43.0.apk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Download APK</a>
+      <p class="note">Version 2.43.0 &middot; 12 MB &middot; APK file for Android</p>
+    </div>
     <div class="heroshot"><picture><source media="(max-width:700px)" srcset="assets/shot-1.jpg"><img src="assets/hero.jpg" alt="Dhunn music player artwork"></picture></div>
   </div>
 
-  <section id="features">
-    <div class="wrap">
-      <h2>Features</h2>
-      <p class="sub">Dhunn is built around the music already on your device. Most features work without an internet connection.</p>
-      <div class="grid">
-        <div class="fitem">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-          <div><h3>Offline playback</h3><p>Plays the audio files stored on your phone, with playlists and liked songs.</p></div>
-        </div>
-        <div class="fitem">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
-          <div><h3>Synced lyrics</h3><p>Lyrics scroll in time with the song. Downloaded lyrics are stored on the phone and work offline.</p></div>
-        </div>
-        <div class="fitem">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
-          <div><h3>Roman lyrics and translation</h3><p>Lyrics can be shown in Roman script with a translation, fetched from several sources.</p></div>
-        </div>
-        <div class="fitem">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9.5 5 2.5-5 2.5z"/></svg>
-          <div><h3>YouTube Music search</h3><p>Search YouTube Music from inside the app. Songs play in the official YouTube player.</p></div>
-        </div>
-        <div class="fitem">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M2 14h4"/><path d="M10 8h4"/><path d="M18 16h4"/></svg>
-          <div><h3>Equalizer and AutoEQ</h3><p>Equalizer with your own saved presets, bass boost and AutoEQ profiles for popular headphones.</p></div>
-        </div>
-        <div class="fitem">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
-          <div><h3>Album art designs</h3><p>A choice of animated album-art designs for the player screen, with HD covers fetched automatically.</p></div>
-        </div>
-        <div class="fitem">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
-          <div><h3>Music Report</h3><p>Your total plays, listening time, top songs and top artists, counted on the device.</p></div>
-        </div>
-        <div class="fitem">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="m4 4 5 5"/></svg>
-          <div><h3>Today's Mix</h3><p>A playlist generated each day from your listening, shown on the Home screen.</p></div>
-        </div>
-        <div class="fitem">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-          <div><h3>Ringtone maker</h3><p>Trim part of a song and set it as your ringtone, from the song menu.</p></div>
-        </div>
-        <div class="fitem">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <div><h3>Duplicates cleaner</h3><p>Finds duplicate songs in your library and removes them in one pass.</p></div>
-        </div>
-        <div class="fitem">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></svg>
-          <div><h3>Share card</h3><p>Creates an image card for a song, sized for status and stories.</p></div>
-        </div>
-        <div class="fitem">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
-          <div><h3>Resumable downloads</h3><p>Cover and lyrics downloads run in the background and resume after interruptions.</p></div>
-        </div>
-        <div class="fitem">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16.1A5 5 0 0 1 5.9 20"/><path d="M2 12.05A9 9 0 0 1 9.95 20"/><path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><path d="M2 20h.01"/></svg>
-          <div><h3>Cast to TV</h3><p>Plays your music on a TV over your home network using DLNA.</p></div>
-        </div>
-        <div class="fitem">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg>
-          <div><h3>Playlist import</h3><p>Imports playlists from other apps and matches them to songs in your library.</p></div>
-        </div>
-        <div class="fitem">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <div><h3>Privacy</h3><p>No account and no tracking. Your library and listening data stay on your phone.</p></div>
-        </div>
-      </div>
+  <section class="first">
+    <div class="wrap intro">
+      <h2>About Dhunn</h2>
+      <p>Dhunn is a music player for Android that plays the songs stored on your phone. When you first open it, it reads your music library and arranges it by song, artist and album, with playlists and a favourites list on top.</p>
+      <p>Lyrics are a central part of the app. Dhunn fetches lyrics that scroll in time with the song, can show them in Roman script, and can translate them. A multi-band equalizer with AutoEQ profiles, a ringtone maker and a report of your listening are also built in.</p>
+      <p>You can search YouTube Music from inside the app as well; those songs play in the official YouTube player. Dhunn is free and works without an account, and your music and listening data stay on your phone.</p>
     </div>
   </section>
 
@@ -228,10 +201,87 @@ footer a:hover{text-decoration:underline}
     </div>
   </section>
 
+  <section id="features">
+    <div class="wrap">
+      <h2>Features</h2>
+      <p class="sub">Most of Dhunn works on the music already on your device, so it does not need an internet connection for everyday listening.</p>
+      <div class="grid">
+        <div class="fitem">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <div><h3>Offline playback</h3><p>Plays the audio files stored on your phone, with playlists, favourites and a play queue. No connection needed.</p></div>
+        </div>
+        <div class="fitem">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
+          <div><h3>Synced lyrics</h3><p>Lyrics scroll in time with the song. Once fetched, they are stored on the phone and keep working offline.</p></div>
+        </div>
+        <div class="fitem">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+          <div><h3>Roman lyrics and translation</h3><p>Lyrics can be read in Roman script, with a translation shown alongside, gathered from several sources.</p></div>
+        </div>
+        <div class="fitem">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M2 14h4"/><path d="M10 8h4"/><path d="M18 16h4"/></svg>
+          <div><h3>Equalizer and AutoEQ</h3><p>A multi-band equalizer with your own saved presets and bass boost, plus AutoEQ profiles made for popular headphones.</p></div>
+        </div>
+        <div class="fitem">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9.5 5 2.5-5 2.5z"/></svg>
+          <div><h3>YouTube in the official player</h3><p>Search YouTube Music from inside Dhunn. Songs open in the official YouTube player, inside the app.</p></div>
+        </div>
+        <div class="fitem">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg>
+          <div><h3>Playlist import</h3><p>Bring playlists over from other apps; Dhunn matches the entries to songs in your library where it can.</p></div>
+        </div>
+        <div class="fitem">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16.1A5 5 0 0 1 5.9 20"/><path d="M2 12.05A9 9 0 0 1 9.95 20"/><path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><path d="M2 20h.01"/></svg>
+          <div><h3>Cast to TV</h3><p>Send your music to a TV on your home network using DLNA casting.</p></div>
+        </div>
+        <div class="fitem">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+          <div><h3>Downloads that resume</h3><p>Cover art and lyrics download in the background. If a download is interrupted, it continues from where it stopped.</p></div>
+        </div>
+        <div class="fitem">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <div><h3>Ringtone maker</h3><p>Cut a section of a song and set it as your ringtone, straight from the song menu.</p></div>
+        </div>
+        <div class="fitem">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <div><h3>Duplicates cleanup</h3><p>Finds songs that appear more than once in your library and removes the extra copies in one pass.</p></div>
+        </div>
+        <div class="fitem">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></svg>
+          <div><h3>Share card</h3><p>Turns a song into an image card, sized for a status or story.</p></div>
+        </div>
+        <div class="fitem">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="m4 4 5 5"/></svg>
+          <div><h3>Today's Mix</h3><p>A fresh playlist built each day from what you have been listening to, shown on the Home screen.</p></div>
+        </div>
+        <div class="fitem">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+          <div><h3>Music Report</h3><p>Your total plays, listening time, top songs and top artists. It is counted on the device, not uploaded.</p></div>
+        </div>
+        <div class="fitem">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2 6.3-6.4 2.1 2-6.3z"/></svg>
+          <div><h3>Animated nav icons</h3><p>The Home, Search and Library icons animate as you move around the app. The animation can be switched off in Settings.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <h2>How to install</h2>
+      <div class="steps">
+        <div class="step"><div class="n">1</div><div><h3>Download the APK</h3><p>Tap the Download APK button at the top of this page and wait for the 12 MB file to finish.</p></div></div>
+        <div class="step"><div class="n">2</div><div><h3>Open the file</h3><p>Open the downloaded file from your browser's downloads list or your file manager.</p></div></div>
+        <div class="step"><div class="n">3</div><div><h3>Allow the install</h3><p>If Android asks, allow "Install unknown apps" for your browser once, then tap Install.</p></div></div>
+        <div class="step"><div class="n">4</div><div><h3>Open Dhunn</h3><p>Open Dhunn and allow the Music and audio permission, so the app can read the songs on your phone.</p></div></div>
+      </div>
+    </div>
+  </section>
+
   <section id="whatsnew">
     <div class="wrap">
-      <h2>What's new</h2>
-      <p class="sub">The app tells you when a new version is available to download.</p>
+      <h2>What's New</h2>
+      <p class="sub">Recent versions, newest first. The app also tells you in Dhunn when a new version is ready.</p>
       <div class="rel">
         <div class="rh"><span class="rv">Version 2.43.0</span><span class="latest">Latest</span><span class="rd">28 November 2026</span></div>
         <ul>
@@ -265,16 +315,29 @@ footer a:hover{text-decoration:underline}
           <li>More lyrics sources</li>
         </ul>
       </div>
+      <div class="rel">
+        <div class="rh"><span class="rv">Version 2.39.0</span><span class="rd">18 November 2026</span></div>
+        <ul>
+          <li>Song delete fixed: one confirmation only, with a "Delete songs directly" option in Settings</li>
+          <li>Delete now works from the Now Playing menu too</li>
+          <li>Search history keeps only your finished searches</li>
+          <li>New update popup with a clear Download button</li>
+          <li>Live lyrics show on the lock screen while a song plays</li>
+        </ul>
+      </div>
     </div>
   </section>
 
-  <section id="install">
+  <section id="faq">
     <div class="wrap">
-      <h2>How to install</h2>
-      <div class="steps">
-        <div class="step"><div class="n">1</div><div><h3>Download</h3><p>Tap Download and wait for the 12 MB APK file to finish downloading.</p></div></div>
-        <div class="step"><div class="n">2</div><div><h3>Install</h3><p>Open the downloaded file. If Android asks, allow "Install unknown apps" for your browser once, then tap Install.</p></div></div>
-        <div class="step"><div class="n">3</div><div><h3>Open Dhunn</h3><p>Allow the Music and audio permission. Your library is added automatically.</p></div></div>
+      <h2>FAQ</h2>
+      <div class="faq">
+        <div class="q"><h3>Is Dhunn free?</h3><p>Yes. Dhunn is free to download and use, and there is no paid version.</p></div>
+        <div class="q"><h3>Does Dhunn work offline?</h3><p>Yes. Songs stored on your phone play without a connection, and lyrics and covers fetched earlier are kept on the device. Searching YouTube and fetching new lyrics or covers need the internet.</p></div>
+        <div class="q"><h3>Do YouTube songs play inside the app?</h3><p>Yes. YouTube Music songs open in the official YouTube player inside Dhunn, so you stay in the app while they play.</p></div>
+        <div class="q"><h3>Does Dhunn need an account?</h3><p>No. There is no sign-up and no login. Your library and listening history stay on your phone.</p></div>
+        <div class="q"><h3>How do I update Dhunn?</h3><p>Dhunn shows a notice in the app when a new version is out. Download the new APK from this page and install it over the old one — your library and settings are kept.</p></div>
+        <div class="q"><h3>What does Dhunn need to run?</h3><p>An Android phone on Android 7.0 or newer, and the Music and audio permission so it can read the songs stored on your device.</p></div>
       </div>
     </div>
   </section>
