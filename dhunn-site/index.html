@@ -65,12 +65,11 @@ nav a.nl:hover{color:var(--ink);text-decoration:none}
 .btn.plain{background:#fff;color:var(--accent);border:1px solid var(--line2);box-shadow:0 1px 2px rgba(23,16,45,.04)}
 .btn.plain:hover{background:#F6F2FD}
 /* App header card */
-.apphead{position:relative;z-index:0;padding:54px 0 62px}
-.apphead::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);background:var(--band);z-index:-1}
+.apphead{background:var(--band);padding:54px 0 62px}
 .appcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:36px 30px 30px;text-align:center;box-shadow:var(--shadow-card),0 24px 56px rgba(23,16,45,.06)}
 .appcard .top{display:flex;flex-direction:column;gap:16px;align-items:center}
 .appcard .appicon{width:96px;height:96px;border-radius:22px;border:1px solid var(--line);flex:0 0 auto;box-shadow:0 14px 30px rgba(23,16,45,.16)}
-.appcard h1{font-size:42px;line-height:1.05;letter-spacing:-.025em;font-weight:800}
+.appcard h1{font-size:clamp(32px,9vw,42px);line-height:1.05;letter-spacing:-.025em;font-weight:800}
 .appcard .dev{color:var(--accent-l);font-size:16px;margin-top:5px;font-weight:500}
 .appcard .tag{color:var(--mut);font-size:16px;margin:10px auto 0;max-width:520px}
 .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:0 32px;margin-top:28px;border-top:1px solid var(--line)}
@@ -85,7 +84,7 @@ nav a.nl:hover{color:var(--ink);text-decoration:none}
 /* Sections */
 section{padding:64px 0;border-top:1px solid var(--line)}
 section.first{border-top:0}
-h2{font-size:29px;letter-spacing:-.02em;font-weight:750;text-align:center;color:var(--ink)}
+h2{font-size:clamp(24px,6vw,29px);letter-spacing:-.02em;font-weight:750;text-align:center;color:var(--ink)}
 .sub{color:var(--mut);max-width:640px;margin:10px auto 0;font-size:16.5px;text-align:center}
 .intro{text-align:center}
 .intro p{color:var(--mut);font-size:16.5px;max-width:680px;margin:14px auto 0}
@@ -124,7 +123,7 @@ h2{font-size:29px;letter-spacing:-.02em;font-weight:750;text-align:center;color:
 /* FAQ */
 .faq{margin-top:14px}
 .faq .q{padding:22px 0;border-bottom:1px solid var(--line)}
-.faq summary{font-size:16.5px;font-weight:600;letter-spacing:-.01em;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:center;gap:16px;min-height:28px;text-align:center;color:var(--ink)}
+.faq summary{font-size:16.5px;font-weight:600;letter-spacing:-.01em;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:center;gap:16px;min-height:44px;text-align:center;color:var(--ink)}
 .faq summary::-webkit-details-marker{display:none}
 .faq summary:focus-visible{outline:2px solid var(--accent-l);outline-offset:2px}
 .faq summary::after{content:"";flex:0 0 auto;width:9px;height:9px;border-right:2px solid var(--faint);border-bottom:2px solid var(--faint);transform:rotate(45deg);transition:transform .25s ease;margin-right:4px}
@@ -152,21 +151,23 @@ footer a:hover{text-decoration:underline}
 .js .rv{opacity:0;transform:translateY(14px);transition:opacity .5s ease-out,transform .5s ease-out}
 .js .rv.in{opacity:1;transform:none}
 @media (max-width:700px){
-  .grid{grid-template-columns:1fr}
-  .facts{grid-template-columns:1fr 1fr}
   .apphead{padding-top:36px;padding-bottom:48px}
   .appcard{padding:26px 20px 22px}
   .appcard .top{gap:16px}
   .appcard .appicon{width:76px;height:76px;border-radius:18px}
-  .appcard h1{font-size:34px}
-  h2{font-size:26px}
   section{padding:52px 0}
   .dlblock .btn.big{width:100%}
   .heroshot{border:0;border-radius:0;overflow:visible;margin-top:38px;box-shadow:none;max-width:100%}
   .heroshot picture{display:block}
-  .heroshot img{display:block;width:300px;height:auto;aspect-ratio:760/1351;margin-left:auto;margin-right:auto;border:1px solid var(--line);border-radius:24px;box-shadow:0 24px 48px rgba(23,16,45,.18)}
+  .heroshot img{display:block;width:min(300px,100%);height:auto;aspect-ratio:760/1351;margin-left:auto;margin-right:auto;border:1px solid var(--line);border-radius:24px;box-shadow:0 24px 48px rgba(23,16,45,.18)}
   nav a.nl{display:none}
   .shots figure,.shots img{width:176px} .shots img{height:313px}
+}
+@media (max-width:639.98px){
+  .facts{grid-template-columns:repeat(2,1fr);gap:0 18px}
+}
+@media (max-width:719.98px){
+  .grid{grid-template-columns:1fr;max-width:600px;margin-inline:auto}
 }
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
@@ -195,7 +196,8 @@ footer a:hover{text-decoration:underline}
 </header>
 
 <main>
-  <div class="wrap apphead" id="download">
+  <div class="apphead" id="download">
+   <div class="wrap">
     <div class="appcard">
       <div class="top">
         <img class="appicon" src="assets/icon.jpg" alt="Dhunn app icon">
@@ -219,6 +221,7 @@ footer a:hover{text-decoration:underline}
       <p class="note">Version 2.43.0 &middot; 12 MB &middot; APK file for Android</p>
     </div>
     <div class="heroshot"><picture><source media="(max-width:700px)" srcset="assets/shot-1.jpg"><img src="assets/hero.jpg" alt="Dhunn music player artwork"></picture></div>
+   </div>
   </div>
 
   <section class="first">
