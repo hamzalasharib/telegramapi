@@ -24,7 +24,7 @@
 <style>
 :root{
   --bg:#ffffff; --ink:#1d1d1f; --mut:#5f5f64; --faint:#86868b;
-  --blue:#0071e3; --blue-d:#0060c9; --blue-a:#0057b8;
+  --blue:#0071e3; --blue-d:#0060c9; --blue-a:#0057b8; --accent:#0071e3;
   --line:#e6e6e9; --max:980px;
 }
 *{margin:0;padding:0;box-sizing:border-box}
@@ -101,6 +101,8 @@ h2{font-size:27px;letter-spacing:-.02em;font-weight:700}
 .rel .rv{font-size:17px;font-weight:700}
 .rel .rd{color:var(--faint);font-size:14px}
 .rel .latest{color:var(--blue-d);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.rel.rel-latest{border:2px solid var(--accent);border-radius:14px;padding:18px;margin-top:20px;background:var(--bg)}
+.rel-latest .latest{border:1.5px solid var(--accent);color:var(--accent);background:transparent;border-radius:999px;padding:2px 10px}
 .rel ul{margin:10px 0 0 18px;color:var(--mut);font-size:15px}
 .rel li{margin:4px 0}
 /* Install steps */
@@ -309,7 +311,7 @@ footer a:hover{text-decoration:underline}
     <div class="wrap">
       <h2>What's New</h2>
       <p class="sub">Recent versions, newest first. The app also tells you in Dhunn when a new version is ready.</p>
-      <div class="rel">
+      <div class="rel rel-latest">
         <div class="rh"><span class="rv">Version 2.43.0</span><span class="latest">Latest</span><span class="rd">28 November 2026</span></div>
         <ul>
           <li>Music Report: total plays, listening time, your top songs and top artists, on the Home screen</li>
