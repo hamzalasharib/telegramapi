@@ -6,7 +6,7 @@
 <title>Download Dhunn APK for Android — Free Music Player</title>
 <meta name="description" content="Download the Dhunn APK for Android. Dhunn is a free music player for the songs stored on your phone, with synced lyrics, an equalizer and YouTube search. Version 2.43.0, 12 MB, no account needed.">
 <link rel="canonical" href="https://dhunn.me/">
-<meta name="theme-color" content="#0C0A13">
+<meta name="theme-color" content="#F6F6F9">
 <link rel="icon" type="image/jpeg" href="assets/icon.jpg">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dhunn">
@@ -23,10 +23,11 @@
 </script>
 <style>
 :root{
-  --bg:#0C0A13; --card:#17131F; --card2:#1E1929;
-  --ink:#F5F3FA; --mut:#C9C4D6; --faint:#8E88A3;
-  --accent:#8B5CF6; --accent-l:#A78BFA; --accent-d:#7C4DEF; --accent-a:#6D28D9;
-  --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.13);
+  --bg:#F6F6F9; --card:#FFFFFF; --card2:#F4F1FC; --band:#EFEAFB;
+  --ink:#1C1930; --mut:#5E5A75; --faint:#8B87A0;
+  --accent:#6D28D9; --accent-l:#6D28D9; --accent-i:#7C3AED; --accent-d:#5B21B6; --accent-a:#4C1D95;
+  --line:#E9E7F2; --line2:#DDD8EE;
+  --shadow-card:0 1px 2px rgba(23,16,45,.04),0 12px 32px rgba(23,16,45,.07);
   --max:980px;
 }
 *{margin:0;padding:0;box-sizing:border-box}
@@ -35,14 +36,14 @@ body{
   background:var(--bg); color:var(--ink); line-height:1.55;
   -webkit-font-smoothing:antialiased; overflow-x:clip;
 }
-::selection{background:rgba(139,92,246,.45);color:#fff}
+::selection{background:rgba(109,40,217,.16);color:var(--ink)}
 img{max-width:100%;display:block}
 a{color:var(--accent-l)}
 a:focus-visible,.btn:focus-visible{outline:2px solid var(--accent-l);outline-offset:2px}
 .wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
 /* Top bar */
-header{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
-header::after{content:"";position:absolute;inset:0;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;transition:opacity .25s ease;pointer-events:none}
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);border-bottom:1px solid var(--line)}
+header::after{content:"";position:absolute;inset:0;box-shadow:0 10px 30px rgba(23,16,45,.10);opacity:0;transition:opacity .25s ease;pointer-events:none}
 header.scrolled::after{opacity:1}
 .hbar{display:flex;align-items:center;gap:12px;min-height:60px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:700;font-size:19px;letter-spacing:-.01em}
@@ -54,20 +55,21 @@ nav a.nl:hover{color:var(--ink);text-decoration:none}
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
   background:var(--accent);color:#fff;text-decoration:none;font-weight:600;
   border-radius:999px;padding:0 22px;min-height:44px;font-size:16px;border:0;cursor:pointer;
-  box-shadow:0 10px 28px rgba(139,92,246,.28);
+  box-shadow:0 10px 26px rgba(109,40,217,.25);
   transition:background .18s ease,transform .15s ease,box-shadow .18s ease;
 }
 .btn:hover{background:var(--accent-d)} .btn:active{background:var(--accent-a);transform:scale(.98)}
 .btn svg{flex:0 0 auto}
 .btn.small{min-height:44px;padding:0 18px;font-size:15px}
 .btn.big{min-height:56px;padding:0 38px;font-size:17.5px;letter-spacing:.01em}
-.btn.plain{background:var(--card2);color:var(--ink);border:1px solid var(--line2);box-shadow:none}
-.btn.plain:hover{background:#262036}
+.btn.plain{background:#fff;color:var(--accent);border:1px solid var(--line2);box-shadow:0 1px 2px rgba(23,16,45,.04)}
+.btn.plain:hover{background:#F6F2FD}
 /* App header card */
-.apphead{padding:56px 0 0}
-.appcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:36px 30px 30px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.apphead{position:relative;z-index:0;padding:54px 0 62px}
+.apphead::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);background:var(--band);z-index:-1}
+.appcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:36px 30px 30px;text-align:center;box-shadow:var(--shadow-card),0 24px 56px rgba(23,16,45,.06)}
 .appcard .top{display:flex;flex-direction:column;gap:16px;align-items:center}
-.appcard .appicon{width:96px;height:96px;border-radius:22px;border:1px solid var(--line2);flex:0 0 auto;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.appcard .appicon{width:96px;height:96px;border-radius:22px;border:1px solid var(--line);flex:0 0 auto;box-shadow:0 14px 30px rgba(23,16,45,.16)}
 .appcard h1{font-size:42px;line-height:1.05;letter-spacing:-.025em;font-weight:800}
 .appcard .dev{color:var(--accent-l);font-size:16px;margin-top:5px;font-weight:500}
 .appcard .tag{color:var(--mut);font-size:16px;margin:10px auto 0;max-width:520px}
@@ -77,30 +79,30 @@ nav a.nl:hover{color:var(--ink);text-decoration:none}
 .fact .fv{font-size:16.5px;font-weight:600;margin-top:3px;color:var(--ink)}
 .dlblock{margin-top:30px;text-align:center}
 .dlblock .note{color:var(--faint);font-size:14px;margin-top:12px}
-.heroshot{margin:48px auto 0;max-width:880px;border:1px solid var(--line2);border-radius:20px;overflow:hidden;box-shadow:0 34px 90px rgba(0,0,0,.6),0 0 100px rgba(139,92,246,.16)}
+.heroshot{margin:48px auto 0;max-width:880px;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 1px 2px rgba(23,16,45,.05),0 28px 60px rgba(23,16,45,.14)}
 .heroshot picture{display:block}
 .heroshot img{width:100%;height:auto;aspect-ratio:16/9}
 /* Sections */
 section{padding:64px 0;border-top:1px solid var(--line)}
 section.first{border-top:0}
-h2{font-size:31px;letter-spacing:-.02em;font-weight:750;text-align:center;color:var(--ink)}
+h2{font-size:29px;letter-spacing:-.02em;font-weight:750;text-align:center;color:var(--ink)}
 .sub{color:var(--mut);max-width:640px;margin:10px auto 0;font-size:16.5px;text-align:center}
 .intro{text-align:center}
 .intro p{color:var(--mut);font-size:16.5px;max-width:680px;margin:14px auto 0}
 .intro p:first-of-type{margin-top:18px}
 /* Features */
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 48px;margin-top:16px}
-.fitem{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:24px 0;border-bottom:1px solid var(--line)}
-.fitem .ic{flex:0 0 auto;width:26px;height:26px;color:var(--accent-l)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}
+.fitem{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:26px 20px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-card)}
+.fitem .ic{flex:0 0 auto;width:26px;height:26px;color:var(--accent-i)}
 .fitem h3{font-size:16.5px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
 .fitem p{color:var(--mut);font-size:15px;margin-top:2px;max-width:400px}
 /* Screenshots */
 .shots{display:flex;gap:16px;overflow-x:auto;padding:32px 2px 12px;scroll-snap-type:x proximity;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
 .shots::-webkit-scrollbar{height:8px}
-.shots::-webkit-scrollbar-thumb{background:#2A2438;border-radius:99px}
+.shots::-webkit-scrollbar-thumb{background:#D9D3EC;border-radius:99px}
 .shots::-webkit-scrollbar-track{background:transparent}
 .shots figure{flex:0 0 auto;width:200px;scroll-snap-align:start}
-.shots img{width:200px;height:356px;object-fit:cover;border-radius:16px;border:1px solid var(--line2);box-shadow:0 20px 44px rgba(0,0,0,.45)}
+.shots img{width:200px;height:356px;object-fit:cover;border-radius:18px;border:1px solid var(--line);background:#fff;padding:6px;box-shadow:0 1px 2px rgba(23,16,45,.04),0 16px 36px rgba(23,16,45,.10)}
 .shots figcaption{color:var(--mut);font-size:13.5px;margin-top:10px;text-align:center}
 /* Changelog */
 .rel{padding:26px 0;border-bottom:1px solid var(--line);text-align:center}
@@ -109,14 +111,14 @@ h2{font-size:31px;letter-spacing:-.02em;font-weight:750;text-align:center;color:
 .rel .rv{font-size:17.5px;font-weight:700;color:var(--ink)}
 .rel .rd{color:var(--faint);font-size:14px}
 .rel .latest{color:var(--accent-l);font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
-.rel.rel-latest{border:2px solid var(--accent);border-radius:16px;padding:22px;margin-top:24px;background:var(--card);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.rel.rel-latest{border:2px solid var(--accent);border-radius:18px;padding:22px;margin-top:24px;background:var(--card);box-shadow:var(--shadow-card)}
 .rel-latest .latest{border:1.5px solid var(--accent);color:var(--accent-l);background:transparent;border-radius:999px;padding:2px 10px}
 .rel ul{margin:12px 0 0;padding-left:0;list-style-position:inside;color:var(--mut);font-size:15px}
 .rel li{margin:5px 0}
 /* Install steps */
 .steps{margin-top:10px}
 .step{display:flex;flex-direction:column;gap:12px;padding:24px 0;border-bottom:1px solid var(--line);align-items:center;text-align:center}
-.step .n{flex:0 0 auto;width:32px;height:32px;border:1.5px solid var(--accent);color:var(--accent-l);border-radius:50%;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
+.step .n{flex:0 0 auto;width:32px;height:32px;border:1.5px solid var(--accent);color:var(--accent);background:var(--band);border-radius:50%;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
 .step h3{font-size:16.5px;font-weight:600;color:var(--ink)}
 .step p{color:var(--mut);font-size:15px;margin:2px auto 0;max-width:560px}
 /* FAQ */
@@ -142,7 +144,7 @@ footer p{margin-top:4px}
 footer a{color:var(--accent-l);text-decoration:none}
 footer a:hover{text-decoration:underline}
 /* Motion */
-@keyframes pulseRing{0%{box-shadow:0 10px 28px rgba(139,92,246,.28),0 0 0 0 rgba(139,92,246,.38)}70%{box-shadow:0 10px 28px rgba(139,92,246,.28),0 0 0 17px rgba(139,92,246,0)}100%{box-shadow:0 10px 28px rgba(139,92,246,.28),0 0 0 0 rgba(139,92,246,0)}}
+@keyframes pulseRing{0%{box-shadow:0 10px 26px rgba(109,40,217,.25),0 0 0 0 rgba(109,40,217,.30)}70%{box-shadow:0 10px 26px rgba(109,40,217,.25),0 0 0 17px rgba(109,40,217,0)}100%{box-shadow:0 10px 26px rgba(109,40,217,.25),0 0 0 0 rgba(109,40,217,0)}}
 .btn-pulse{animation:pulseRing 2.4s ease-out infinite}
 .btn-pulse:hover,.btn-pulse:active{animation:none}
 @keyframes popIn{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:scale(1)}}
@@ -152,7 +154,7 @@ footer a:hover{text-decoration:underline}
 @media (max-width:700px){
   .grid{grid-template-columns:1fr}
   .facts{grid-template-columns:1fr 1fr}
-  .apphead{padding-top:36px}
+  .apphead{padding-top:36px;padding-bottom:48px}
   .appcard{padding:26px 20px 22px}
   .appcard .top{gap:16px}
   .appcard .appicon{width:76px;height:76px;border-radius:18px}
@@ -162,7 +164,7 @@ footer a:hover{text-decoration:underline}
   .dlblock .btn.big{width:100%}
   .heroshot{border:0;border-radius:0;overflow:visible;margin-top:38px;box-shadow:none;max-width:100%}
   .heroshot picture{display:block}
-  .heroshot img{display:block;width:300px;height:auto;aspect-ratio:760/1351;margin-left:auto;margin-right:auto;border:1px solid var(--line2);border-radius:24px;box-shadow:0 28px 64px rgba(0,0,0,.6),0 0 90px rgba(139,92,246,.22)}
+  .heroshot img{display:block;width:300px;height:auto;aspect-ratio:760/1351;margin-left:auto;margin-right:auto;border:1px solid var(--line);border-radius:24px;box-shadow:0 24px 48px rgba(23,16,45,.18)}
   nav a.nl{display:none}
   .shots figure,.shots img{width:176px} .shots img{height:313px}
 }
