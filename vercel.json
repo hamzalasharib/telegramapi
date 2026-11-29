@@ -20,7 +20,7 @@
       "maxDuration": 60
     },
     "api/tools.py": {
-      "maxDuration": 10
+      "maxDuration": 60
     },
     "api/tv.py": {
       "maxDuration": 30

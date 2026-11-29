@@ -228,8 +228,7 @@
     <script>
         // --- CONFIGURATION ---
         // Using a CORS proxy to bypass browser restrictions
-        const PROXY_URL = 'https://api.allorigins.win/raw?url=';
-        const PLAYLIST_URL = 'https://allinonereborn.online/playlist/infinity.m3u';
+        const PLAYLIST_URL = '/api/tv?src=alltv';
         
         // --- STATE ---
         let allChannels = [];
@@ -351,7 +350,7 @@
             statusEl.innerText = "Fetching Playlist...";
             try {
                 // Fetch via Proxy
-                const response = await fetch(PROXY_URL + encodeURIComponent(PLAYLIST_URL));
+                const response = await fetch(PLAYLIST_URL);
                 if (!response.ok) throw new Error("Network response was not ok");
                 
                 const data = await response.text();

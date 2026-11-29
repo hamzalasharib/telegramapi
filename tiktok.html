@@ -514,7 +514,7 @@
           response = await fetch(`/api/tiktok?url=${encodeURIComponent(inputUrl)}`);
           if (!response.ok) throw new Error('own api');
         } catch (e) {
-          response = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(inputUrl)}`);
+          throw new Error('Service unavailable — please try again.');
         }
         const res = await response.json();
 

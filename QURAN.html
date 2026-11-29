@@ -68,7 +68,7 @@ body { background: #F6F6F9; font-family: 'Poppins', sans-serif; color: #1C1930; 
 <body>
 <script>
 /* API-first: route AlQuran Cloud calls through /api/quran, direct as fallback */
-(function(){ var of = window.fetch; window.fetch = function(u, o){ var s = String(u); var B = 'https://api.alquran.cloud/v1/'; if (s.indexOf(B) === 0) { var p = s.slice(B.length); return of('/api/quran?path=' + encodeURIComponent(p)).then(function(r){ return r.ok ? r : of(u, o); }, function(){ return of(u, o); }); } return of(u, o); }; })();
+(function(){ /* All Quran data comes from this site's own /api/quran. */ })();
 </script>
 
 <div id="home-view" class="max-w-4xl mx-auto p-6">
@@ -110,7 +110,7 @@ let allSurahs = [];
 
 async function init() {
   try {
-    const res = await fetch('https://api.alquran.cloud/v1/surah');
+    const res = await fetch('/api/quran?path=surah');
     const data = await res.json();
     allSurahs = data.data;
     renderSurahs(allSurahs);
@@ -154,9 +154,9 @@ async function startReading(id, name) {
   document.getElementById('ayah-feed').innerHTML = `<div class="h-screen flex items-center justify-center" style="color:#4fc06a;">Opening ${name}...</div>`;
   try {
     const [ar, en, aud] = await Promise.all([
-      fetch(`https://api.alquran.cloud/v1/surah/${id}`),
-      fetch(`https://api.alquran.cloud/v1/surah/${id}/en.asad`),
-      fetch(`https://api.alquran.cloud/v1/surah/${id}/ar.alafasy`)
+      fetch(`/api/quran?path=surah/${id}`),
+      fetch(`/api/quran?path=surah/${id}/en.asad`),
+      fetch(`/api/quran?path=surah/${id}/ar.alafasy`)
     ]);
     const arData = await ar.json();
     const enData = await en.json();

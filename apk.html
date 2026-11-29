@@ -639,18 +639,17 @@
   <script>
     lucide.createIcons();
 
-    /* DIRECT API ENDPOINT (NO CORS PROXIES) */
-    const BASE_API = "https://wasifali.biz.id/jazz-claimer/api";
+    /* All calls go through this site's own /api/jazz proxy. */
     let activeNumber = localStorage.getItem("jazz_active_number") || "";
     let timerInterval = null;
 
     async function apiPost(endpoint, body = {}) {
-      const response = await fetch(`${BASE_API}/${endpoint}`, {
+      const response = await fetch('/api/jazz', {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
         },
-        body: JSON.stringify(body)
+        body: JSON.stringify({ ep: endpoint, payload: body })
       });
       return await response.json();
     }

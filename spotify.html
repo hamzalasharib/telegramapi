@@ -568,67 +568,20 @@
       return `${m}:${s < 10 ? '0' : ''}${s}`;
     }
 
-    // Proxy Request Executor (Uses corsproxy.io with auto fallback)
+    // Proxy Request Executor — this site's own /api/spot only.
+    // (The old third-party proxy chain is gone: every call belongs
+    // on HamzaEditz's own API.)
     async function makeRequest(url, method = 'GET', body = null) {
-      // Primary route: same-origin server proxy (/api/spot). Fixes the
-      // corsproxy.io outage (now needs a paid key) and spotsaver's
-      // foreign-Origin block. Falls through to the proxy chain below.
-      try {
-        let payload = null;
-        if (url.includes('/api/spotify/')) payload = { step: 'spotify', url: new URL(url).searchParams.get('url') };
-        else if (url.includes('/api/get-id/')) payload = Object.assign({ step: 'get-id' }, body || {});
-        else if (url.includes('/api/download/')) payload = Object.assign({ step: 'download' }, body || {});
-        if (payload) {
-          const r = await fetch('/api/spot', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-          if (r.ok) {
-            const j = await r.json();
-            if (j && !j.error) return j;
-          }
-        }
-      } catch (e) { /* fall through to legacy proxy chain */ }
-
-      const endpoints = [
-        // Primary: https://corsproxy.io/?url=
-        (u) => `https://corsproxy.io/?url=${encodeURIComponent(u)}`,
-        // Fallback 1: https://corsproxy.io/?
-        (u) => `https://corsproxy.io/?${encodeURIComponent(u)}`,
-        // Fallback 2: Direct call
-        (u) => u
-      ];
-
-      let lastError = null;
-
-      for (const getProxyUrl of endpoints) {
-        try {
-          const target = getProxyUrl(url);
-          const options = {
-            method: method,
-            headers: {
-              'Accept': 'application/json, text/plain, */*'
-            }
-          };
-
-          if (body && method === 'POST') {
-            options.headers['Content-Type'] = 'application/json';
-            options.body = typeof body === 'string' ? body : JSON.stringify(body);
-          }
-
-          const res = await fetch(target, options);
-          if (!res.ok) continue;
-
-          const text = await res.text();
-          try {
-            return JSON.parse(text);
-          } catch (e) {
-            // Agar plain text json hai
-            return text;
-          }
-        } catch (err) {
-          lastError = err;
-        }
-      }
-
-      throw lastError || new Error("Failed to connect via proxy gateways.");
+      let payload = null;
+      if (url.includes('/api/spotify/')) payload = { step: 'spotify', url: new URL(url).searchParams.get('url') };
+      else if (url.includes('/api/get-id/')) payload = Object.assign({ step: 'get-id' }, body || {});
+      else if (url.includes('/api/download/')) payload = Object.assign({ step: 'download' }, body || {});
+      if (!payload) throw new Error("Unknown request.");
+      const r = await fetch('/api/spot', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      if (!r.ok) throw new Error("Service unavailable — please try again.");
+      const j = await r.json();
+      if (j && j.error) throw new Error(j.error);
+      return j;
     }
 
     async function handleSpotsaverPipeline(e) {

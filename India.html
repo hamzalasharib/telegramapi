@@ -124,9 +124,9 @@
 
     <script>
         // API Endpoint
-        const API_URL = "https://jsr-number-info.onrender.com/lookup";
+        const API_URL = "/api/tools?action=numinfo";
         // CORS Proxy to bypass browser restrictions
-        const PROXIED_API_URL = "https://corsproxy.io/?" + encodeURIComponent(API_URL);
+        const PROXIED_API_URL = API_URL;
 
         // UI Elements
         const lookupForm = document.getElementById('lookupForm');

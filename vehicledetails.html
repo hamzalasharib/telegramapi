@@ -219,7 +219,7 @@
 
   <script>
     // --- API URL ---
-    const API_BASE_URL = "https://vehicle-eight-vert.vercel.app/api?rc=";
+    const API_BASE_URL = "/api/tools?action=vehicle&rc=";
 
     // --- DOM Elements ---
     const vehicleForm = document.getElementById("vehicleForm");
@@ -256,11 +256,8 @@
       resultsContainer.style.display = "none";
 
       try {
-        // --- Using CORS proxy ---
-        const targetUrl = API_BASE_URL + rcNumber;
-        const proxyUrl = `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`;
-        
-        const response = await fetch(proxyUrl); 
+        // --- Via this site's own API ---
+        const response = await fetch(API_BASE_URL + encodeURIComponent(rcNumber));
         
         if (!response.ok) {
           throw new Error(`Error: ${response.status} ${response.statusText}`);

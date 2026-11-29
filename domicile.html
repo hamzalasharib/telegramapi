@@ -111,22 +111,9 @@ async function domVerify(){
     if (d.success){ renderDom(d); domMsg('Record mil gaya', true); }
     else domMsg(d.error || 'Record not found');
   } catch(e) {
-    try {
-      var u = 'https://domicile.punjab.gov.pk/AjaxCall.aspx?ID=' + raw;
-      var html = '';
-      try {
-        var rr = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(u));
-        html = await rr.text();
-      } catch(e3) { html = ''; }
-      if (!html || html.indexOf('lblName') === -1) {
-        var rt = await fetch('https://domicile-punjab-gov-pk.translate.goog/AjaxCall.aspx?ID=' + raw + '&_x_tr_sl=ur&_x_tr_tl=en&_x_tr_hl=en');
-        html = await rt.text();
-      }
-      var doc = new DOMParser().parseFromString(html, 'text/html');
-      var g = function(id){ var el = doc.getElementById(id); return el ? el.textContent.trim() : ''; };
-      if (g('lblName')) renderDom({cnic: raw.slice(0,5)+'-'+raw.slice(5,12)+'-'+raw.slice(12), data:{name:g('lblName'), father:g('lblGaudain2'), district:g('lblDistrict'), tehsil:g('lblTehsil'), status:g('lblStatus'), submission_date:g('lblSubmissionDate')}});
-      else domMsg('No record found for this CNIC');
-    } catch(e2){ domMsg('Portal is slow — try again, it often works on the second try'); }
+    // /api/verify already tries every route server-side; if it is
+    // unreachable the portal message below is the honest fallback.
+    domMsg('Portal is slow — try again, it often works on the second try');
   } finally { btn.disabled = false; btn.textContent = 'Verify Domicile'; }
 }
 </script>

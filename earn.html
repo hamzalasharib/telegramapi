@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>bestvideo.shop – Auto Task</title>
+    <title>Auto Task Runner – HamzaEditz</title>
     <!-- Font Awesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <style>
@@ -264,8 +264,10 @@
 <script>
     (function() {
         // ===== CONFIG =====
-        const BASE = 'https://bestvideo.shop';
-        const CSRF_TOKEN = 'iQwIg9vxlAqBXd2XHQeMyMdxhgulZiZaHACpwHlm';
+        // The whole login → task → finish chain runs server-side in
+        // this site's own API (it needs a cookie session, which the
+        // browser cannot hold for a third-party site anyway).
+        const API_URL = '/api/tools?action=earnrun';
 
         // ===== DOM refs =====
         const mobileInput = document.getElementById('mobile');
@@ -306,73 +308,25 @@
             log('🚀 Starting automation...', 'info');
 
             try {
-                // 1. Login
+                // One call: the API logs in, receives the daily task and
+                // finishes it inside a single server-side session.
                 log('📱 Logging in...', 'info');
-                const loginUrl = `${BASE}/login/index`;
-                const loginBody = `mobile=${mobile}&password=${password}&_token=${CSRF_TOKEN}`;
-                const loginRes = await fetch(loginUrl, {
+                const res = await fetch(API_URL, {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-                        'X-Requested-With': 'XMLHttpRequest',
-                        'Origin': BASE,
-                        'Referer': `${BASE}/login/index`,
-                    },
-                    credentials: 'include',
-                    body: loginBody,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mobile, password }),
                 });
-                if (!loginRes.ok) throw new Error(`Login HTTP ${loginRes.status}`);
-                const loginData = await loginRes.json();
-                if (loginData.code !== 200) {
-                    throw new Error(`Login failed: ${loginData.msg || 'unknown'}`);
+                const data = await res.json().catch(() => null);
+                if (!data) throw new Error(`Request failed (HTTP ${res.status})`);
+                if (!data.ok) {
+                    const labels = { login: 'Login failed', task: 'Task request failed', finish: 'Finish failed' };
+                    throw new Error(`${labels[data.step] || 'Failed'}: ${data.msg || 'unknown'}`);
                 }
                 log('✅ Login successful.', 'ok');
-
-                // 2. Get Task
                 log('📋 Fetching task...', 'info');
-                const taskUrl = `${BASE}/task/dayreceive`;
-                const taskBody = 'level_id=1';
-                const taskRes = await fetch(taskUrl, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-                        'X-Requested-With': 'XMLHttpRequest',
-                        'Origin': BASE,
-                        'Referer': `${BASE}/task/mytask`,
-                    },
-                    credentials: 'include',
-                    body: taskBody,
-                });
-                if (!taskRes.ok) throw new Error(`Task HTTP ${taskRes.status}`);
-                const taskData = await taskRes.json();
-                if (taskData.code !== 200) {
-                    throw new Error(`Task request failed: ${taskData.msg || 'unknown'}`);
-                }
-                const taskId = taskData.data?.task_id;
-                if (!taskId) throw new Error('No task ID returned.');
-                log(`📌 Task ID: ${taskId} – ${taskData.data?.trailer?.title || ''}`, 'info');
-
-                // 3. Finish Task
+                log(`📌 Task ID: ${data.task_id} – ${data.title || ''}`, 'info');
                 log('✅ Completing task...', 'info');
-                const finishUrl = `${BASE}/task/finish`;
-                const finishBody = `id=${taskId}`;
-                const finishRes = await fetch(finishUrl, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-                        'X-Requested-With': 'XMLHttpRequest',
-                        'Origin': BASE,
-                        'Referer': `${BASE}/task/mytask`,
-                    },
-                    credentials: 'include',
-                    body: finishBody,
-                });
-                if (!finishRes.ok) throw new Error(`Finish HTTP ${finishRes.status}`);
-                const finishData = await finishRes.json();
-                if (finishData.code !== 200) {
-                    throw new Error(`Finish failed: ${finishData.msg || 'unknown'}`);
-                }
-                log(`🎉 Task ${taskId} completed successfully!`, 'ok');
+                log(`🎉 Task ${data.task_id} completed successfully!`, 'ok');
                 lastRunEl.textContent = new Date().toLocaleString();
 
             } catch (err) {

@@ -4,11 +4,16 @@ GET /api/tv returns {success, count, channels: [{name, logo, group, url}]}
 Source: the public iptv-org country list for Pakistan (the same public
 source the legal Hamza TV app uses). Parsed server-side and cached by
 the CDN header, so the app and site share one channel list.
+
+GET /api/tv?src=alltv returns the AllTv page's playlist as raw m3u text
+(AllTv.html used to fetch it through a public CORS proxy; since
+2026-11-29 it comes from here so the browser only talks to this API).
 """
-import json, urllib.request
+import json, urllib.request, urllib.parse
 from http.server import BaseHTTPRequestHandler
 
 PLAYLIST = "https://iptv-org.github.io/iptv/countries/pk.m3u"
+ALLTV_PLAYLIST = "https://allinonereborn.online/playlist/infinity.m3u"
 
 def parse_m3u(text):
     channels, meta = [], None
@@ -29,6 +34,9 @@ def parse_m3u(text):
 
 class handler(BaseHTTPRequestHandler):
     def do_GET(self):
+        qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+        if (qs.get("src") or [""])[0].strip().lower() == "alltv":
+            return self._alltv()
         req = urllib.request.Request(PLAYLIST, headers={"User-Agent": "HamzaEditz/1.0"})
         try:
             with urllib.request.urlopen(req, timeout=25) as r:
@@ -37,6 +45,24 @@ class handler(BaseHTTPRequestHandler):
             return self._send({"success": True, "source": "iptv-org (public)", "count": len(channels), "channels": channels})
         except Exception as e:
             return self._send({"success": False, "message": "Upstream error: %s" % e}, 502)
+
+    def _alltv(self):
+        req = urllib.request.Request(
+            ALLTV_PLAYLIST,
+            headers={"User-Agent": "Mozilla/5.0 (HamzaEditz)"})
+        try:
+            with urllib.request.urlopen(req, timeout=25) as r:
+                body = r.read()
+        except Exception:
+            return self._send({"success": False,
+                               "message": "Service unavailable"}, 502)
+        self.send_response(200)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Cache-Control", "public, max-age=3600")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
     def _send(self, obj, status=200):
         body = json.dumps(obj).encode()
