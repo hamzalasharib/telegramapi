@@ -237,9 +237,15 @@ class handler(BaseHTTPRequestHandler):
         except Exception:
             return self._send(502, {"error": "Service unavailable"})
         try:
-            return self._send(200, json.loads(raw.decode("utf-8", "ignore")))
+            data = json.loads(raw.decode("utf-8", "ignore"))
         except Exception:
             return self._send(502, {"error": "Service unavailable"})
+        if isinstance(data, dict) and isinstance(data.get("error"), str) \
+                and "http" in data["error"]:
+            # The upstream's error text names its own backend — never
+            # relay source URLs; the page shows this message as-is.
+            data["error"] = "No details found for this RC number."
+        return self._send(200, data)
 
     def _action_vpnpayload(self):
         try:
