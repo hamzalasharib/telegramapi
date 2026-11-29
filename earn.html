@@ -14,9 +14,9 @@
             box-sizing: border-box;
         }
         body {
-            background: #0a0e17;
-            color: #e5edf5;
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #F6F6F9;
+            color: #1C1930;
+            font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             min-height: 100vh;
             display: flex;
             justify-content: center;
@@ -26,10 +26,10 @@
         .container {
             max-width: 650px;
             width: 100%;
-            background: #111820;
+            background: #ffffff;
             border-radius: 2.5rem;
             padding: 2.5rem 2rem;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.8), inset 0 0 0 1px #2a3340;
+            box-shadow: 0 20px 40px rgba(23,16,45,0.08), inset 0 0 0 1px #E9E7F2;
             transition: all 0.3s;
         }
 
@@ -39,12 +39,12 @@
             align-items: center;
             gap: 12px;
             margin-bottom: 2rem;
-            border-bottom: 2px solid #2a3340;
+            border-bottom: 2px solid #E9E7F2;
             padding-bottom: 1.2rem;
         }
         .header i {
             font-size: 2.4rem;
-            color: #ff5e6b;
+            color: #6D28D9;
         }
         .header h1 {
             font-size: 1.8rem;
@@ -52,19 +52,19 @@
             letter-spacing: 1px;
         }
         .header h1 span {
-            color: #6fcf97;
+            color: #6D28D9;
         }
         .badge {
             margin-left: auto;
-            background: #1f2a36;
+            background: #F1EAFB;
             padding: 0.3rem 1rem;
             border-radius: 30px;
             font-size: 0.7rem;
-            border: 1px solid #3f4c5c;
-            color: #9aafc4;
+            border: 1px solid #E9E7F2;
+            color: #5E5A75;
         }
         .badge i {
-            color: #6fcf97;
+            color: #6D28D9;
             font-size: 0.7rem;
         }
 
@@ -78,17 +78,17 @@
         .input-group {
             display: flex;
             align-items: center;
-            background: #0d111b;
+            background: #ffffff;
             border-radius: 14px;
             padding: 4px 16px;
-            border: 1px solid #25303d;
+            border: 1px solid #D9D5E8;
             transition: 0.2s;
         }
         .input-group:focus-within {
-            border-color: #6fcf97;
+            border-color: #6D28D9;
         }
         .input-group i {
-            color: #7b8fa5;
+            color: #5E5A75;
             font-size: 1rem;
             width: 24px;
         }
@@ -96,14 +96,14 @@
             background: transparent;
             border: none;
             outline: none;
-            color: #fff;
+            color: #1C1930;
             font-size: 0.95rem;
             padding: 12px 8px;
             width: 100%;
             font-family: inherit;
         }
         .input-group input::placeholder {
-            color: #4b5a6b;
+            color: #59595F;
         }
 
         /* ===== Actions ===== */
@@ -129,13 +129,13 @@
             gap: 8px;
         }
         .btn-primary {
-            background: linear-gradient(135deg, #00ff87, #60efff);
-            color: #0a0e17;
-            box-shadow: 0 8px 20px rgba(0,255,135,0.2);
+            background: #6D28D9;
+            color: #ffffff;
+            box-shadow: 0 8px 20px rgba(109,40,217,0.25);
         }
         .btn-primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 12px 28px rgba(0,255,135,0.3);
+            box-shadow: 0 12px 28px rgba(109,40,217,0.3);
         }
         .btn-primary:disabled {
             opacity: 0.6;
@@ -143,18 +143,18 @@
             transform: none;
         }
         .btn-danger {
-            background: #ff5e6b;
+            background: #DC2626;
             color: #fff;
         }
         .btn-danger:hover {
-            background: #ff3b4a;
+            background: #B91C1C;
         }
 
         /* ===== Log Console ===== */
         .log-box {
-            background: #0a0e17;
+            background: #17132B;
             border-radius: 16px;
-            border: 1px solid #25303d;
+            border: 1px solid #2A2444;
             padding: 16px 18px;
             min-height: 200px;
             max-height: 320px;
@@ -163,34 +163,34 @@
             font-size: 0.8rem;
             line-height: 1.6;
             margin-bottom: 1.2rem;
-            color: #b7c9d9;
+            color: #CFC9E6;
         }
         .log-box::-webkit-scrollbar {
             width: 6px;
         }
         .log-box::-webkit-scrollbar-track {
-            background: #0a0e17;
+            background: #17132B;
         }
         .log-box::-webkit-scrollbar-thumb {
-            background: #3f4c5c;
+            background: #4A4368;
             border-radius: 10px;
         }
         .log-entry {
             padding: 2px 0;
-            border-bottom: 1px solid #141d26;
+            border-bottom: 1px solid #2A2444;
         }
         .log-entry .time {
-            color: #5b6f84;
+            color: #8B87A0;
             margin-right: 10px;
         }
         .log-entry .ok {
-            color: #6fcf97;
+            color: #4ADE80;
         }
         .log-entry .err {
-            color: #ff5e6b;
+            color: #FF8A94;
         }
         .log-entry .info {
-            color: #60efff;
+            color: #A78BFA;
         }
 
         /* ===== Stats ===== */
@@ -199,7 +199,7 @@
             gap: 20px;
             justify-content: center;
             font-size: 0.85rem;
-            color: #7b8fa5;
+            color: #5E5A75;
         }
         .stats span i {
             margin-right: 6px;

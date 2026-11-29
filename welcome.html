@@ -16,19 +16,19 @@
 
     <style>
         :root {
-            --bg: #f8fafc;
-            --surface: rgba(255, 255, 255, 0.78);
-            --surface-hover: rgba(255, 255, 255, 0.95);
-            --fg: #0f172a;
-            --muted: #64748b;
-            --line: rgba(226, 232, 240, 0.85);
-            --line-subtle: rgba(241, 245, 249, 0.75);
-            --accent: #10b981;
-            --accent-glow: rgba(16, 185, 129, 0.15);
-            --coral: #ff5e62;
-            --font: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
-            --shadow-md: 0 16px 36px -10px rgba(15, 23, 42, 0.1);
+            --bg: #F6F6F9;
+            --surface: #FFFFFF;
+            --surface-hover: #F1EAFB;
+            --fg: #1C1930;
+            --muted: #5E5A75;
+            --line: #E9E7F2;
+            --line-subtle: #EFEAFB;
+            --accent: #6D28D9;
+            --accent-glow: rgba(109, 40, 217, 0.12);
+            --coral: #E11D48;
+            --font: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --shadow-sm: 0 1px 2px rgba(23, 16, 45, 0.04), 0 4px 14px rgba(23, 16, 45, 0.05);
+            --shadow-md: 0 1px 2px rgba(23, 16, 45, 0.04), 0 12px 32px rgba(23, 16, 45, 0.07);
 
             /* Gemini Palette */
             --gemini-c1: #4285F4;
@@ -39,29 +39,7 @@
             --gemini-blur: 70px;
         }
 
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --bg: #07080d;
-                --surface: rgba(17, 19, 27, 0.76);
-                --surface-hover: rgba(24, 28, 40, 0.92);
-                --fg: #f8fafc;
-                --muted: #94a3b8;
-                --line: rgba(255, 255, 255, 0.08);
-                --line-subtle: rgba(255, 255, 255, 0.04);
-                --accent: #10b981;
-                --accent-glow: rgba(16, 185, 129, 0.18);
-                --coral: #ff5e62;
-                --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.5);
-                --shadow-md: 0 18px 40px -8px rgba(0, 0, 0, 0.7);
-
-                --gemini-c1: #3b82f6; 
-                --gemini-c2: #8b5cf6; 
-                --gemini-c3: #06b6d4; 
-                --gemini-c4: #ec4899; 
-                --gemini-opacity: 0.45;
-                --gemini-blur: 85px;
-            }
-        }
+        
 
         * {
             box-sizing: border-box;
@@ -83,6 +61,7 @@
 
         /* Living Fluid Background */
         .gemini-container {
+      display: none;
             position: fixed;
             inset: 0;
             overflow: hidden;
@@ -161,10 +140,8 @@
         }
 
         .glass {
-            background: color-mix(in srgb, var(--surface) 80%, transparent);
+            background: #ffffff;
             border: 1px solid var(--line);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
         }
 
         /* Header */
@@ -172,9 +149,7 @@
             position: sticky;
             top: 0;
             z-index: 50;
-            background: color-mix(in srgb, var(--bg) 80%, transparent);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+            background: #ffffff;
             border-bottom: 1px solid var(--line);
         }
         .hdr-wrap {
@@ -334,7 +309,8 @@
             position: relative;
             border-radius: 16px;
             padding: 2px;
-            background: var(--line);
+            background: #ffffff;
+            border: 1px solid var(--line);
             cursor: pointer;
             overflow: hidden;
             display: flex;
@@ -344,6 +320,7 @@
         }
 
         .tool-card::before {
+      display: none;
             content: "";
             position: absolute;
             inset: -50%;
@@ -370,7 +347,7 @@
 
         .tool-card:hover, .tool-card.active-card {
             transform: translateY(-3px);
-            box-shadow: 0 12px 28px -6px rgba(66, 133, 244, 0.25), var(--shadow-md);
+            box-shadow: var(--shadow-md);
         }
 
         .tool-card:hover::before, .tool-card.active-card::before {
@@ -387,8 +364,6 @@
             display: flex;
             flex-direction: column;
             align-items: flex-start;
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
             transition: background 0.2s ease;
         }
 
@@ -457,8 +432,7 @@
             align-items: center;
             justify-content: space-between;
             border-bottom: 1px solid var(--line);
-            background: color-mix(in srgb, var(--surface) 90%, transparent);
-            backdrop-filter: blur(12px);
+            background: #ffffff;
         }
         .app-view-title {
             display: flex;
@@ -526,7 +500,6 @@
             position: fixed;
             inset: 0;
             background: rgba(0,0,0,0.65);
-            backdrop-filter: blur(4px);
             z-index: 200;
             opacity: 0;
             pointer-events: none;
@@ -547,7 +520,6 @@
             transition: right 0.35s cubic-bezier(0.16, 1, 0.3, 1);
             display: flex;
             flex-direction: column;
-            backdrop-filter: blur(16px);
         }
         .sidebar.active { right: 0; }
         .sidebar-close {
@@ -578,7 +550,8 @@
         .sidebar-divider { height: 1px; background: var(--line); margin: 16px 0; border: none; }
 
         @media (prefers-reduced-motion: reduce) {
-            .fluid-blob, .tool-card::before { animation: none !important; }
+            .fluid-blob, .tool-card::before {
+      display: none; animation: none !important; }
             * { transition: none !important; }
         }
     </style>

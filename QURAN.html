@@ -7,22 +7,22 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
-body { background: #f2f6f2; font-family: 'Poppins', sans-serif; color: #10241a; overflow-x: hidden; }
+body { background: #F6F6F9; font-family: 'Poppins', sans-serif; color: #1C1930; overflow-x: hidden; }
 .arabic-font { font-family: 'Amiri', serif; direction: rtl; }
 .surah-card {
   background: #ffffff;
-  border: 1px solid rgba(31, 122, 77, 0.12);
-  box-shadow: 0 6px 16px rgba(16,36,26,.05);
+  border: 1px solid #E9E7F2;
+  box-shadow: 0 6px 16px rgba(23,16,45,.05);
   transition: all 0.3s ease;
   cursor: pointer;
 }
-.surah-card:hover { border-color: #4fc06a; background: rgba(79, 192, 106, 0.06); transform: translateY(-2px); }
+.surah-card:hover { border-color: #6D28D9; background: rgba(109, 40, 217, 0.05); transform: translateY(-2px); }
 #swipe-view {
   height: 100vh;
   overflow-y: scroll;
   scroll-behavior: smooth;
   display: none;
-  background: #0b1f16;
+  background: #F6F6F9;
 }
 .ayah-page {
   min-height: 100vh;
@@ -33,31 +33,32 @@ body { background: #f2f6f2; font-family: 'Poppins', sans-serif; color: #10241a; 
   padding: 4rem 2rem;
   cursor: pointer;
   transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-  border-bottom: 1px solid rgba(255,255,255,0.04);
+  border-bottom: 1px solid rgba(28,25,48,0.06);
 }
 .ayah-page.active {
-  background: radial-gradient(circle at center, #1f7a4d 0%, #0b1f16 100%);
+  background: #ffffff;
   opacity: 1;
   transform: scale(1.05);
 }
 .ayah-page:not(.active) { opacity: 0.2; transform: scale(0.9); }
-.ayah-arabic { font-size: 2.2rem; line-height: 2; margin-bottom: 1.5rem; color: #fff; }
+.ayah-arabic { font-size: 2.2rem; line-height: 2; margin-bottom: 1.5rem; color: #1C1930; }
 .play-indicator {
   position: fixed;
   bottom: 20px;
   right: 20px;
-  background: #4fc06a;
-  color: #0b1f16;
+  background: #6D28D9;
+  color: #ffffff;
   padding: 5px 15px;
   border-radius: 20px;
   font-size: 12px;
   font-weight: 700;
   display: none;
-  box-shadow: 0 0 20px rgba(79, 192, 106, 0.4);
+  box-shadow: 0 0 20px rgba(109, 40, 217, 0.3);
   z-index: 100;
 }
 ::-webkit-scrollbar { width: 5px; }
-::-webkit-scrollbar-thumb { background: #4fc06a; border-radius: 10px; }
+::-webkit-scrollbar-thumb { background: #6D28D9; border-radius: 10px; }
+#surah-grid .arabic-font { color: #6D28D9 !important; }
 </style>
 <meta name="theme-color" content="#070a12">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2334d399'/%3E%3Cstop offset='.5' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%23a78bfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='26' fill='url(%23g)'/%3E%3Crect x='27' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='62' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='38' y='44' width='24' height='11' rx='4' fill='white'/%3E%3Cpath d='M46 38.5v23l20-11.5z' fill='%230b101d'/%3E%3C/svg%3E">
@@ -72,11 +73,11 @@ body { background: #f2f6f2; font-family: 'Poppins', sans-serif; color: #10241a; 
 
 <div id="home-view" class="max-w-4xl mx-auto p-6">
   <header class="text-center py-10">
-    <h1 class="arabic-font text-5xl mb-6" style="color:#1f7a4d;">القرآن الكريم</h1>
+    <h1 class="arabic-font text-5xl mb-6" style="color:#6D28D9;">القرآن الكريم</h1>
     <div class="relative max-w-md mx-auto mb-8">
       <input type="text" id="searchBox" oninput="filterSurahs()" placeholder="Search Surah (e.g. Al-Fatiha)..."
         class="w-full bg-white border rounded-2xl py-4 px-6 focus:outline-none transition-all placeholder:text-slate-400"
-        style="border-color: rgba(31,122,77,0.2); color:#10241a;">
+        style="border-color: rgba(109,40,217,0.25); color:#1C1930;">
       <div class="absolute right-5 top-4 text-slate-400">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -91,8 +92,8 @@ body { background: #f2f6f2; font-family: 'Poppins', sans-serif; color: #10241a; 
 
 <div id="swipe-view">
   <button onclick="goBack()" class="fixed top-6 left-6 z-50 text-white px-5 py-2 rounded-full border transition"
-    style="background: rgba(0,0,0,.45); border-color: rgba(255,255,255,.15);"
-    onmouseover="this.style.background='#1f7a4d'" onmouseout="this.style.background='rgba(0,0,0,.45)'">
+    style="background: rgba(23,19,43,.72); border-color: rgba(23,19,43,.25);"
+    onmouseover="this.style.background='#6D28D9'" onmouseout="this.style.background='rgba(0,0,0,.45)'">
     ← Back
   </button>
   <div id="playing-tag" class="play-indicator">Reciting...</div>

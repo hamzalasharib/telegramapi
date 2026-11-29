@@ -12,8 +12,8 @@
             --bg-dark: #0f0f12;
             --card-light: #1f1f1f;
             --input-dark: #070708;
-            --accent-gradient: linear-gradient(90deg, #8E2DE2, #4A00E0);
-            --purple-main: #8E2DE2;
+            --accent-gradient: #6D28D9;
+            --purple-main: #6D28D9;
         }
 
         * {
@@ -32,12 +32,7 @@
         .gemini-title {
             font-weight: 800;
             font-size: clamp(2rem, 8vw, 3.5rem);
-            background: linear-gradient(90deg, #8E2DE2, #4A00E0, #ff0080, #7928ca, #8E2DE2);
-            background-size: 300% auto;
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: shine 5s linear infinite;
+            color: #1C1930;
             letter-spacing: -0.5px;
         }
 
@@ -49,7 +44,7 @@
 
         .search-input {
             background-color: var(--input-dark) !important;
-            border: 1px solid #222;
+            border: 1px solid #D9D5E8;
             color: white;
             transition: all 0.3s ease;
             padding: 0.75rem 1rem 0.75rem 2.5rem;
@@ -57,18 +52,18 @@
         }
 
         .search-input::placeholder {
-            color: #888;
+            color: #59595F;
         }
 
         .search-input:focus {
             border-color: var(--purple-main);
-            box-shadow: 0 0 15px rgba(142, 45, 226, 0.4);
+            box-shadow: 0 0 15px rgba(109, 40, 217, 0.4);
             outline: none;
         }
 
         .result-card {
-            background: linear-gradient(135deg, rgba(30, 30, 30, 0.95) 0%, rgba(20, 20, 20, 0.95) 100%);
-            border: 1px solid rgba(142, 45, 226, 0.2);
+            background: #ffffff;
+            border: 1px solid rgba(109, 40, 217, 0.2);
             border-left: 3px solid var(--purple-main);
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
             transition: all 0.3s ease;
@@ -76,8 +71,8 @@
         }
 
         .result-card:hover {
-            border-left: 3px solid #ff0080;
-            box-shadow: 0 15px 40px rgba(142, 45, 226, 0.2);
+            border-left: 3px solid #5B21B6;
+            box-shadow: 0 15px 40px rgba(109, 40, 217, 0.2);
             transform: translateY(-2px);
         }
 
@@ -97,7 +92,7 @@
             justify-content: space-between;
             align-items: center;
             padding: 0.875rem;
-            border-bottom: 1px solid rgba(142, 45, 226, 0.1);
+            border-bottom: 1px solid rgba(109, 40, 217, 0.1);
             gap: 0.75rem;
         }
 
@@ -127,7 +122,7 @@
 
         .result-item-label {
             font-size: 0.625rem;
-            color: #888;
+            color: #5E5A75;
             text-transform: uppercase;
             letter-spacing: 0.5px;
             font-weight: 600;
@@ -137,12 +132,12 @@
         .result-item-value {
             font-size: 0.875rem;
             font-weight: 500;
-            color: #e0e0e0;
+            color: #1C1930;
             word-break: break-all;
         }
 
         .copy-btn {
-            background: rgba(142, 45, 226, 0.15);
+            background: rgba(109, 40, 217, 0.15);
             border: 1px solid var(--purple-main);
             color: var(--purple-main);
             padding: 0.5rem 0.875rem;
@@ -158,7 +153,7 @@
         .copy-btn:hover {
             background: var(--purple-main);
             color: white;
-            box-shadow: 0 0 12px rgba(142, 45, 226, 0.6);
+            box-shadow: 0 0 12px rgba(109, 40, 217, 0.6);
             transform: scale(1.05);
         }
 
@@ -172,8 +167,8 @@
             gap: 0.5rem;
             margin-bottom: 0.875rem;
             padding-bottom: 0.875rem;
-            border-bottom: 1px solid rgba(142, 45, 226, 0.2);
-            color: #8E2DE2;
+            border-bottom: 1px solid rgba(109, 40, 217, 0.2);
+            color: #6D28D9;
             font-size: 0.75rem;
             text-transform: uppercase;
             font-weight: 700;
@@ -182,7 +177,7 @@
 
         .card-number {
             display: inline-block;
-            background: rgba(142, 45, 226, 0.1);
+            background: rgba(109, 40, 217, 0.1);
             border: 1px solid var(--purple-main);
             color: var(--purple-main);
             padding: 0.25rem 0.75rem;
@@ -203,7 +198,7 @@
         .spinner {
             width: 3.5rem;
             height: 3.5rem;
-            border: 3px solid rgba(142, 45, 226, 0.2);
+            border: 3px solid rgba(109, 40, 217, 0.2);
             border-top: 3px solid var(--purple-main);
             border-radius: 50%;
             animation: spin 0.8s linear infinite;
@@ -233,12 +228,12 @@
         }
 
         .error-box {
-            background: linear-gradient(135deg, rgba(220, 38, 38, 0.1) 0%, rgba(185, 28, 28, 0.1) 100%);
+            background: rgba(220, 38, 38, 0.07);
             border: 1px solid rgba(220, 38, 38, 0.5);
             border-left: 3px solid #dc2626;
             padding: 1rem;
             border-radius: 8px;
-            color: #fca5a5;
+            color: #DC2626;
             text-align: center;
             font-weight: 500;
             font-size: 0.875rem;
@@ -246,11 +241,10 @@
         }
 
         .search-container {
-            background: linear-gradient(135deg, rgba(30, 30, 30, 0.8) 0%, rgba(20, 20, 20, 0.8) 100%);
-            border: 1px solid rgba(142, 45, 226, 0.2);
+            background: #ffffff;
+            border: 1px solid rgba(109, 40, 217, 0.2);
             padding: 1.25rem;
             border-radius: 12px;
-            backdrop-filter: blur(10px);
         }
 
         .search-wrapper {
@@ -301,7 +295,7 @@
 
         .search-btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(142, 45, 226, 0.4);
+            box-shadow: 0 10px 25px rgba(109, 40, 217, 0.4);
         }
 
         .search-btn:active {
@@ -323,7 +317,7 @@
         .no-data {
             padding: 2rem;
             text-align: center;
-            color: #888;
+            color: #5E5A75;
             font-size: 0.875rem;
         }
 
@@ -333,7 +327,7 @@
         }
 
         .header-subtitle {
-            color: #666;
+            color: #5E5A75;
             margin-top: 0.5rem;
             display: flex;
             align-items: center;

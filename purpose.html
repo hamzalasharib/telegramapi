@@ -13,17 +13,17 @@
       --bg2: #3d2c8d;
       --accent: #ff6db6;
       --accent2: #9effc2;
-      --card: rgba(255,255,255,0.12);
-      --border: rgba(255,255,255,0.25);
-      --text: #ffffff;
+      --card: #FFFFFF;
+      --border: #E9E7F2;
+      --text: #1C1930;
     }
     * { box-sizing: border-box }
     html, body {
       height: 100%;
       margin: 0;
-      font-family: Poppins, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       color: var(--text);
-      background: radial-gradient(1200px 600px at 20% 10%, #2b3674 0%, var(--bg1) 45%, #0e122c 100%);
+      background: #F6F6F9;
       background-attachment: fixed;
       overflow-x: hidden;
     }
@@ -72,8 +72,7 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 22px;
-      backdrop-filter: blur(18px) saturate(130%);
-      box-shadow: 0 20px 60px rgba(0,0,0,0.35), inset 0 0 40px rgba(255,255,255,0.05);
+      box-shadow: 0 1px 2px rgba(23,16,45,0.04), 0 12px 32px rgba(23,16,45,0.07);
       padding: 28px;
     }
 
@@ -100,7 +99,7 @@
       height: 8px;
       width: 100%;
       max-width: 460px;
-      background: rgba(255,255,255,0.12);
+      background: #EFEAFB;
       border-radius: 999px;
       overflow: hidden;
       position: relative;
@@ -109,16 +108,16 @@
       display: block;
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--accent), #ffd1e8, var(--accent2));
+      background: #6D28D9;
       transition: width 280ms ease;
     }
 
     .q {
       margin: 14px 0 10px;
       padding: 14px 16px;
-      border: 1px dashed rgba(255,255,255,0.2);
+      border: 1px dashed #D9D5E8;
       border-radius: 14px;
-      background: rgba(255,255,255,0.07);
+      background: #F4F3F8;
     }
     .q h3 {
       margin: 0 0 10px;
@@ -133,8 +132,8 @@
     }
     .btn {
       cursor: pointer;
-      border: 1px solid rgba(255,255,255,0.25);
-      background: rgba(255,255,255,0.08);
+      border: 1px solid #D9D5E8;
+      background: #ffffff;
       color: var(--text);
       padding: 10px 12px;
       border-radius: 12px;
@@ -143,11 +142,11 @@
       transition: transform 120ms ease, box-shadow 180ms ease, background 180ms ease;
       user-select: none;
     }
-    .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(0,0,0,0.25) }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(23,16,45,0.12) }
     .btn.active {
-      background: linear-gradient(180deg, rgba(255,255,255,0.22), rgba(255,255,255,0.08));
-      border-color: rgba(255,255,255,0.55);
-      box-shadow: inset 0 0 12px rgba(255,255,255,0.18);
+      background: #F1EAFB;
+      border-color: #6D28D9;
+      box-shadow: 0 0 0 2px #6D28D9 inset, 0 0 0 5px rgba(109,40,217,0.18);
     }
 
     .actions {
@@ -159,22 +158,22 @@
       padding: 12px 18px;
       border-radius: 14px;
       font-weight: 600;
-      background: linear-gradient(90deg, var(--accent), #ff9ad3);
-      color: #1a1a1a;
-      box-shadow: 0 8px 20px rgba(255, 109, 182, 0.35);
+      background: #6D28D9;
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(109, 40, 217, 0.3);
       transition: transform 120ms ease, box-shadow 180ms ease;
     }
-    .cta:hover { transform: translateY(-1px); box-shadow: 0 12px 26px rgba(255, 109, 182, 0.45) }
+    .cta:hover { transform: translateY(-1px); box-shadow: 0 12px 26px rgba(109, 40, 217, 0.4) }
     .secondary {
-      background: rgba(255,255,255,0.12);
+      background: #ffffff;
       color: var(--text);
-      border: 1px solid rgba(255,255,255,0.25);
+      border: 1px solid #E9E7F2;
       box-shadow: none;
     }
 
     .result {
       margin-top: 16px;
-      border-top: 1px solid rgba(255,255,255,0.15);
+      border-top: 1px solid #E9E7F2;
       padding-top: 16px;
       text-align: center;
     }
@@ -182,7 +181,7 @@
       margin-top: 10px;
       border-radius: 16px;
       overflow: hidden;
-      box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+      box-shadow: 0 16px 40px rgba(23,16,45,0.18);
       display: inline-block;
       max-width: 100%;
     }

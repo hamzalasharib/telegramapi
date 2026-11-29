@@ -18,19 +18,19 @@
 
   <style>
     :root {
-      --bg: #090a0f;
-      --surface: #11131b;
-      --surface-hover: #161924;
-      --fg: #f8fafc;
-      --muted: #94a3b8;
-      --line: #1e2230;
-      --line-subtle: #141724;
-      --accent: #10b981;
-      --accent-glow: rgba(16, 185, 129, 0.15);
-      --coral: #ff5e62;
-      --font: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-      --shadow-md: 0 12px 32px -8px rgba(0, 0, 0, 0.5);
+      --bg: #F6F6F9;
+      --surface: #FFFFFF;
+      --surface-hover: #F1EAFB;
+      --fg: #1C1930;
+      --muted: #5E5A75;
+      --line: #E9E7F2;
+      --line-subtle: #EFEAFB;
+      --accent: #6D28D9;
+      --accent-glow: rgba(109, 40, 217, 0.12);
+      --coral: #E11D48;
+      --font: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --shadow-sm: 0 1px 2px rgba(23, 16, 45, 0.04), 0 4px 14px rgba(23, 16, 45, 0.05);
+      --shadow-md: 0 1px 2px rgba(23, 16, 45, 0.04), 0 12px 32px rgba(23, 16, 45, 0.07);
     }
 
     * {
@@ -54,7 +54,7 @@
     }
 
     /* Ambient background gradient glow */
-    body::before {
+    body::before { display: none;
       content: "";
       position: absolute;
       top: -150px;
@@ -62,7 +62,7 @@
       transform: translateX(-50%);
       width: 780px;
       height: 480px;
-      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+      background: none;
       z-index: 0;
       pointer-events: none;
     }
@@ -74,9 +74,8 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: color-mix(in srgb, var(--bg) 85%, transparent);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: #ffffff;
+      
       border-bottom: 1px solid var(--line);
     }
     .hdr-wrap {
@@ -139,6 +138,20 @@
       margin-bottom: 28px;
       width: 100%;
     }
+    .tt-tile {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: #17132B;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 16px;
+    }
+    .tt-tile svg {
+      width: 30px;
+      height: 30px;
+      color: #ffffff;
+    }
     .badge {
       display: inline-flex;
       align-items: center;
@@ -188,7 +201,7 @@
     }
     .search-wrapper:focus-within {
       border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
-      box-shadow: 0 0 20px var(--accent-glow);
+      box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.18);
     }
     .search-wrapper input {
       flex: 1;
@@ -204,7 +217,7 @@
     }
     .btn-fetch {
       background: var(--accent);
-      color: #060b08;
+      color: #ffffff;
       border: none;
       padding: 12px 24px;
       border-radius: 10px;
@@ -358,7 +371,7 @@
     }
     .btn-vid {
       background: var(--accent);
-      color: #060b08;
+      color: #ffffff;
     }
     .btn-vid:hover { opacity: 0.92; }
     .btn-aud {
@@ -408,6 +421,7 @@
 
   <main class="main-wrap">
     <div class="header-section">
+      <div class="tt-tile"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.28-.02.56.02.83.11V9.37a6.34 6.34 0 0 0-5.21 10.33A6.34 6.34 0 0 0 15.77 22a6.34 6.34 0 0 0 6.33-6.34V8.75a8.18 8.18 0 0 0 4.76 1.52V6.83a4.85 4.85 0 0 1-2.27-.14z"/></svg></div>
       <div class="badge">
         <span class="badge-dot"></span> Fast &amp; No Watermark
       </div>

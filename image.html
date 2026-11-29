@@ -12,8 +12,8 @@
             --card-light: #1f1f1f;
             --text-main: #ffffff;
             --text-muted: #a0a0a0;
-            --accent-gradient: linear-gradient(90deg, #8E2DE2, #4A00E0);
-            --accent-color: #4A00E0;
+            --accent-gradient: #6D28D9;
+            --accent-color: #6D28D9;
             --border-radius: 12px;
             --border-color: #333;
         }
@@ -33,12 +33,7 @@
         .gradient-text {
             font-size: 2rem;
             font-weight: 800;
-            background: linear-gradient(to right, #8E2DE2, #4A00E0, #00d2ff, #8E2DE2);
-            background-size: 300% auto;
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: shine 5s linear infinite;
+            color: #1C1930;
             margin-bottom: 30px;
             text-align: center;
         }
@@ -51,7 +46,7 @@
             padding: 25px;
             border-radius: var(--border-radius);
             border-top: 3px solid var(--accent-color);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            box-shadow: 0 1px 2px rgba(23, 16, 45, 0.04), 0 12px 32px rgba(23, 16, 45, 0.07);
             margin-bottom: 20px;
         }
 
@@ -82,11 +77,13 @@
             margin-bottom: 15px;
             resize: vertical;
         }
-        textarea:focus { border-color: #8E2DE2; }
+        textarea:focus { border-color: #6D28D9; }
 
         .radio-group {
             display: flex;
             justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 8px;
             margin-bottom: 20px;
         }
 
@@ -101,13 +98,13 @@
             text-align: center;
         }
         .radio-btn input:checked + label {
-            background: rgba(142, 45, 226, 0.2);
-            border-color: #8E2DE2;
-            color: #8E2DE2;
+            background: rgba(109, 40, 217, 0.12);
+            border-color: #6D28D9;
+            color: #6D28D9;
             font-weight: 600;
         }
         .radio-btn label:hover {
-            background: rgba(142, 45, 226, 0.1);
+            background: rgba(109, 40, 217, 0.06);
         }
         
         button {
@@ -132,7 +129,7 @@
             width: calc(100% - 20px);
             padding: 8px 10px;
             margin: 10px auto;
-            background: linear-gradient(90deg, #4A00E0, #8E2DE2); /* Reversed gradient for contrast */
+            background: #6D28D9;
             border: none;
             border-radius: 6px;
             color: white;
@@ -185,8 +182,8 @@
             border-radius: 8px; 
             display: none; 
         }
-        #statusMsg { color: #00d2ff; }
-        #errorMsg { color: #ff6666; background: rgba(255, 0, 0, 0.1); }
+        #statusMsg { color: #6D28D9; }
+        #errorMsg { color: #DC2626; background: rgba(220, 38, 38, 0.08); }
         
         /* Spin animation for loader */
         .spin { animation: rotate 2s linear infinite; }

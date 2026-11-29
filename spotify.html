@@ -16,18 +16,18 @@
 
   <style>
     :root {
-      --bg: #f8fafc;
-      --surface: rgba(255, 255, 255, 0.78);
-      --surface-hover: rgba(255, 255, 255, 0.95);
-      --fg: #0f172a;
-      --muted: #64748b;
-      --line: rgba(226, 232, 240, 0.85);
-      --line-subtle: rgba(241, 245, 249, 0.75);
-      --accent: #22c55e;
-      --accent-glow: rgba(34, 197, 94, 0.15);
-      --font: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
-      --shadow-md: 0 16px 36px -10px rgba(15, 23, 42, 0.1);
+      --bg: #F6F6F9;
+      --surface: #FFFFFF;
+      --surface-hover: #F1EAFB;
+      --fg: #1C1930;
+      --muted: #5E5A75;
+      --line: #E9E7F2;
+      --line-subtle: #EFEAFB;
+      --accent: #6D28D9;
+      --accent-glow: rgba(109, 40, 217, 0.12);
+      --font: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --shadow-sm: 0 1px 2px rgba(23, 16, 45, 0.04), 0 4px 14px rgba(23, 16, 45, 0.05);
+      --shadow-md: 0 1px 2px rgba(23, 16, 45, 0.04), 0 12px 32px rgba(23, 16, 45, 0.07);
 
       /* Gemini Fluid & Stroke Palette */
       --gemini-c1: #4285F4;
@@ -38,28 +38,7 @@
       --gemini-blur: 70px;
     }
 
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #07080d;
-        --surface: rgba(17, 19, 27, 0.76);
-        --surface-hover: rgba(24, 28, 40, 0.92);
-        --fg: #f8fafc;
-        --muted: #94a3b8;
-        --line: rgba(255, 255, 255, 0.08);
-        --line-subtle: rgba(255, 255, 255, 0.04);
-        --accent: #22c55e;
-        --accent-glow: rgba(34, 197, 94, 0.2);
-        --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.5);
-        --shadow-md: 0 18px 40px -8px rgba(0, 0, 0, 0.7);
-
-        --gemini-c1: #3b82f6; 
-        --gemini-c2: #8b5cf6; 
-        --gemini-c3: #06b6d4; 
-        --gemini-c4: #ec4899; 
-        --gemini-opacity: 0.45;
-        --gemini-blur: 85px;
-      }
-    }
+    
 
     * {
       box-sizing: border-box;
@@ -81,6 +60,7 @@
 
     /* Living Fluid Background */
     .gemini-container {
+      display: none;
       position: fixed;
       inset: 0;
       overflow: hidden;
@@ -154,9 +134,7 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: color-mix(in srgb, var(--bg) 80%, transparent);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: #ffffff;
       border-bottom: 1px solid var(--line);
     }
     .hdr-wrap {
@@ -223,7 +201,8 @@
       position: relative;
       border-radius: 20px;
       padding: 2px;
-      background: var(--line);
+      background: #ffffff;
+      border: 1px solid var(--line);
       overflow: hidden;
       margin-top: 20px;
       box-shadow: var(--shadow-sm);
@@ -231,6 +210,7 @@
     }
 
     .gemini-stroke-card::before {
+      display: none;
       content: "";
       position: absolute;
       inset: -50%;
@@ -270,15 +250,13 @@
       background: var(--surface);
       border-radius: 18px;
       padding: 22px;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
     }
 
     /* Input Box */
     .input-box {
       display: flex;
       gap: 10px;
-      background: color-mix(in srgb, var(--bg) 85%, transparent);
+      background: #ffffff;
       border: 1px solid var(--line);
       border-radius: 14px;
       padding: 6px 6px 6px 14px;
@@ -302,7 +280,7 @@
     }
     .fetch-btn {
       background: var(--accent);
-      color: #000;
+      color: #ffffff;
       border: none;
       outline: none;
       font-weight: 700;
@@ -434,11 +412,11 @@
     }
     .btn-mp3 {
       background: var(--accent);
-      color: #000;
+      color: #ffffff;
       border-color: transparent;
     }
     .btn-mp3:hover {
-      box-shadow: 0 4px 20px rgba(34, 197, 94, 0.4);
+      box-shadow: 0 4px 20px rgba(109, 40, 217, 0.35);
       transform: translateY(-2px);
     }
     .btn-cover {
@@ -457,11 +435,12 @@
       text-align: center;
       display: none;
     }
-    .status-msg.error { color: #f43f5e; display: block; }
+    .status-msg.error { color: #DC2626; display: block; }
     .status-msg.info { color: var(--muted); display: block; }
 
     @media (prefers-reduced-motion: reduce) {
-      .fluid-blob, .gemini-stroke-card::before { animation: none !important; }
+      .fluid-blob, .gemini-stroke-card::before {
+      display: none; animation: none !important; }
       * { transition: none !important; }
     }
   </style>

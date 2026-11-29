@@ -18,18 +18,18 @@
 
   <style>
     :root {
-      --bg: #090a0f;
-      --surface: #11131b;
-      --surface-hover: #161924;
-      --fg: #f8fafc;
-      --muted: #94a3b8;
-      --line: #1e2230;
-      --line-subtle: #141724;
-      --accent: #10b981;
-      --accent-glow: rgba(16, 185, 129, 0.15);
-      --font: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-      --shadow-md: 0 12px 32px -8px rgba(0, 0, 0, 0.5);
+      --bg: #F6F6F9;
+      --surface: #FFFFFF;
+      --surface-hover: #F1EAFB;
+      --fg: #1C1930;
+      --muted: #5E5A75;
+      --line: #E9E7F2;
+      --line-subtle: #EFEAFB;
+      --accent: #6D28D9;
+      --accent-glow: rgba(109, 40, 217, 0.12);
+      --font: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --shadow-sm: 0 1px 2px rgba(23, 16, 45, 0.04), 0 4px 14px rgba(23, 16, 45, 0.05);
+      --shadow-md: 0 1px 2px rgba(23, 16, 45, 0.04), 0 12px 32px rgba(23, 16, 45, 0.07);
     }
 
     * {
@@ -51,7 +51,7 @@
     }
 
     /* Ambient background gradient */
-    body::before {
+    body::before { display: none;
       content: "";
       position: absolute;
       top: -160px;
@@ -59,7 +59,7 @@
       transform: translateX(-50%);
       width: 780px;
       height: 480px;
-      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+      background: none;
       z-index: 0;
       pointer-events: none;
     }
@@ -71,9 +71,8 @@
       position: sticky;
       top: 0;
       z-index: 60;
-      background: color-mix(in srgb, var(--bg) 85%, transparent);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: #ffffff;
+      
       border-bottom: 1px solid var(--line);
     }
     .hdr-wrap {
@@ -158,8 +157,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(4px);
+      background: rgba(23, 19, 43, 0.6);
       z-index: 100;
       visibility: hidden;
       opacity: 0;
@@ -193,10 +191,8 @@
     .controls.hidden { opacity: 0; pointer-events: none; }
 
     .control-btn {
-      background: rgba(17, 19, 27, 0.75);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      color: var(--fg);
+      background: rgba(23, 19, 43, 0.78);
+      color: #ffffff;
       width: 38px;
       height: 38px;
       border-radius: 50%;
@@ -209,7 +205,7 @@
     }
     .control-btn:hover {
       background: var(--accent);
-      color: #060b08;
+      color: #ffffff;
       border-color: var(--accent);
       transform: scale(1.06);
     }
@@ -218,9 +214,8 @@
       position: absolute;
       top: 14px;
       left: 14px;
-      background: rgba(17, 19, 27, 0.75);
-      backdrop-filter: blur(8px);
-      color: var(--fg);
+      background: rgba(23, 19, 43, 0.78);
+      color: #ffffff;
       padding: 5px 12px;
       border-radius: 8px;
       font-size: 13px;
@@ -238,8 +233,8 @@
       position: absolute;
       bottom: 74px;
       right: 14px;
-      background: rgba(17, 19, 27, 0.95);
-      backdrop-filter: blur(14px);
+      background: #17132B;
+      
       border-radius: 12px;
       padding: 6px;
       display: none;
@@ -252,7 +247,7 @@
       display: block;
       width: 100%;
       padding: 6px 14px;
-      color: var(--fg);
+      color: #EDEBF5;
       background: transparent;
       border: none;
       text-align: left;
@@ -266,7 +261,7 @@
     #qualityMenu button:hover { background: rgba(255, 255, 255, 0.08); }
     #qualityMenu button.active-quality {
       background: var(--accent);
-      color: #060b08;
+      color: #ffffff;
       font-weight: 700;
     }
 
@@ -312,7 +307,7 @@
       right: 14px;
       color: var(--muted);
       font-size: 11px;
-      background: rgba(17, 19, 27, 0.65);
+      background: rgba(23, 19, 43, 0.7);
       padding: 3px 8px;
       border-radius: 6px;
       z-index: 24;
@@ -369,7 +364,7 @@
       height: 64px;
       object-fit: contain;
       border-radius: 8px;
-      background: #060b08;
+      background: #17132B;
       padding: 6px;
       margin-bottom: 8px;
       border: 1px solid var(--line-subtle);
@@ -387,7 +382,7 @@
     .active-channel {
       border-color: var(--accent) !important;
       background: color-mix(in srgb, var(--accent) 8%, var(--surface)) !important;
-      box-shadow: 0 0 16px var(--accent-glow) !important;
+      box-shadow: 0 1px 2px rgba(23, 16, 45, 0.04), 0 12px 32px rgba(23, 16, 45, 0.07) !important;
     }
     .active-channel p {
       color: var(--accent);

@@ -13,9 +13,9 @@
             --card-bg: #1f1f1f;
             --text-color: #e0e0e0;
             --text-muted: #a0a0a0;
-            --accent-gradient: linear-gradient(90deg, #8E2DE2, #4A00E0);
+            --accent-gradient: #6D28D9;
             --border-color: #333;
-            --success-color: #00b894;
+            --success-color: #15803D;
         }
 
         * {
@@ -44,12 +44,7 @@
             text-align: center;
             font-weight: 700;
             margin-bottom: 10px;
-            background: linear-gradient(90deg, #8E2DE2, #4A00E0, #00d2ff, #8E2DE2);
-            background-size: 300% 300%;
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            animation: gradient-anim 5s ease infinite;
+            color: #1C1930;
         }
 
         @keyframes gradient-anim {
@@ -85,8 +80,8 @@
 
         .search-input:focus {
             outline: none;
-            border-color: #8E2DE2;
-            box-shadow: 0 0 15px rgba(142, 45, 226, 0.3);
+            border-color: #6D28D9;
+            box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.22);
         }
 
         .search-icon {
@@ -129,7 +124,7 @@
         .lecture-title {
             font-size: 1.5rem;
             font-weight: 600;
-            color: white;
+            color: #1C1930;
         }
 
         /* Questions Section */
@@ -137,7 +132,7 @@
             font-size: 0.9rem;
             text-transform: uppercase;
             letter-spacing: 1px;
-            color: #8E2DE2;
+            color: #6D28D9;
             margin-top: 15px;
             margin-bottom: 10px;
             font-weight: 600;
@@ -147,7 +142,7 @@
         }
 
         .mcq-item, .short-q-item {
-            background: rgba(255, 255, 255, 0.03);
+            background: #F4F3F8;
             border-radius: 8px;
             padding: 15px;
             margin-bottom: 10px;
@@ -156,13 +151,13 @@
 
         .mcq-item:hover, .short-q-item:hover {
             transform: translateX(5px);
-            background: rgba(255, 255, 255, 0.05);
+            background: #F1EAFB;
         }
 
         .question-text {
             font-weight: 500;
             margin-bottom: 8px;
-            color: #fff;
+            color: #1C1930;
         }
 
         .options-list {
@@ -187,13 +182,13 @@
             color: var(--text-muted);
             margin-top: 5px;
             padding-left: 10px;
-            border-left: 2px solid #8E2DE2;
+            border-left: 2px solid #6D28D9;
         }
 
         /* Formula Card */
         .formula-card {
-            background: linear-gradient(145deg, #1f1f1f, #252525);
-            border: 1px solid #8E2DE2;
+            background: #F1EAFB;
+            border: 1px solid #6D28D9;
         }
 
         .formula-grid {
@@ -203,7 +198,7 @@
         }
 
         .formula-item {
-            background: rgba(0,0,0,0.3);
+            background: #ffffff;
             padding: 10px;
             border-radius: 8px;
             text-align: center;
@@ -211,7 +206,7 @@
 
         .formula-item strong {
             display: block;
-            color: #8E2DE2;
+            color: #6D28D9;
             margin-bottom: 5px;
         }
 
@@ -734,7 +729,7 @@
 
         <div class="lecture-card formula-card">
             <div class="lecture-header">
-                <span class="lecture-title" style="color:#8E2DE2"><i data-feather="activity"></i> Key Formulas</span>
+                <span class="lecture-title" style="color:#6D28D9"><i data-feather="activity"></i> Key Formulas</span>
             </div>
             <div class="formula-grid">
                 <div class="formula-item"><strong>Kinematics</strong>v = v₀ + at<br>x = x₀ + v₀t + ½at²</div>
