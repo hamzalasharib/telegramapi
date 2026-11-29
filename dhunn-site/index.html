@@ -39,6 +39,8 @@ a:focus-visible,.btn:focus-visible{outline:2px solid var(--blue);outline-offset:
 .wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
 /* Top bar */
 header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line)}
+header::after{content:"";position:absolute;inset:0;box-shadow:0 8px 24px rgba(0,0,0,.10);opacity:0;transition:opacity .25s ease;pointer-events:none}
+header.scrolled::after{opacity:1}
 .hbar{display:flex;align-items:center;gap:12px;min-height:58px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:700;font-size:19px;letter-spacing:-.01em}
 .brand img{width:32px;height:32px;border-radius:8px}
@@ -49,8 +51,9 @@ nav a.nl:hover{text-decoration:underline}
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
   background:var(--blue);color:#fff;text-decoration:none;font-weight:600;
   border-radius:999px;padding:0 22px;min-height:44px;font-size:16px;border:0;cursor:pointer;
+  transition:background .18s ease,transform .15s ease;
 }
-.btn:hover{background:var(--blue-d)} .btn:active{background:var(--blue-a)}
+.btn:hover{background:var(--blue-d)} .btn:active{background:var(--blue-a);transform:scale(.98)}
 .btn svg{flex:0 0 auto}
 .btn.small{min-height:44px;padding:0 18px;font-size:15px}
 .btn.big{min-height:54px;padding:0 34px;font-size:17px}
@@ -87,7 +90,7 @@ h2{font-size:27px;letter-spacing:-.02em;font-weight:700}
 .fitem h3{font-size:16px;font-weight:600;letter-spacing:-.01em}
 .fitem p{color:var(--mut);font-size:15px;margin-top:2px}
 /* Screenshots */
-.shots{display:flex;gap:14px;overflow-x:auto;padding:28px 2px 10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.shots{display:flex;gap:14px;overflow-x:auto;padding:28px 2px 10px;scroll-snap-type:x proximity;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
 .shots figure{flex:0 0 auto;width:200px;scroll-snap-align:start}
 .shots img{width:200px;height:356px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
 .shots figcaption{color:var(--mut);font-size:13.5px;margin-top:8px}
@@ -109,8 +112,15 @@ h2{font-size:27px;letter-spacing:-.02em;font-weight:700}
 /* FAQ */
 .faq{margin-top:12px}
 .faq .q{padding:20px 0;border-bottom:1px solid var(--line)}
-.faq h3{font-size:16.5px;font-weight:600;letter-spacing:-.01em}
-.faq p{color:var(--mut);font-size:15.5px;margin-top:4px;max-width:640px}
+.faq summary{font-size:16.5px;font-weight:600;letter-spacing:-.01em;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:28px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.faq summary::after{content:"";flex:0 0 auto;width:9px;height:9px;border-right:2px solid var(--faint);border-bottom:2px solid var(--faint);transform:rotate(45deg);transition:transform .25s ease;margin-right:4px}
+.faq .q[open ] summary::after{transform:rotate(225deg)}
+.faq .q[open ] p{animation:faqIn .3s ease-out}
+.faq p{color:var(--mut);font-size:15.5px;margin-top:6px;max-width:640px}
+@keyframes faqIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media print{.faq .q p{display:block !important}}
 /* Support */
 .support p{color:var(--mut);margin-top:8px;max-width:560px;font-size:16px}
 .support .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
@@ -120,6 +130,14 @@ footer .dev{color:var(--ink);font-weight:600}
 footer p{margin-top:4px}
 footer a{color:var(--blue-d);text-decoration:none}
 footer a:hover{text-decoration:underline}
+/* Motion */
+@keyframes pulseRing{0%{box-shadow:0 0 0 0 rgba(0,113,227,.32)}70%{box-shadow:0 0 0 16px rgba(0,113,227,0)}100%{box-shadow:0 0 0 0 rgba(0,113,227,0)}}
+.btn-pulse{animation:pulseRing 2.4s ease-out infinite}
+.btn-pulse:hover,.btn-pulse:active{animation:none}
+@keyframes popIn{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:scale(1)}}
+.appcard .appicon{animation:popIn .45s ease-out both}
+.js .rv{opacity:0;transform:translateY(14px);transition:opacity .5s ease-out,transform .5s ease-out}
+.js .rv.in{opacity:1;transform:none}
 @media (max-width:700px){
   .grid{grid-template-columns:1fr}
   .facts{grid-template-columns:1fr 1fr}
@@ -134,7 +152,16 @@ footer a:hover{text-decoration:underline}
   nav a.nl{display:none}
   .shots figure,.shots img{width:176px} .shots img{height:313px}
 }
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  html{scroll-behavior:auto !important}
+  .shots{scroll-behavior:auto !important}
+  .js .rv{opacity:1 !important;transform:none !important}
+  .btn-pulse{animation:none !important}
+  header::after{transition:none !important}
+}
 </style>
+<script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
 
@@ -172,7 +199,7 @@ footer a:hover{text-decoration:underline}
       </div>
     </div>
     <div class="dlblock">
-      <a class="btn big" href="https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/dhunn/DHUNN-v2.43.0.apk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Download APK</a>
+      <a class="btn big btn-pulse" href="https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/dhunn/DHUNN-v2.43.0.apk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Download APK</a>
       <p class="note">Version 2.43.0 &middot; 12 MB &middot; APK file for Android</p>
     </div>
     <div class="heroshot"><picture><source media="(max-width:700px)" srcset="assets/shot-1.jpg"><img src="assets/hero.jpg" alt="Dhunn music player artwork"></picture></div>
@@ -332,12 +359,12 @@ footer a:hover{text-decoration:underline}
     <div class="wrap">
       <h2>FAQ</h2>
       <div class="faq">
-        <div class="q"><h3>Is Dhunn free?</h3><p>Yes. Dhunn is free to download and use, and there is no paid version.</p></div>
-        <div class="q"><h3>Does Dhunn work offline?</h3><p>Yes. Songs stored on your phone play without a connection, and lyrics and covers fetched earlier are kept on the device. Searching YouTube and fetching new lyrics or covers need the internet.</p></div>
-        <div class="q"><h3>Do YouTube songs play inside the app?</h3><p>Yes. YouTube Music songs open in the official YouTube player inside Dhunn, so you stay in the app while they play.</p></div>
-        <div class="q"><h3>Does Dhunn need an account?</h3><p>No. There is no sign-up and no login. Your library and listening history stay on your phone.</p></div>
-        <div class="q"><h3>How do I update Dhunn?</h3><p>Dhunn shows a notice in the app when a new version is out. Download the new APK from this page and install it over the old one — your library and settings are kept.</p></div>
-        <div class="q"><h3>What does Dhunn need to run?</h3><p>An Android phone on Android 7.0 or newer, and the Music and audio permission so it can read the songs stored on your device.</p></div>
+        <details class="q" open><summary>Is Dhunn free?</summary><p>Yes. Dhunn is free to download and use, and there is no paid version.</p></details>
+        <details class="q"><summary>Does Dhunn work offline?</summary><p>Yes. Songs stored on your phone play without a connection, and lyrics and covers fetched earlier are kept on the device. Searching YouTube and fetching new lyrics or covers need the internet.</p></details>
+        <details class="q"><summary>Do YouTube songs play inside the app?</summary><p>Yes. YouTube Music songs open in the official YouTube player inside Dhunn, so you stay in the app while they play.</p></details>
+        <details class="q"><summary>Does Dhunn need an account?</summary><p>No. There is no sign-up and no login. Your library and listening history stay on your phone.</p></details>
+        <details class="q"><summary>How do I update Dhunn?</summary><p>Dhunn shows a notice in the app when a new version is out. Download the new APK from this page and install it over the old one — your library and settings are kept.</p></details>
+        <details class="q"><summary>What does Dhunn need to run?</summary><p>An Android phone on Android 7.0 or newer, and the Music and audio permission so it can read the songs stored on your device.</p></details>
       </div>
     </div>
   </section>
@@ -362,5 +389,24 @@ footer a:hover{text-decoration:underline}
   </div>
 </footer>
 <script>document.getElementById('yr').textContent=new Date().getFullYear();</script>
+<script>
+(function(){
+  var hd=document.querySelector('header');
+  function onScroll(){hd.classList.toggle('scrolled',window.scrollY>4)}
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+  var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var els=[].slice.call(document.querySelectorAll('.appcard,.dlblock,.heroshot,.intro,.shots,section h2,section .sub,.fitem,.step,.rel,.faq .q,.support'));
+  els.forEach(function(el){el.classList.add('rv')});
+  ['.grid .fitem','.steps .step','.faq .q','#whatsnew .rel'].forEach(function(g){
+    [].forEach.call(document.querySelectorAll(g),function(el,i){el.style.transitionDelay=Math.min(i*60,420)+'ms'});
+  });
+  function show(el){el.classList.add('in')}
+  if(reduced||!('IntersectionObserver' in window)){els.forEach(show);return}
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){if(e.isIntersecting){show(e.target);io.unobserve(e.target)}});
+  },{threshold:.1,rootMargin:'0px 0px -6% 0px'});
+  els.forEach(function(el){io.observe(el)});
+})();
+</script>
 </body>
 </html>
