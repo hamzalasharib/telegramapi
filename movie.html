@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Watch movies and TV series online free in HD — a huge catalogue with an embedded player, no sign-up needed.">
 <title>MovieBox Premium — Watch Movies & Series Online Free</title>
-<!-- browse-v2: full catalogue via POST /subject/filter · play-v3: real streams via /api/movieplay (subject/play) · play-v4: media relay (mode=watch/dash/seg) because the CDN refuses direct browser playback · play-v5: mzfi play page embedded via iframe (their CDN only passes a real browser; mzfi.me sends no X-Frame-Options / CSP frame-ancestors, verified 2026-11-26) · play-v6: phone-width crop — only the player region of the mzfi H5 page is shown (their ~54px account bar shifted out, everything below the player falls outside the frame) and the iframe is sandboxed without allow-popups / allow-top-navigation so their popunder + smartlink ads cannot open tabs or hijack the page · play-v7: relay playback removed (the CDN 426-blocks every non-browser fetch, so mode=watch/dash never played) — the per-quality buttons are now DIRECT download links to the stream URLs, which a real browser can fetch: IDM catches them on PC, the player menu / 1DM+ on Android (user-confirmed 2026-11-27) · play-v8: direct stream-URL download links REMOVED — the user's phone test (2026-11-27 22:22 PKT) proved a bare navigation to a stream URL from this origin is refused by the CDN with 429 Too Many Requests; the media only flows when the request comes from inside the mzfi.me player context (correct Referer + real browser). The Download button now opens the mzfi play page in a new tab (the exact URL the embed uses; series: retargeted to the picked episode) and the visitor uses that page's own download button / IDM there · play-v9: the WATCH-row button is replaced by an IDM-style floating Download chip overlaid on the player (top-right); its href is the mzUrl() play-page URL + "&utm_source=app-search" — mzfi's Android download guard reads utm_source from the play-page URL at load, and app-search unlocks the in-page quality list (360/480p for guests; 1080p stays vipLocked server-side), code-proven from mzfi's own SPA source (API-FINDINGS.md, 2026-11-27) · play-v10: IN-EMBED download variant (user-approved phone test, 2026-11-27) — the floating chip is REMOVED and the user never leaves this page: the embed URL itself (mzUrl) now carries utm_source=app-search so mzfi's own Download flow unlocks INSIDE the frame on Android, the phone crop window is extended ~120px below the player so the title + Download/Share action row under the player becomes visible and tappable (recommendations/banners below it stay cropped out), and the iframe sandbox gains allow-downloads (still no allow-popups / allow-top-navigation) -->
+<!-- MovieBox Premium: full catalogue browse + embedded player. All data via this site's own API. -->
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -98,24 +98,22 @@ a.chip.dl:hover{background:rgba(109,40,217,.08)}
 video{width:100%;max-width:640px;border-radius:14px;border:1px solid var(--line);background:#000;display:block}
 .embedwrap{position:relative;width:100%;max-width:880px;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .embedwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
-/* play-v10 crop (phone widths; extends the play-v6 crop): mzfi serves
-   its H5 layout to phone UAs — a ~54px account bar, then the player
-   block at exactly innerWidth x 0.5625 (16:9), then the title/info
-   block, then the Download/Share action row. The frame is shifted up
-   by the bar height; the visible window is the player PLUS the strip
-   below it, sized from mzfi's OWN CSS (id.8fc00214.css, measured
-   2026-11-27): detail-info margin-top 16 + title (20px Roboto) ~24 +
-   info-box 15 + its 4+4 margins + action-box height 48 = ~111px.
+/* Player crop (phone widths): the player page serves its H5 layout
+   to phone UAs — a ~54px account bar, then the player block at
+   exactly innerWidth x 0.5625 (16:9), then the title/info block,
+   then the Download/Share action row. The frame is shifted up by
+   the bar height; the visible window is the player PLUS the strip
+   below it (~111px: info margin-top 16 + title ~24 + info-box 15 +
+   its 4+4 margins + action row height 48).
    HARD CONSTRAINT (user, 2026-11-27): absolutely NO ads may show.
-   Immediately below the action row, inside the same acticonBar
-   component, mzfi renders a 32px gradient "See More" bar that is an
-   ad link (omg10.com) — recommendations/banners sit below that. The
-   window therefore ends at +108px: 3px INSIDE the action row's
-   bottom slack (its icon+label content is vertically centred with
-   ~7px slack, so the buttons stay fully visible and tappable) and
-   the ad bar can never peek through. One-number tweak: the +108px —
-   NEVER raise it past +111 (the ad bar starts there); lower it if a
-   screenshot ever shows a gradient sliver under the buttons.
+   Immediately below the action row sits a 32px gradient ad bar —
+   recommendations/banners sit below that. The window therefore
+   ends at +108px: 3px INSIDE the action row's bottom slack (its
+   icon+label content is vertically centred with ~7px slack, so the
+   buttons stay fully visible and tappable) and the ad bar can
+   never peek through. One-number tweak: the +108px — NEVER raise
+   it past +111 (the ad bar starts there); lower it if a screenshot
+   ever shows a gradient sliver under the buttons.
    The container height is derived from the viewport width minus the
    .wrap side padding (16px x 2), matching the embed's own width. */
 @media (max-width:640px){
@@ -142,16 +140,16 @@ video{width:100%;max-width:640px;border-radius:14px;border:1px solid var(--line)
     <div class="hero">
       <div class="lbl" style="margin:16px 0 6px">TRENDING NOW</div>
       <div class="slider" id="heroSlider">
-        <div class="slide" data-open="4286404369773483304"><img src="https://pbcdnw.aoneroom.com/image/2026/09/01/53db181f9d5073d8c713c5e782a7e014.jpeg" alt="The Unknown"><div class="st">The Unknown</div><div class="sm">2027 · <span class="imdb">★ 6.2</span></div></div>
-        <div class="slide" data-open="2696526846820249832"><img src="https://pbcdnw.aoneroom.com/image/2026/10/09/7fc74e0c61ac2421822d8bb986932d6d.jpg" alt="The History of Concrete"><div class="st">The History of Concrete</div><div class="sm">2027 · <span class="imdb">★ 7.7</span></div></div>
-        <div class="slide" data-open="8033840675546352344"><img src="https://pbcdnw.aoneroom.com/image/2026/01/26/3d903420c46cb9300925ec59c4f6e283.jpg" alt="The End"><div class="st">The End</div><div class="sm">2026 · <span class="imdb">★ 6.5</span></div></div>
-        <div class="slide" data-open="3192656073786376336"><img src="https://pbcdnw.aoneroom.com/image/2026/11/26/71282f83f3936d0033ba5ad738cdd09a.jpg" alt="Disco Kingpin"><div class="st">Disco Kingpin</div><div class="sm">2026 · <span class="imdb">★ 7.9</span></div></div>
-        <div class="slide" data-open="1319930206253107928"><img src="https://pbcdnw.aoneroom.com/image/2026/11/19/dffd94fcd9a6b94240da39f5cad635c1.jpg" alt="Avengers: Doomsday"><div class="st">Avengers: Doomsday</div><div class="sm">2026 · <span class="imdb">★ 6.5</span></div></div>
-        <div class="slide" data-open="7458612638449552072"><img src="https://pbcdnw.aoneroom.com/image/2026/11/23/446cc13eed3da900f8ced34eaa3efc93.jpg" alt="Josephine"><div class="st">Josephine</div><div class="sm">2026 · <span class="imdb">★ 8.0</span></div></div>
-        <div class="slide" data-open="6686589836578931328"><img src="https://pbcdnw.aoneroom.com/image/2026/11/26/1c8a1c8c0a3249b5828f184e350ef40a-s.jpg" alt="Bokshi"><div class="st">Bokshi</div><div class="sm">2026 · <span class="imdb">★ 6.6</span></div></div>
-        <div class="slide" data-open="6711891222094921840"><img src="https://pbcdnw.aoneroom.com/image/2026/10/04/bd79d602b5b7cc64e499d42100ec6b73.jpg" alt="DreamQuil"><div class="st">DreamQuil</div><div class="sm">2026 · <span class="imdb">★ 5.3</span></div></div>
-        <div class="slide" data-open="4601901273863050064"><img src="https://pbcdnw.aoneroom.com/image/2026/11/26/cad984d42aceb1d33726e89ccf322d0e.jpg" alt="La bola negra"><div class="st">La bola negra</div><div class="sm">2026 · <span class="imdb">★ 8.2</span></div></div>
-        <div class="slide" data-open="1653547451199936440"><img src="https://pbcdnw.aoneroom.com/image/2026/11/07/e24f7f7bf1c212d48174caa373db1447.jpg" alt="Gamitan"><div class="st">Gamitan</div><div class="sm">2026 · <span class="imdb">★ 6.0</span></div></div>
+        <div class="slide" data-open="4286404369773483304"><img src="/api/movieplay?mode=img&u=aHR0cHM6Ly9wYmNkbncuYW9uZXJvb20uY29tL2ltYWdlLzIwMjYvMDkvMDEvNTNkYjE4MWY5ZDUwNzNkOGM3MTNjNWU3ODJhN2UwMTQuanBlZw" alt="The Unknown"><div class="st">The Unknown</div><div class="sm">2027 · <span class="imdb">★ 6.2</span></div></div>
+        <div class="slide" data-open="2696526846820249832"><img src="/api/movieplay?mode=img&u=aHR0cHM6Ly9wYmNkbncuYW9uZXJvb20uY29tL2ltYWdlLzIwMjYvMTAvMDkvN2ZjNzRlMGM2MWFjMjQyMTgyMmQ4YmI5ODY5MzJkNmQuanBn" alt="The History of Concrete"><div class="st">The History of Concrete</div><div class="sm">2027 · <span class="imdb">★ 7.7</span></div></div>
+        <div class="slide" data-open="8033840675546352344"><img src="/api/movieplay?mode=img&u=aHR0cHM6Ly9wYmNkbncuYW9uZXJvb20uY29tL2ltYWdlLzIwMjYvMDEvMjYvM2Q5MDM0MjBjNDZjYjkzMDA5MjVlYzU5YzRmNmUyODMuanBn" alt="The End"><div class="st">The End</div><div class="sm">2026 · <span class="imdb">★ 6.5</span></div></div>
+        <div class="slide" data-open="3192656073786376336"><img src="/api/movieplay?mode=img&u=aHR0cHM6Ly9wYmNkbncuYW9uZXJvb20uY29tL2ltYWdlLzIwMjYvMTEvMjYvNzEyODJmODNmMzkzNmQwMDMzYmE1YWQ3MzhjZGQwOWEuanBn" alt="Disco Kingpin"><div class="st">Disco Kingpin</div><div class="sm">2026 · <span class="imdb">★ 7.9</span></div></div>
+        <div class="slide" data-open="1319930206253107928"><img src="/api/movieplay?mode=img&u=aHR0cHM6Ly9wYmNkbncuYW9uZXJvb20uY29tL2ltYWdlLzIwMjYvMTEvMTkvZGZmZDk0ZmNkOWE2Yjk0MjQwZGEzOWY1Y2FkNjM1YzEuanBn" alt="Avengers: Doomsday"><div class="st">Avengers: Doomsday</div><div class="sm">2026 · <span class="imdb">★ 6.5</span></div></div>
+        <div class="slide" data-open="7458612638449552072"><img src="/api/movieplay?mode=img&u=aHR0cHM6Ly9wYmNkbncuYW9uZXJvb20uY29tL2ltYWdlLzIwMjYvMTEvMjMvNDQ2Y2MxM2VlZDNkYTkwMGY4Y2VkMzRlYWEzZWZjOTMuanBn" alt="Josephine"><div class="st">Josephine</div><div class="sm">2026 · <span class="imdb">★ 8.0</span></div></div>
+        <div class="slide" data-open="6686589836578931328"><img src="/api/movieplay?mode=img&u=aHR0cHM6Ly9wYmNkbncuYW9uZXJvb20uY29tL2ltYWdlLzIwMjYvMTEvMjYvMWM4YTFjOGMwYTMyNDliNTgyOGYxODRlMzUwZWY0MGEtcy5qcGc" alt="Bokshi"><div class="st">Bokshi</div><div class="sm">2026 · <span class="imdb">★ 6.6</span></div></div>
+        <div class="slide" data-open="6711891222094921840"><img src="/api/movieplay?mode=img&u=aHR0cHM6Ly9wYmNkbncuYW9uZXJvb20uY29tL2ltYWdlLzIwMjYvMTAvMDQvYmQ3OWQ2MDJiNWI3Y2M2NGU0OTlkNDIxMDBlYzZiNzMuanBn" alt="DreamQuil"><div class="st">DreamQuil</div><div class="sm">2026 · <span class="imdb">★ 5.3</span></div></div>
+        <div class="slide" data-open="4601901273863050064"><img src="/api/movieplay?mode=img&u=aHR0cHM6Ly9wYmNkbncuYW9uZXJvb20uY29tL2ltYWdlLzIwMjYvMTEvMjYvY2FkOTg0ZDQyYWNlYjFkMzM3MjZlODljY2YzMjJkMGUuanBn" alt="La bola negra"><div class="st">La bola negra</div><div class="sm">2026 · <span class="imdb">★ 8.2</span></div></div>
+        <div class="slide" data-open="1653547451199936440"><img src="/api/movieplay?mode=img&u=aHR0cHM6Ly9wYmNkbncuYW9uZXJvb20uY29tL2ltYWdlLzIwMjYvMTEvMDcvZTI0ZjdmN2JmMWMyMTJkNDgxNzRjYWEzNzNkYjE0NDcuanBn" alt="Gamitan"><div class="st">Gamitan</div><div class="sm">2026 · <span class="imdb">★ 6.0</span></div></div>
       </div>
     </div>
     <form class="searchbar" id="searchForm">
@@ -188,8 +186,7 @@ video{width:100%;max-width:640px;border-radius:14px;border:1px solid var(--line)
 </div>
 
 <script>
-const API = "https://h5-api.aoneroom.com/wefeed-h5api-bff";
-let token = null;
+const API = "/api/movieplay";
 let lastListAction = () => startBrowse(true);
 
 const $ = id => document.getElementById(id);
@@ -202,25 +199,19 @@ function setStatus(msg, isErr){
   el.className = isErr ? "err" : "";
 }
 
-async function getToken(){
-  const r = await fetch(API + "/home");
-  const xu = r.headers.get("x-user");
-  if(!xu) throw new Error("no session");
-  token = JSON.parse(xu).token;
-  return token;
-}
-
-async function api(path, opts = {}, retry = true){
-  if(!token) await getToken();
-  const url = API + path;
-  const r = await fetch(url, { ...opts, headers: { ...(opts.headers||{}), "Authorization": "Bearer " + token } });
+/* All catalogue data comes from this site's own API (hamzaeditz.tech). */
+async function api(action, opts = {}){
+  const qs = new URLSearchParams({ action });
+  if(opts.params) for(const k in opts.params) qs.set(k, opts.params[k]);
+  const init = { method: opts.method || "GET", headers: {} };
+  if(opts.body !== undefined){
+    init.headers["Content-Type"] = "application/json";
+    init.body = JSON.stringify(opts.body);
+  }
+  const r = await fetch(API + "?" + qs.toString(), init);
   let json = null;
   try { json = await r.json(); } catch(e) {}
-  if(retry && json && /invalid token/i.test(json.message || "")){
-    await getToken();
-    return api(path, opts, false);
-  }
-  return { url, json };
+  return { json };
 }
 
 /* Family-safe filter: the catalogue contains 18+ titles. The API's own
@@ -262,9 +253,9 @@ function renderGrid(items){
   items.filter(it => !isAdult(it)).forEach(it => g.appendChild(card(it)));
 }
 
-/* ---------- Full catalogue browse: POST /subject/filter ----------
+/* ---------- Full catalogue browse ----------
    channelId 1 = Movies, 2 = Series. perPage max 50, page max 100
-   (API answers 400 LIMIT_EXCEED past page 100 — narrow with the
+   (the API answers LIMIT_EXCEED past page 100 — narrow with the
    Genre / Year / Country filters to reach deeper slices). */
 const browse = { channelId: 1, page: 0, total: 0, shown: 0, hasMore: false, loading: false, seen: new Set() };
 const PER_PAGE = 50, MAX_PAGE = 100;
@@ -290,7 +281,7 @@ function updateCount(endNote){
 
 async function loadFilterOptions(){
   try {
-    const { json } = await api("/filter?channelId=" + browse.channelId);
+    const { json } = await api("filter", { params: { channelId: browse.channelId } });
     const lists = (json && json.data && json.data.filterItemsData && json.data.filterItemsData.typeList) || [];
     const mine = lists.find(t => t.channelId === browse.channelId) || lists[0];
     if(!mine) return;
@@ -313,10 +304,9 @@ async function fetchBrowsePage(){
   browse.loading = true; setBrowseChrome(true);
   const page = browse.page + 1;
   try {
-    const { json } = await api("/subject/filter", {
+    const { json } = await api("browse", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(browseBody(page))
+      body: browseBody(page)
     });
     if(!json || json.code !== 0 || !json.data){
       browse.hasMore = false;
@@ -364,10 +354,9 @@ async function doSearch(q){
   }
   setStatus("Searching…");
   try {
-    const { json } = await api("/subject/search", {
+    const { json } = await api("search", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ keyword: q, page: 1, perPage: 30 })
+      body: { keyword: q, page: 1, perPage: 30 }
     });
     const items = ((json && json.data && json.data.items) || []).filter(it => !isAdult(it));
     if(!items.length){ setStatus("No results for “" + q + "”."); renderGrid([]); return; }
@@ -390,32 +379,14 @@ function splitList(v){
 }
 
 /* ---------- Play ----------
-   In-page playback is the embedded mzfi player (below) plus the trailer.
-   play-v8: downloads went through the mzfi play page itself (button in
-   the WATCH row). play-v7's direct stream-URL download links were
-   removed: the user's phone test (2026-11-27 22:22 PKT) showed a bare
-   navigation to a stream URL from this origin is refused by the CDN
-   with 429 — the media only flows when the request comes from inside
-   the mzfi.me player context (correct Referer + real browser).
-   play-v9: the Download control is now an IDM-style floating chip
-   overlaid on the player (top-right, .dlfloat). Its href is the mzUrl()
-   play-page URL + "&utm_source=app-search": mzfi's Android download
-   guard reads utm_source from the play-page URL at load, and
-   app-search unlocks that page's own quality list (360/480p for
-   guests; 1080p stays vipLocked server-side) instead of the
-   "download our app" popup — code-proven from mzfi's SPA source
-   (API-FINDINGS.md, 2026-11-27). The chip retargets with the embed
-   (title open + every episode pick). On PC, IDM also works on this
-   page directly because it captures the embedded player's own
-   in-context media request.
-   play-v10: the chip is gone again — superseded by the IN-EMBED
-   variant the user approved for a phone test (2026-11-27): mzUrl()
-   itself now appends utm_source=app-search, so the guard unlock also
-   applies to the EMBEDDED page and mzfi's own Download button (in the
-   action row the extended phone crop now reveals, see the CSS) opens
-   its quality list inside the frame; the sandbox gains
-   allow-downloads so the in-frame download navigation can save the
-   file. The visitor never leaves this page. */
+   In-page playback is the embedded player (below) plus the trailer.
+   Downloads run through the player's own Download button inside the
+   frame: the embed URL carries a source flag that unlocks its
+   quality list on Android (360/480p for guests; 1080p stays locked
+   server-side), and the sandbox allows downloads so the file saves
+   without the visitor ever leaving this page. Direct stream links
+   from this origin are refused by the media CDN, which is why
+   playback and downloads only ever happen inside the embed. */
 let curDetail = { id: "", detailPath: "", title: "", type: 0, trailer: "" };
 
 function playStream(label, url){
@@ -428,23 +399,21 @@ function playStream(label, url){
   v.play().catch(() => {});
 }
 
-/* Embedded player: the source site's own play page in an iframe.
-   Their CDN (hakunaymatata) 426-blocks every non-browser fetch, so the
-   media can only ever play inside a real browser — the iframe runs
-   mzfi's own player in the visitor's browser. mzfi.me sends no
-   X-Frame-Options and no CSP frame-ancestors (checked 2026-11-26), so
-   framing from this origin is allowed. Route is /movies/:id for BOTH
-   movies and series; series pick season/episode via detailSe/detailEp
-   (the SPA reads those query params when subjectType != 1).
-   play-v6: the iframe is sandboxed WITHOUT allow-popups and WITHOUT
-   allow-top-navigation — mzfi's popunder script (pufted) and smartlink
-   auto-jump ads then cannot open tabs or take over this page, while
-   allow-scripts + allow-same-origin keep their player, guest session
-   and localStorage working. On phone widths the frame is also cropped
-   to the player region only (see the .embedwrap CSS) and scrolling is
-   locked so the crop cannot drift. Their IN-PLAYER ads (pre-roll /
-   pause overlays inside the video frame itself) are part of the video
-   area and cannot be cropped away. */
+/* Embedded player: the play page runs in an iframe in the visitor's
+   browser — the media CDN refuses every non-browser fetch, so the
+   media can only ever play inside a real browser; the play page
+   sends no frame-blocking headers (checked 2026-11-26), so framing
+   from this origin is allowed. One route serves BOTH movies and
+   series; series pick season/episode via the detailSe/detailEp
+   query params. The iframe is sandboxed WITHOUT allow-popups and
+   WITHOUT allow-top-navigation, so popunder and auto-jump ads
+   cannot open tabs or take over this page, while allow-scripts +
+   allow-same-origin keep the player working. On phone widths the
+   frame is also cropped to the player region only (see the
+   .embedwrap CSS) and scrolling is locked so the crop cannot
+   drift. In-player ads (pre-roll / pause overlays inside the video
+   frame itself) are part of the video area and cannot be cropped
+   away. */
 function mzUrl(se, ep){
   return "https://mzfi.me/spa/videoPlayPage/movies/" + encodeURIComponent(curDetail.detailPath) +
     "?id=" + encodeURIComponent(curDetail.id) + "&type=/movie/detail" +
@@ -467,7 +436,7 @@ async function openDetail(id){
   $("detailBody").innerHTML = '<div id="status">Loading…</div>';
   window.scrollTo(0,0);
   try {
-    const { json } = await api("/detail?subjectId=" + encodeURIComponent(id));
+    const { json } = await api("detail", { params: { subjectId: id } });
     const s = (json && json.data && json.data.subject) || null;
     if(!s){ $("detailBody").innerHTML = '<div id="status" class="err">Something went wrong — go back and try again.</div>'; return; }
     if(isAdult(s)){ $("detailBody").innerHTML = '<div id="status" class="err">This title is not available on MovieBox Premium.</div>'; return; }
@@ -578,8 +547,6 @@ document.querySelectorAll(".slide").forEach(s => s.addEventListener("click", () 
 })();
 
 (async () => {
-  try { await getToken(); }
-  catch(e){ setStatus("Could not connect — tap here to retry.", true); }
   await loadFilterOptions();
   startBrowse(true);
 })();

@@ -27,7 +27,7 @@ on hamzaeditz.tech cannot set — so all upstream calls happen here.
 Movies use se=0&ep=0; series use se=<season>&ep=<episode>.
 On upstream failure: {code: -1, msg: ...}.
 """
-import json, re, urllib.request, urllib.parse, urllib.error
+import base64, json, re, time, urllib.request, urllib.parse, urllib.error
 from http.server import BaseHTTPRequestHandler
 
 API = "https://h5-api.aoneroom.com/wefeed-h5api-bff"
@@ -65,6 +65,96 @@ def _fetch_play(subject_id, se, ep, detail_path):
     with _get(API + "/subject/play?" + q, headers) as r:
         envelope = json.loads(r.read().decode("utf-8", "ignore"))
     return envelope
+
+
+# ---------------------------------------------------------------------------
+# Catalogue proxy (privacy): the browser only ever calls
+# /api/movieplay?action=... on this site; the upstream base, its endpoint
+# paths and the guest-session recipe live here and nowhere else. Responses
+# are scrubbed: any upstream-hosted media URL (posters, stills, trailer) is
+# rewritten to mode=img on this function, so no upstream host, path or
+# token ever appears in a response body the browser receives.
+# ---------------------------------------------------------------------------
+_TOKEN = {"value": "", "ts": 0.0}
+TOKEN_TTL = 1200
+SORTS = {"Latest", "Hottest", "Rating", "ForYou"}
+
+
+def _guest_token(force=False):
+    """Guest session token, cached per warm instance; refreshed on demand."""
+    now = time.time()
+    if not force and _TOKEN["value"] and now - _TOKEN["ts"] < TOKEN_TTL:
+        return _TOKEN["value"]
+    with _get(API + "/home", {"User-Agent": UA,
+                              "Referer": "https://themoviebox.xyz/"}) as r:
+        xu = r.headers.get("x-user")
+    tok = ""
+    if xu:
+        try:
+            tok = json.loads(xu)["token"]
+        except Exception:
+            tok = ""
+    if tok:
+        _TOKEN.update(value=tok, ts=now)
+    return tok
+
+
+def _api_json(method, path, body=None):
+    """One catalogue call upstream; returns the parsed envelope dict.
+    Refreshes the guest session once if the upstream rejects it."""
+    env = {"code": -1, "message": "Bad upstream reply"}
+    for attempt in (0, 1):
+        token = _guest_token(force=bool(attempt))
+        headers = {"User-Agent": UA, "Accept": "application/json",
+                   "Referer": "https://themoviebox.xyz/"}
+        if token:
+            headers["Authorization"] = "Bearer " + token
+        data = None
+        if body is not None:
+            data = json.dumps(body).encode()
+            headers["Content-Type"] = "application/json"
+        req = urllib.request.Request(API + path, data=data,
+                                     headers=headers, method=method)
+        try:
+            with urllib.request.urlopen(req, timeout=25) as r:
+                raw = r.read().decode("utf-8", "ignore")
+        except urllib.error.HTTPError as e:
+            raw = e.read().decode("utf-8", "ignore")
+        try:
+            env = json.loads(raw)
+        except Exception:
+            env = {"code": -1, "message": "Bad upstream reply"}
+        msg = str(env.get("message") or env.get("msg") or "")
+        if attempt == 0 and re.search(r"invalid token", msg, re.I):
+            continue
+        return env
+    return env
+
+
+def _is_upstream_host(host):
+    return host == "aoneroom.com" or host.endswith(".aoneroom.com")
+
+
+def _img_proxy_url(u):
+    b = base64.urlsafe_b64encode(u.encode()).decode().rstrip("=")
+    return "/api/movieplay?mode=img&u=" + b
+
+
+def _scrub(obj):
+    """Recursively rewrite upstream-hosted media URLs to local mode=img
+    URLs, so response bodies never name the upstream host."""
+    if isinstance(obj, dict):
+        return {k: _scrub(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_scrub(v) for v in obj]
+    if isinstance(obj, str) and obj.startswith(("http://", "https://")):
+        try:
+            host = urllib.parse.urlparse(obj).hostname or ""
+        except Exception:
+            return obj
+        if _is_upstream_host(host):
+            return _img_proxy_url(obj)
+    return obj
 
 
 def _play_referer(detail_path):
@@ -212,10 +302,133 @@ class handler(BaseHTTPRequestHandler):
         ref = (qs.get("ref") or [""])[0].strip() or "home"
         self._relay(u, _media_headers(ref, item))
 
+    # ---------- catalogue proxy modes ----------
+    def _bad_request(self):
+        return self._send_json({"code": -1, "msg": "Bad request"}, 400)
+
+    def _unavailable(self):
+        return self._send_json({"code": -1, "msg": "Service unavailable"}, 502)
+
+    def _mode_img(self, qs):
+        """Relay one upstream-hosted media file (poster/still/trailer).
+        The target arrives base64url-encoded so the upstream host never
+        appears in any client-visible URL."""
+        u64 = (qs.get("u") or [""])[0].strip()
+        try:
+            pad = "=" * (-len(u64) % 4)
+            u = base64.urlsafe_b64decode((u64 + pad).encode()).decode()
+        except Exception:
+            return self._bad_request()
+        parts = urllib.parse.urlparse(u)
+        if parts.scheme != "https" or not _is_upstream_host(
+                parts.hostname or ""):
+            return self._bad_request()
+        self._relay(u, {"User-Agent": UA, "Accept": "*/*"})
+
+    def _action_filter(self, qs):
+        ch = (qs.get("channelId") or ["1"])[0].strip()
+        if ch not in ("1", "2"):
+            return self._bad_request()
+        env = _api_json("GET", "/filter?channelId=" + ch)
+        return self._send_json(_scrub(env))
+
+    def _action_detail(self, qs):
+        sid = (qs.get("subjectId") or [""])[0].strip()
+        if not re.fullmatch(r"\d{5,25}", sid):
+            return self._bad_request()
+        env = _api_json("GET", "/detail?subjectId=" + sid)
+        return self._send_json(_scrub(env))
+
+    def _read_body_json(self):
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            n = 0
+        raw = self.rfile.read(min(n, 65536)) if n > 0 else b""
+        if not raw:
+            return {}
+        try:
+            obj = json.loads(raw.decode("utf-8", "ignore"))
+        except Exception:
+            return None
+        return obj if isinstance(obj, dict) else None
+
+    @staticmethod
+    def _page_params(body):
+        try:
+            page = int(body.get("page") or 1)
+            per = int(body.get("perPage") or 30)
+        except (TypeError, ValueError):
+            return None
+        if page < 1 or page > 100 or per < 1 or per > 50:
+            return None
+        return page, per
+
+    def _action_browse(self, body):
+        ch = body.get("channelId")
+        if ch not in (1, 2):
+            return self._bad_request()
+        pp = self._page_params(body)
+        if pp is None:
+            return self._bad_request()
+        sort = body.get("sort")
+        clean = {"channelId": ch,
+                 "sort": sort if sort in SORTS else "Latest",
+                 "page": pp[0], "perPage": pp[1]}
+        for k in ("genre", "year", "country", "classify"):
+            v = body.get(k)
+            if isinstance(v, str) and v and len(v) <= 64:
+                clean[k] = v
+        env = _api_json("POST", "/subject/filter", clean)
+        return self._send_json(_scrub(env))
+
+    def _action_search(self, body):
+        kw = str(body.get("keyword") or "").strip()
+        if not kw or len(kw) > 100:
+            return self._bad_request()
+        pp = self._page_params(body)
+        if pp is None:
+            return self._bad_request()
+        env = _api_json("POST", "/subject/search",
+                        {"keyword": kw, "page": pp[0], "perPage": pp[1]})
+        return self._send_json(_scrub(env))
+
+    def do_POST(self):
+        qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+        action = (qs.get("action") or [""])[0].strip().lower()
+        if action not in ("browse", "search"):
+            return self._bad_request()
+        body = self._read_body_json()
+        if body is None:
+            return self._bad_request()
+        try:
+            if action == "browse":
+                return self._action_browse(body)
+            return self._action_search(body)
+        except Exception:
+            return self._unavailable()
+
     # ---------- entry ----------
     def do_GET(self):
         qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
         mode = (qs.get("mode") or [""])[0].strip().lower()
+        action = (qs.get("action") or [""])[0].strip().lower()
+
+        if action:
+            try:
+                if action == "filter":
+                    return self._action_filter(qs)
+                if action == "detail":
+                    return self._action_detail(qs)
+                return self._bad_request()
+            except Exception:
+                return self._unavailable()
+
+        if mode == "img":
+            try:
+                return self._mode_img(qs)
+            except Exception:
+                return self._unavailable()
 
         if mode == "seg":
             try:
