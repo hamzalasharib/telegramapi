@@ -33,14 +33,14 @@
       root.classList.add('hz-app');
       if (!document.querySelector('.hz-backlink')) {
         const back = document.createElement('a');
-        back.className = 'hz-backlink'; back.href = 'home.html';
+        back.className = 'hz-backlink'; back.href = '/';
         back.textContent = '\u2190 HamzaEditz Home';
         document.body.appendChild(back);
       }
       return;
     }
     fonts();
-    if (file === 'index.html' || file === '') return; /* splash: standalone */
+    if (file === 'index.html' || file === '') return; /* root serves the home page directly; its manifest is already in the head */
     manifestLink();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
