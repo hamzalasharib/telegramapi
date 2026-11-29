@@ -12,11 +12,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f5f5f7; --card:rgba(255,255,255,.66); --card2:rgba(255,255,255,.5); --line:rgba(0,0,0,.07); --line2:rgba(0,0,0,.13);
-  --ink:#1d1d1f; --body:#3a3a3c; --mut:#6e6e73; --blue:#0071e3; --blue2:#0071e3;
+  --bg:#f5f5f7; --card:rgba(255,255,255,.88); --card2:rgba(255,255,255,.8); --line:rgba(0,0,0,.10); --line2:rgba(0,0,0,.16);
+  --ink:#1d1d1f; --body:#3a3a3c; --mut:#626267; --blue:#0071e3; --blue2:#0071e3;
   --sky:#0a84ff; --cyan:#0a84ff; --radius:20px;
 }
-.pcard,.acard,.tile,.ccard,.info3 .ic,form.cform,.stat,.idcard{-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--body);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;font-weight:400;overflow-x:hidden}
@@ -41,10 +40,10 @@ a{color:inherit}
 
 /* ---------- floating pill nav ---------- */
 nav.pillnav{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:2px;background:rgba(251,251,253,.72);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--line);border-radius:999px;padding:5px;box-shadow:0 8px 32px rgba(31,38,135,.12)}
-nav.pillnav a{text-decoration:none;color:var(--body);font-size:14px;font-weight:500;padding:8px 16px;border-radius:999px;transition:background .2s,color .2s}
+nav.pillnav a{text-decoration:none;color:var(--body);font-size:14px;font-weight:500;padding:8px 16px;border-radius:999px;transition:background .2s,color .2s;display:inline-flex;align-items:center;min-height:44px}
 nav.pillnav a:hover{color:var(--ink)}
 nav.pillnav a.act{background:rgba(0,0,0,.07);color:var(--ink)}
-nav.pillnav .snd{margin-left:4px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line2);background:transparent;color:var(--mut);cursor:pointer;display:flex;align-items:center;justify-content:center}
+nav.pillnav .snd{margin-left:4px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:transparent;color:var(--mut);cursor:pointer;display:flex;align-items:center;justify-content:center}
 nav.pillnav .snd.on{color:var(--cyan);border-color:var(--cyan)}
 nav.pillnav .snd svg{width:17px;height:17px}
 
@@ -84,10 +83,10 @@ h2.sec{font-size:clamp(32px,5vw,46px);font-weight:700;text-align:center;margin:1
 .lan-zone{display:flex;justify-content:center;perspective:1100px;padding-top:6px}
 .lan{position:relative;width:320px;transform-origin:50% 0;will-change:transform}
 .strap{width:44px;height:175px;margin:0 auto;background:repeating-linear-gradient(180deg,#d9d9e0 0 26px,#ececf1 26px 52px);border:1px solid var(--line2);border-bottom:0;border-radius:8px 8px 0 0;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.strap span{writing-mode:vertical-rl;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.34em;color:#86868b;white-space:nowrap}
+.strap span{writing-mode:vertical-rl;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.34em;color:#626267;white-space:nowrap}
 .clip{width:56px;height:30px;margin:0 auto;background:linear-gradient(180deg,#e2e7ee,#98a1ae 55%,#c9d1db);border:1px solid #7d8590;border-radius:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 6px rgba(0,0,0,.4);position:relative;z-index:2}
 .ring{width:24px;height:24px;margin:-7px auto -9px;border:3px solid #aeb6c2;border-radius:50%;position:relative;z-index:1}
-.idcard{background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(255,255,255,.62));border:1px solid var(--line2);border-radius:20px;padding:18px 18px 16px;box-shadow:0 24px 48px rgba(31,38,135,.16);position:relative;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;transform-origin:50% 0;will-change:transform}
+.idcard{background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.90));border:1px solid var(--line2);border-radius:20px;padding:18px 18px 16px;box-shadow:0 24px 48px rgba(31,38,135,.16);position:relative;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;transform-origin:50% 0;will-change:transform}
 .idcard:active{cursor:grabbing}
 .idcard::after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:45%;z-index:2;background:linear-gradient(105deg,transparent,rgba(255,255,255,.20) 45%,rgba(160,210,255,.28) 50%,rgba(255,255,255,.20) 55%,transparent);transform:translateX(-220%) skewX(-18deg);animation:cardShine 4.8s ease-in-out infinite;pointer-events:none}
 @keyframes cardShine{0%{transform:translateX(-220%) skewX(-18deg)}38%{transform:translateX(320%) skewX(-18deg)}100%{transform:translateX(320%) skewX(-18deg)}}
@@ -99,7 +98,7 @@ h2.sec{font-size:clamp(32px,5vw,46px);font-weight:700;text-align:center;margin:1
 .idcard .nm{font-weight:700;color:var(--ink);letter-spacing:.08em;margin-top:8px;font-size:15px}
 .idcard .mt{color:var(--mut);font-size:12.5px;margin-top:2px}
 .idcard .vert{position:absolute;right:10px;top:64px;writing-mode:vertical-rl;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.4em;color:#a1a1a6}
-.idcard .ft{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed var(--line2);margin-top:14px;padding-top:11px;font-family:"JetBrains Mono",monospace;font-size:10.5px;color:#86868b;letter-spacing:.14em}
+.idcard .ft{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed var(--line2);margin-top:14px;padding-top:11px;font-family:"JetBrains Mono",monospace;font-size:10.5px;color:#626267;letter-spacing:.14em}
 
 /* ---------- about ---------- */
 .about{max-width:840px;margin:0 auto}
@@ -181,7 +180,7 @@ footer{margin-top:110px;border-top:1px solid var(--line);background:rgba(251,251
 .fgrid li{margin-bottom:9px}
 .fgrid li a{color:var(--mut);text-decoration:none;font-size:14.5px}
 .fgrid li a:hover{color:var(--blue2)}
-.fbot{border-top:1px solid var(--line);padding:18px 0;text-align:center;color:#86868b;font-size:13.5px}
+.fbot{border-top:1px solid var(--line);padding:18px 0;text-align:center;color:#626267;font-size:13.5px}
 #top{position:fixed;right:18px;bottom:18px;z-index:40;width:46px;height:46px;border-radius:50%;border:1px solid var(--line2);background:rgba(255,255,255,.85);color:var(--ink);cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(31,38,135,.18)}
 #top svg{width:19px;height:19px}
 
