@@ -8,6 +8,9 @@
 <link rel="canonical" href="https://dhunn.me/">
 <meta name="theme-color" content="#F6F6F9">
 <link rel="icon" type="image/jpeg" href="assets/icon.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dhunn">
 <meta property="og:title" content="Download Dhunn APK for Android — Free Music Player">
@@ -23,17 +26,20 @@
 </script>
 <style>
 :root{
-  --bg:#F6F6F9; --card:#FFFFFF; --card2:#F4F1FC; --band:#EFEAFB;
+  --bg:#F6F6F9; --card:#FFFFFF; --card2:#F4F1FC; --band:#EFEAFB; --chip:#F1EAFB;
   --ink:#1C1930; --mut:#5E5A75; --faint:#8B87A0;
   --accent:#6D28D9; --accent-l:#6D28D9; --accent-i:#7C3AED; --accent-d:#5B21B6; --accent-a:#4C1D95;
   --line:#E9E7F2; --line2:#DDD8EE;
+  --inkband:#17132B; --on-dark:#F5F3FA; --on-dark-mut:#B9B4CC; --kick-d:#C4B5FD;
   --shadow-card:0 1px 2px rgba(23,16,45,.04),0 12px 32px rgba(23,16,45,.07);
+  --font-d:"Sora","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  --font-b:"Manrope",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   --max:980px;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 body{
-  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  background:var(--bg); color:var(--ink); line-height:1.55;
+  font-family:var(--font-b);
+  background:var(--bg); color:var(--ink); line-height:1.6;
   -webkit-font-smoothing:antialiased; overflow-x:clip;
 }
 ::selection{background:rgba(109,40,217,.16);color:var(--ink)}
@@ -46,14 +52,14 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);border-
 header::after{content:"";position:absolute;inset:0;box-shadow:0 10px 30px rgba(23,16,45,.10);opacity:0;transition:opacity .25s ease;pointer-events:none}
 header.scrolled::after{opacity:1}
 .hbar{display:flex;align-items:center;gap:12px;min-height:60px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:700;font-size:19px;letter-spacing:-.01em}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-family:var(--font-d);font-weight:700;font-size:19px;letter-spacing:-.01em}
 .brand img{width:32px;height:32px;border-radius:8px}
 nav{margin-left:auto;display:flex;align-items:center;gap:2px}
-nav a.nl{color:var(--mut);text-decoration:none;font-size:15px;padding:10px 12px;min-height:44px;display:inline-flex;align-items:center;transition:color .18s ease}
+nav a.nl{color:var(--mut);text-decoration:none;font-size:15px;font-weight:500;padding:10px 12px;min-height:44px;display:inline-flex;align-items:center;transition:color .18s ease}
 nav a.nl:hover{color:var(--ink);text-decoration:none}
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  background:var(--accent);color:#fff;text-decoration:none;font-weight:600;
+  background:var(--accent);color:#fff;text-decoration:none;font-weight:700;
   border-radius:999px;padding:0 22px;min-height:44px;font-size:16px;border:0;cursor:pointer;
   box-shadow:0 10px 26px rgba(109,40,217,.25);
   transition:background .18s ease,transform .15s ease,box-shadow .18s ease;
@@ -65,49 +71,59 @@ nav a.nl:hover{color:var(--ink);text-decoration:none}
 .btn.plain{background:#fff;color:var(--accent);border:1px solid var(--line2);box-shadow:0 1px 2px rgba(23,16,45,.04)}
 .btn.plain:hover{background:#F6F2FD}
 /* App header card */
-.apphead{background:var(--band);padding:54px 0 62px}
-.appcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:36px 30px 30px;text-align:center;box-shadow:var(--shadow-card),0 24px 56px rgba(23,16,45,.06)}
+.apphead{background:var(--band);padding:56px 0 64px}
+.appcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:40px 30px 32px;text-align:center;box-shadow:var(--shadow-card),0 24px 56px rgba(23,16,45,.06)}
 .appcard .top{display:flex;flex-direction:column;gap:16px;align-items:center}
-.appcard .appicon{width:96px;height:96px;border-radius:22px;border:1px solid var(--line);flex:0 0 auto;box-shadow:0 14px 30px rgba(23,16,45,.16)}
-.appcard h1{font-size:clamp(32px,9vw,42px);line-height:1.05;letter-spacing:-.025em;font-weight:800}
-.appcard .dev{color:var(--accent-l);font-size:16px;margin-top:5px;font-weight:500}
-.appcard .tag{color:var(--mut);font-size:16px;margin:10px auto 0;max-width:520px}
-.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:0 32px;margin-top:28px;border-top:1px solid var(--line)}
-.fact{padding:15px 0 13px;border-bottom:1px solid var(--line);text-align:center}
-.fact .fl{font-size:11.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
-.fact .fv{font-size:16.5px;font-weight:600;margin-top:3px;color:var(--ink)}
-.dlblock{margin-top:30px;text-align:center}
-.dlblock .note{color:var(--faint);font-size:14px;margin-top:12px}
+.appcard .appicon{width:104px;height:104px;border-radius:24px;border:1px solid var(--line);flex:0 0 auto;box-shadow:0 18px 38px rgba(23,16,45,.20)}
+.appcard h1{font-family:var(--font-d);font-size:clamp(36px,10vw,46px);line-height:1.05;letter-spacing:-.03em;font-weight:800}
+.appcard .dev{display:inline-block;background:var(--chip);color:var(--accent-l);font-size:14.5px;font-weight:600;margin-top:12px;padding:5px 14px;border-radius:999px}
+.appcard .tag{color:var(--mut);font-size:16.5px;margin:14px auto 0;max-width:520px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:0 32px;margin-top:30px;border-top:1px solid var(--line)}
+.fact{padding:16px 0 14px;border-bottom:1px solid var(--line);text-align:center}
+.fact .fl{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.fact .fv{font-family:var(--font-d);font-size:17px;font-weight:600;margin-top:4px;color:var(--ink)}
+.dlblock{margin-top:32px;text-align:center}
+.dlblock .note{color:var(--faint);font-size:14px;margin-top:14px}
 .heroshot{margin:48px auto 0;max-width:880px;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 1px 2px rgba(23,16,45,.05),0 28px 60px rgba(23,16,45,.14)}
 .heroshot picture{display:block}
 .heroshot img{width:100%;height:auto;aspect-ratio:16/9}
 /* Sections */
-section{padding:64px 0;border-top:1px solid var(--line)}
+section{padding:72px 0;border-top:1px solid var(--line)}
 section.first{border-top:0}
-h2{font-size:clamp(24px,6vw,29px);letter-spacing:-.02em;font-weight:750;text-align:center;color:var(--ink)}
-.sub{color:var(--mut);max-width:640px;margin:10px auto 0;font-size:16.5px;text-align:center}
+.kick{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--accent-l);font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
+.kick::before,.kick::after{content:"";width:24px;height:1.5px;background:var(--accent);opacity:.55}
+h2{font-family:var(--font-d);font-size:clamp(26px,6.5vw,32px);line-height:1.15;letter-spacing:-.025em;font-weight:700;text-align:center;color:var(--ink)}
+.sub{color:var(--mut);max-width:640px;margin:12px auto 0;font-size:16.5px;text-align:center}
 .intro{text-align:center}
-.intro p{color:var(--mut);font-size:16.5px;max-width:680px;margin:14px auto 0}
-.intro p:first-of-type{margin-top:18px}
+.intro p{color:var(--mut);font-size:16.5px;max-width:680px;margin:16px auto 0}
+.intro p:first-of-type{margin-top:20px}
 /* Features */
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}
-.fitem{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:26px 20px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-card)}
-.fitem .ic{flex:0 0 auto;width:26px;height:26px;color:var(--accent-i)}
-.fitem h3{font-size:16.5px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
-.fitem p{color:var(--mut);font-size:15px;margin-top:2px;max-width:400px}
-/* Screenshots */
-.shots{display:flex;gap:16px;overflow-x:auto;padding:32px 2px 12px;scroll-snap-type:x proximity;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:32px}
+.fitem{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:28px 20px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-card)}
+.fitem .ic{flex:0 0 auto;width:44px;height:44px;padding:10px;background:var(--chip);border-radius:12px;color:var(--accent-i)}
+.fitem h3{font-family:var(--font-d);font-size:16.5px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.fitem p{color:var(--mut);font-size:15px;margin-top:3px;max-width:400px}
+@media (hover:hover){
+  .fitem{transition:transform .2s ease,box-shadow .2s ease}
+  .fitem:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(23,16,45,.05),0 20px 40px rgba(23,16,45,.10)}
+}
+/* Screenshots — the one dark band: a flat ink block, gallery-style */
+section.dark{background:var(--inkband);border-top:0}
+section.dark h2{color:var(--on-dark)}
+section.dark .kick{color:var(--kick-d)}
+section.dark .kick::before,section.dark .kick::after{background:var(--kick-d)}
+.shots{display:flex;gap:16px;overflow-x:auto;padding:36px 2px 12px;scroll-snap-type:x proximity;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
 .shots::-webkit-scrollbar{height:8px}
-.shots::-webkit-scrollbar-thumb{background:#D9D3EC;border-radius:99px}
+.shots::-webkit-scrollbar-thumb{background:#3E3757;border-radius:99px}
 .shots::-webkit-scrollbar-track{background:transparent}
 .shots figure{flex:0 0 auto;width:200px;scroll-snap-align:start}
-.shots img{width:200px;height:356px;object-fit:cover;border-radius:18px;border:1px solid var(--line);background:#fff;padding:6px;box-shadow:0 1px 2px rgba(23,16,45,.04),0 16px 36px rgba(23,16,45,.10)}
-.shots figcaption{color:var(--mut);font-size:13.5px;margin-top:10px;text-align:center}
+.shots img{width:200px;height:356px;object-fit:cover;border-radius:18px;border:1px solid var(--line);background:#fff;padding:6px;box-shadow:0 1px 2px rgba(0,0,0,.25),0 16px 36px rgba(0,0,0,.35)}
+.shots figcaption{color:var(--on-dark-mut);font-size:13.5px;margin-top:10px;text-align:center}
 /* Changelog */
 .rel{padding:26px 0;border-bottom:1px solid var(--line);text-align:center}
 .rel:first-of-type{padding-top:30px}
 .rel .rh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;justify-content:center}
-.rel .rv{font-size:17.5px;font-weight:700;color:var(--ink)}
+.rel .rv{font-family:var(--font-d);font-size:17.5px;font-weight:700;color:var(--ink)}
 .rel .rd{color:var(--faint);font-size:14px}
 .rel .latest{color:var(--accent-l);font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
 .rel.rel-latest{border:2px solid var(--accent);border-radius:18px;padding:22px;margin-top:24px;background:var(--card);box-shadow:var(--shadow-card)}
@@ -115,15 +131,15 @@ h2{font-size:clamp(24px,6vw,29px);letter-spacing:-.02em;font-weight:750;text-ali
 .rel ul{margin:12px 0 0;padding-left:0;list-style-position:inside;color:var(--mut);font-size:15px}
 .rel li{margin:5px 0}
 /* Install steps */
-.steps{margin-top:10px}
+.steps{margin-top:12px}
 .step{display:flex;flex-direction:column;gap:12px;padding:24px 0;border-bottom:1px solid var(--line);align-items:center;text-align:center}
-.step .n{flex:0 0 auto;width:32px;height:32px;border:1.5px solid var(--accent);color:var(--accent);background:var(--band);border-radius:50%;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
-.step h3{font-size:16.5px;font-weight:600;color:var(--ink)}
+.step .n{flex:0 0 auto;width:32px;height:32px;background:var(--accent);color:#fff;border-radius:50%;font-family:var(--font-d);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(109,40,217,.28)}
+.step h3{font-family:var(--font-d);font-size:16.5px;font-weight:600;color:var(--ink)}
 .step p{color:var(--mut);font-size:15px;margin:2px auto 0;max-width:560px}
 /* FAQ */
-.faq{margin-top:14px}
+.faq{margin-top:16px}
 .faq .q{padding:22px 0;border-bottom:1px solid var(--line)}
-.faq summary{font-size:16.5px;font-weight:600;letter-spacing:-.01em;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:center;gap:16px;min-height:44px;text-align:center;color:var(--ink)}
+.faq summary{font-family:var(--font-d);font-size:16.5px;font-weight:600;letter-spacing:-.01em;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:center;gap:16px;min-height:44px;text-align:center;color:var(--ink)}
 .faq summary::-webkit-details-marker{display:none}
 .faq summary:focus-visible{outline:2px solid var(--accent-l);outline-offset:2px}
 .faq summary::after{content:"";flex:0 0 auto;width:9px;height:9px;border-right:2px solid var(--faint);border-bottom:2px solid var(--faint);transform:rotate(45deg);transition:transform .25s ease;margin-right:4px}
@@ -134,11 +150,11 @@ h2{font-size:clamp(24px,6vw,29px);letter-spacing:-.02em;font-weight:750;text-ali
 @media print{.faq .q p{display:block !important}}
 /* Support */
 .support{text-align:center}
-.support p{color:var(--mut);margin:10px auto 0;max-width:560px;font-size:16px}
+.support p{color:var(--mut);margin:12px auto 0;max-width:560px;font-size:16px}
 .support .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px;justify-content:center}
 /* Footer */
 footer{border-top:1px solid var(--line);padding:32px 0 44px;color:var(--mut);font-size:14px;text-align:center}
-footer .dev{color:var(--ink);font-weight:600}
+footer .dev{font-family:var(--font-d);color:var(--ink);font-weight:700}
 footer p{margin-top:4px}
 footer a{color:var(--accent-l);text-decoration:none}
 footer a:hover{text-decoration:underline}
@@ -148,14 +164,14 @@ footer a:hover{text-decoration:underline}
 .btn-pulse:hover,.btn-pulse:active{animation:none}
 @keyframes popIn{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:scale(1)}}
 .appcard .appicon{animation:popIn .45s ease-out both}
-.js .rv{opacity:0;transform:translateY(14px);transition:opacity .5s ease-out,transform .5s ease-out}
-.js .rv.in{opacity:1;transform:none}
+.js .rvi{opacity:0;transform:translateY(14px);transition:opacity .5s ease-out,transform .5s ease-out}
+.js .rvi.in{opacity:1;transform:none}
 @media (max-width:700px){
   .apphead{padding-top:36px;padding-bottom:48px}
-  .appcard{padding:26px 20px 22px}
+  .appcard{padding:28px 20px 24px}
   .appcard .top{gap:16px}
-  .appcard .appicon{width:76px;height:76px;border-radius:18px}
-  section{padding:52px 0}
+  .appcard .appicon{width:80px;height:80px;border-radius:20px}
+  section{padding:56px 0}
   .dlblock .btn.big{width:100%}
   .heroshot{border:0;border-radius:0;overflow:visible;margin-top:38px;box-shadow:none;max-width:100%}
   .heroshot picture{display:block}
@@ -173,7 +189,7 @@ footer a:hover{text-decoration:underline}
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
   html{scroll-behavior:auto !important}
   .shots{scroll-behavior:auto !important}
-  .js .rv{opacity:1 !important;transform:none !important}
+  .js .rvi{opacity:1 !important;transform:none !important}
   .btn-pulse{animation:none !important}
   header::after{transition:none !important}
 }
@@ -226,6 +242,7 @@ footer a:hover{text-decoration:underline}
 
   <section class="first">
     <div class="wrap intro">
+      <p class="kick" aria-hidden="true">The app</p>
       <h2>About Dhunn</h2>
       <p>Dhunn is a music player for Android that plays the songs stored on your phone. When you first open it, it reads your music library and arranges it by song, artist and album, with playlists and a favourites list on top.</p>
       <p>Lyrics are a central part of the app. Dhunn fetches lyrics that scroll in time with the song, can show them in Roman script, and can translate them. A multi-band equalizer with AutoEQ profiles, a ringtone maker and a report of your listening are also built in.</p>
@@ -233,8 +250,9 @@ footer a:hover{text-decoration:underline}
     </div>
   </section>
 
-  <section id="screenshots">
+  <section id="screenshots" class="dark">
     <div class="wrap">
+      <p class="kick" aria-hidden="true">Gallery</p>
       <h2>Screenshots</h2>
       <div class="shots">
         <figure><img src="assets/shot-1.jpg" alt="Dhunn player with lyrics card" loading="lazy"><figcaption>Player with lyrics card</figcaption></figure>
@@ -249,6 +267,7 @@ footer a:hover{text-decoration:underline}
 
   <section id="features">
     <div class="wrap">
+      <p class="kick" aria-hidden="true">What it does</p>
       <h2>Features</h2>
       <p class="sub">Most of Dhunn works on the music already on your device, so it does not need an internet connection for everyday listening.</p>
       <div class="grid">
@@ -314,6 +333,7 @@ footer a:hover{text-decoration:underline}
 
   <section id="install">
     <div class="wrap">
+      <p class="kick" aria-hidden="true">Get started</p>
       <h2>How to install</h2>
       <div class="steps">
         <div class="step"><div class="n">1</div><div><h3>Download the APK</h3><p>Tap the Download APK button at the top of this page and wait for the 12 MB file to finish.</p></div></div>
@@ -326,6 +346,7 @@ footer a:hover{text-decoration:underline}
 
   <section id="whatsnew">
     <div class="wrap">
+      <p class="kick" aria-hidden="true">Releases</p>
       <h2>What's New</h2>
       <p class="sub">Recent versions, newest first. The app also tells you in Dhunn when a new version is ready.</p>
       <div class="rel rel-latest">
@@ -376,6 +397,7 @@ footer a:hover{text-decoration:underline}
 
   <section id="faq">
     <div class="wrap">
+      <p class="kick" aria-hidden="true">Questions</p>
       <h2>FAQ</h2>
       <div class="faq">
         <details class="q" open><summary>Is Dhunn free?</summary><p>Yes. Dhunn is free to download and use, and there is no paid version.</p></details>
@@ -390,6 +412,7 @@ footer a:hover{text-decoration:underline}
 
   <section id="support">
     <div class="wrap support">
+      <p class="kick" aria-hidden="true">Help</p>
       <h2>Support</h2>
       <p>For help or feedback, message on Telegram. New versions and videos are posted on YouTube.</p>
       <div class="row">
@@ -415,7 +438,7 @@ footer a:hover{text-decoration:underline}
   window.addEventListener('scroll',onScroll,{passive:true});onScroll();
   var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var els=[].slice.call(document.querySelectorAll('.appcard,.dlblock,.heroshot,.intro,.shots,section h2,section .sub,.fitem,.step,.rel,.faq .q,.support'));
-  els.forEach(function(el){el.classList.add('rv')});
+  els.forEach(function(el){el.classList.add('rvi')});
   ['.grid .fitem','.steps .step','.faq .q','#whatsnew .rel'].forEach(function(g){
     [].forEach.call(document.querySelectorAll(g),function(el,i){el.style.transitionDelay=Math.min(i*60,420)+'ms'});
   });
