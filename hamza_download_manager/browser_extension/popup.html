@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{font-family:Segoe UI,sans-serif;width:300px;background:#0B1220;color:#E8EEF7;padding:14px}
+h1{font-size:15px;margin:0 0 8px} input{width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #24405F;background:#0E1930;color:#fff}
+button{width:100%;margin-top:8px;padding:9px;border:none;border-radius:8px;background:#1E88FF;color:#fff;font-weight:600;cursor:pointer}
+label{font-size:12px;display:block;margin-top:10px} #status{font-size:12px;color:#8FA3C0;margin-top:8px}
+</style></head><body>
+<h1>Hamza Download Manager</h1>
+<label>Bridge token (from HDM &gt; Settings)</label>
+<input id="token" type="password" placeholder="Paste token">
+<label><input id="intercept" type="checkbox" style="width:auto"> Intercept browser downloads &amp; send to HDM</label>
+<button id="save">Save</button>
+<button id="current">Download current page link with HDM</button>
+<div id="status"></div>
+<script src="popup.js"></script></body></html>

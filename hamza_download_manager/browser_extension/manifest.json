@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Hamza Download Manager (HDM)",
+  "version": "1.0.0",
+  "description": "Send downloads to Hamza Download Manager on your PC.",
+  "permissions": [
+    "downloads",
+    "contextMenus",
+    "storage",
+    "notifications",
+    "clipboardRead"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:8765/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "128": "icon128.png"
+    }
+  },
+  "icons": {
+    "128": "icon128.png"
+  }
+}

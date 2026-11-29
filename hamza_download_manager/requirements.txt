@@ -1,0 +1,5 @@
+PySide6>=6.6
+requests>=2.31
+aiohttp>=3.9
+Pillow>=10.0
+pyinstaller>=6.0; sys_platform == "win32"
