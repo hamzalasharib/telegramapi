@@ -110,6 +110,28 @@ def fetch_formats(video_url):
     raise RuntimeError(str(last) if last else "snapyt did not respond")
 
 
+def _hz_blocked(h):
+    """Origin lock (added 2026-12-01): only pages on Hamza's own
+    domains may call this API. Direct scripts and other websites
+    get a 403, so the APIs cannot be hot-linked or scraped casually."""
+    ref = h.headers.get("Origin") or h.headers.get("Referer") or ""
+    host = ref.split("://", 1)[-1].split("/")[0].split(":")[0].lower() if ref else ""
+    if host in ("hamzaeditz.tech", "www.hamzaeditz.tech",
+                "hamzaeditz.eu.cc", "www.hamzaeditz.eu.cc",
+                "localhost", "127.0.0.1"):
+        return False
+    body = b'{"success":false,"error":"Forbidden"}'
+    try:
+        h.send_response(403)
+        h.send_header("Content-Type", "application/json")
+        h.send_header("Content-Length", str(len(body)))
+        h.end_headers()
+        h.wfile.write(body)
+    except Exception:
+        pass
+    return True
+
+
 class handler(BaseHTTPRequestHandler):
     def _send(self, obj, status=200):
         body = json.dumps(obj).encode()
@@ -126,6 +148,7 @@ class handler(BaseHTTPRequestHandler):
         self._send({}, 204)
 
     def do_GET(self):
+        if _hz_blocked(self): return
         qs = parse_qs(urlparse(self.path).query)
         video_url = (qs.get("url", [""])[0] or "").strip()
         if not video_url:

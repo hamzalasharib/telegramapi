@@ -100,6 +100,53 @@ def _media_host_ok(host):
                for s in MEDIA_HOST_SUFFIXES)
 
 
+def _hz_blocked(h):
+    """Origin lock (added 2026-12-01): only pages on Hamza's own
+    domains may call this API. Direct scripts and other websites
+    get a 403, so the APIs cannot be hot-linked or scraped casually."""
+    ref = h.headers.get("Origin") or h.headers.get("Referer") or ""
+    host = ref.split("://", 1)[-1].split("/")[0].split(":")[0].lower() if ref else ""
+    if host in ("hamzaeditz.tech", "www.hamzaeditz.tech",
+                "hamzaeditz.eu.cc", "www.hamzaeditz.eu.cc",
+                "localhost", "127.0.0.1"):
+        return False
+    body = b'{"success":false,"error":"Forbidden"}'
+    try:
+        h.send_response(403)
+        h.send_header("Content-Type", "application/json")
+        h.send_header("Content-Length", str(len(body)))
+        h.end_headers()
+        h.wfile.write(body)
+    except Exception:
+        pass
+    return True
+
+
+_HZ_RL = {}
+
+def _hz_rate(h):
+    """Best-effort per-IP rate limit: 600 requests/minute per IP.
+    Stops aggressive scraping; normal visitors never reach it."""
+    import time
+    ip = (h.headers.get("x-forwarded-for") or "local").split(",")[0].strip()
+    now = time.time()
+    hits = [t for t in _HZ_RL.get(ip, []) if now - t < 60]
+    if len(hits) >= 600:
+        body = b'{"success":false,"error":"Too many requests"}'
+        try:
+            h.send_response(429)
+            h.send_header("Content-Type", "application/json")
+            h.send_header("Content-Length", str(len(body)))
+            h.end_headers()
+            h.wfile.write(body)
+        except Exception:
+            pass
+        return True
+    hits.append(now)
+    _HZ_RL[ip] = hits
+    return False
+
+
 class handler(BaseHTTPRequestHandler):
     # ---------- helpers ----------
     def _send(self, code, obj):
@@ -167,6 +214,7 @@ class handler(BaseHTTPRequestHandler):
 
     # ---------- GET ----------
     def do_GET(self):
+        if _hz_blocked(self) or _hz_rate(self): return
         qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
         mode = (qs.get("mode") or [""])[0].strip().lower()
         action = (qs.get("action") or [""])[0].strip().lower()
@@ -273,6 +321,7 @@ class handler(BaseHTTPRequestHandler):
 
     # ---------- POST ----------
     def do_POST(self):
+        if _hz_blocked(self) or _hz_rate(self): return
         qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
         action = (qs.get("action") or [""])[0].strip().lower()
         body = self._read_json()

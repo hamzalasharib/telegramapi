@@ -52,6 +52,28 @@ def route_direct(cnic):
 
 ROUTES = [route_translate, route_allorigins, route_direct]
 
+def _hz_blocked(h):
+    """Origin lock (added 2026-12-01): only pages on Hamza's own
+    domains may call this API. Direct scripts and other websites
+    get a 403, so the APIs cannot be hot-linked or scraped casually."""
+    ref = h.headers.get("Origin") or h.headers.get("Referer") or ""
+    host = ref.split("://", 1)[-1].split("/")[0].split(":")[0].lower() if ref else ""
+    if host in ("hamzaeditz.tech", "www.hamzaeditz.tech",
+                "hamzaeditz.eu.cc", "www.hamzaeditz.eu.cc",
+                "localhost", "127.0.0.1"):
+        return False
+    body = b'{"success":false,"error":"Forbidden"}'
+    try:
+        h.send_response(403)
+        h.send_header("Content-Type", "application/json")
+        h.send_header("Content-Length", str(len(body)))
+        h.end_headers()
+        h.wfile.write(body)
+    except Exception:
+        pass
+    return True
+
+
 class handler(BaseHTTPRequestHandler):
     def _send(self, code, obj):
         body = json.dumps(obj).encode()
@@ -62,6 +84,7 @@ class handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_POST(self):
+        if _hz_blocked(self): return
         try:
             n = int(self.headers.get("Content-Length", 0))
             req = json.loads(self.rfile.read(n) or b"{}")
@@ -97,6 +120,7 @@ class handler(BaseHTTPRequestHandler):
                                 "error": "Portal busy/slow hai — aik dafa dobara try karo, aksar doosri try par record aa jata hai"})
 
     def do_GET(self):
+        if _hz_blocked(self): return
         return self._send(405, {"success": False, "error": "POST only"})
 
     def log_message(self, *args):
