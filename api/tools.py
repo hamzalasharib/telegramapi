@@ -46,6 +46,14 @@ TOOLS = [
      "page": "image.html", "icon": "image", "colors": ["#f43f5e", "#f59e0b"], "new": False, "api": "/api/image"},
     {"id": "aichat", "name": "AI Chat", "desc": "Chat with AI — pick a model and ask anything.",
      "page": "aichat.html", "icon": "message-circle", "colors": ["#6D28D9", "#7C3AED"], "new": True, "api": "/api/tools"},
+    {"id": "alldownloader", "name": "All Social Downloader", "desc": "Download videos from TikTok, YouTube, Instagram, Facebook and more — one tool.",
+     "page": "alldownloader.html", "icon": "download", "colors": ["#0ea5e9", "#6D28D9"], "new": True, "api": "/api/tools"},
+    {"id": "stylename", "name": "Stylish Name Generator", "desc": "800+ stylish fonts and decorated names — tap to copy.",
+     "page": "stylename.html", "icon": "type", "colors": ["#f59e0b", "#ef4444"], "new": True, "api": "/api/tools"},
+    {"id": "tempmail", "name": "Temp Mail", "desc": "Get a free temporary email address and read OTPs and messages.",
+     "page": "tempmail.html", "icon": "mail", "colors": ["#06b6d4", "#0ea5e9"], "new": True, "api": "/api/tools"},
+    {"id": "tts", "name": "Text to Speech", "desc": "Turn text into natural voice audio — 389 voices, many languages.",
+     "page": "tts.html", "icon": "volume-2", "colors": ["#22c55e", "#6D28D9"], "new": True, "api": "/api/tools"},
     {"id": "tv", "name": "Jazz TV", "desc": "Watch live TV channels.",
      "page": "TvChannels.html", "icon": "tv", "colors": ["#10b981", "#84cc16"], "new": False, "api": "/api/tv"},
     {"id": "hadith", "name": "Hadith Collection", "desc": "Search Hadith by book and chapter.",
@@ -66,6 +74,9 @@ IG_TOOL = "https://snapdownloader.com/tools/instagram-reels-downloader/download?
 VPN_PAYLOAD = ("https://gist.githubusercontent.com/juanitoprosniff/"
                "c1e684fdbd79b6bd4345c7eeea126d5c/raw")
 AI_BASE = "http://108.181.196.208:11434"
+RAMZAN_API = "https://api.ramzan-ahsan.workers.dev/api"
+MAIL_API = "https://mail123.fr/api/v1/mailbox"
+TTS_API = "https://tts-api-tts.faizanahmadkhichi.dev/"
 AI_MODELS = ("llama3.2:latest", "llava:7b", "llava:latest")
 EARN_BASE = "https://bestvideo.shop"
 EARN_TOKEN = "iQwIg9vxlAqBXd2XHQeMyMdxhgulZiZaHACpwHlm"
@@ -163,12 +174,28 @@ class handler(BaseHTTPRequestHandler):
         try:
             if mode == "media":
                 return self._mode_media(qs)
+            if mode == "tts":
+                return self._mode_tts(qs)
             if action == "sms":
                 return self._action_sms(qs)
             if action == "vehicle":
                 return self._action_vehicle(qs)
             if action == "vpnpayload":
                 return self._action_vpnpayload()
+            if action == "alldl":
+                return self._action_alldl(qs)
+            if action == "dlfile":
+                return self._action_dlfile(qs)
+            if action == "style":
+                return self._action_style(qs)
+            if action == "tempmail_new":
+                return self._action_tempmail_new()
+            if action == "tempmail_inbox":
+                return self._action_tempmail_inbox(qs)
+            if action == "tempmail_msg":
+                return self._action_tempmail_msg(qs)
+            if action == "ttsvoices":
+                return self._action_ttsvoices()
             if action:
                 return self._send(400, {"error": "Unknown action"})
             return self._catalog()
@@ -397,9 +424,147 @@ class handler(BaseHTTPRequestHandler):
         return self._send(200, {"ok": True, "task_id": task_id,
                                 "title": title})
 
+    # ---------- Ramzan / Mail123 / TTS tools (added 2026-11-30) ----------
+    def _json_get(self, url, timeout=40):
+        with _fetch(url, timeout=timeout) as r:
+            return json.loads(r.read().decode("utf-8", "ignore"))
+
+    def _action_alldl(self, qs):
+        url = (qs.get("url") or [""])[0].strip()[:2000]
+        if not url.startswith(("http://", "https://")):
+            return self._send(400, {"success": False,
+                                    "message": "Please paste a video link."})
+        try:
+            data = self._json_get(RAMZAN_API + "/downloader/fetch?url=" +
+                                  urllib.parse.quote(url, safe=""), timeout=50)
+        except Exception:
+            return self._send(502, {"success": False,
+                                    "message": "Downloader is busy. Please try again."})
+        info = data.get("video_info") or {}
+        formats = []
+        for f in info.get("available_formats") or []:
+            dl = str(f.get("download_url") or "")
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(dl).query)
+            fmt = (q.get("format") or ["best"])[0]
+            ext = (q.get("ext") or [f.get("extension") or "mp4"])[0]
+            own = ("/api/tools?action=dlfile&u=" +
+                   urllib.parse.quote(url, safe="") +
+                   "&format=" + urllib.parse.quote(fmt, safe="") +
+                   "&ext=" + urllib.parse.quote(ext, safe=""))
+            formats.append({"quality": str(f.get("quality") or "Video"),
+                            "type": str(f.get("type") or "video"),
+                            "ext": ext, "dl": own})
+        if not formats:
+            return self._send(200, {"success": False,
+                                    "message": "No download found for this link. Check the link and try again."})
+        return self._send(200, {"success": True,
+                                "title": str(info.get("title") or "Media File"),
+                                "formats": formats})
+
+    def _action_dlfile(self, qs):
+        url = (qs.get("u") or [""])[0].strip()[:2000]
+        fmt = re.sub(r"[^A-Za-z0-9_-]", "", (qs.get("format") or ["best"])[0])[:30] or "best"
+        ext = re.sub(r"[^A-Za-z0-9]", "", (qs.get("ext") or ["mp4"])[0])[:10] or "mp4"
+        if not url.startswith(("http://", "https://")):
+            return self._send(400, {"error": "Bad request"})
+        upstream = (RAMZAN_API + "/downloader/download-file?url=" +
+                    urllib.parse.quote(url, safe="") +
+                    "&format=" + fmt + "&ext=" + ext)
+        return self._relay(upstream)
+
+    def _action_style(self, qs):
+        text = (qs.get("text") or [""])[0].strip()[:60]
+        if not text:
+            return self._send(400, {"success": False,
+                                    "message": "Please type a name or text."})
+        try:
+            data = self._json_get(RAMZAN_API + "/style?text=" +
+                                  urllib.parse.quote(text, safe=""), timeout=40)
+        except Exception:
+            return self._send(502, {"success": False,
+                                    "message": "Style service is busy. Please try again."})
+        styles = [{"name": str(x.get("name") or ""),
+                   "category": str(x.get("category") or ""),
+                   "result": str(x.get("result") or "")}
+                  for x in (data.get("data") or []) if x.get("result")]
+        if not styles:
+            return self._send(200, {"success": False,
+                                    "message": "No styles returned. Try another text."})
+        return self._send(200, {"success": True, "total": len(styles),
+                                "styles": styles})
+
+    def _action_tempmail_new(self):
+        try:
+            data = self._json_get(MAIL_API + "/new", timeout=30)
+        except Exception:
+            return self._send(502, {"success": False,
+                                    "message": "Temp mail is busy. Please try again."})
+        if not data.get("address"):
+            return self._send(502, {"success": False,
+                                    "message": "Could not create an address. Please try again."})
+        return self._send(200, {"success": True, "address": data["address"],
+                                "expires_in_days": data.get("expires_in_days")})
+
+    def _tempmail_email(self, qs):
+        email = (qs.get("email") or [""])[0].strip()[:120]
+        if "@" not in email or "/" in email or ".." in email:
+            return None
+        return email
+
+    def _action_tempmail_inbox(self, qs):
+        email = self._tempmail_email(qs)
+        if not email:
+            return self._send(400, {"success": False, "message": "Bad email"})
+        try:
+            data = self._json_get(MAIL_API + "/" +
+                                  urllib.parse.quote(email, safe="@") +
+                                  "/messages", timeout=30)
+        except Exception:
+            return self._send(502, {"success": False,
+                                    "message": "Inbox is busy. Please try again."})
+        return self._send(200, {"success": True,
+                                "count": data.get("count", 0),
+                                "messages": data.get("messages") or []})
+
+    def _action_tempmail_msg(self, qs):
+        email = self._tempmail_email(qs)
+        mid = re.sub(r"[^A-Za-z0-9_-]", "", (qs.get("id") or [""])[0])[:80]
+        if not email or not mid:
+            return self._send(400, {"success": False, "message": "Bad request"})
+        try:
+            data = self._json_get(MAIL_API + "/" +
+                                  urllib.parse.quote(email, safe="@") +
+                                  "/messages/" + mid, timeout=30)
+        except Exception:
+            return self._send(502, {"success": False,
+                                    "message": "Message is busy. Please try again."})
+        return self._send(200, data if isinstance(data, dict) else {})
+
+    def _action_ttsvoices(self):
+        try:
+            data = self._json_get(TTS_API + "voices", timeout=30)
+        except Exception:
+            return self._send(502, {"success": False,
+                                    "message": "Voices are busy. Please try again."})
+        voices = [{"name": v.get("name"),
+                   "label": "%s — %s (%s)" % (v.get("display_name") or v.get("name"),
+                                              v.get("locale_name") or "",
+                                              v.get("gender") or "")}
+                  for v in (data.get("voices") or []) if v.get("name")]
+        return self._send(200, {"success": True, "voices": voices})
+
+    def _mode_tts(self, qs):
+        text = (qs.get("text") or [""])[0].strip()[:600]
+        voice = (qs.get("voice") or ["en-US-Olivia:MAI-Voice-2-Flash"])[0].strip()[:80]
+        if not text:
+            return self._send(400, {"error": "Missing text"})
+        upstream = (TTS_API + "?text=" + urllib.parse.quote(text, safe="") +
+                    "&voice=" + urllib.parse.quote(voice, safe=""))
+        return self._relay(upstream)
+
     def _action_aichat(self, body):
         model = str(body.get("model") or "").strip()
-        if model not in AI_MODELS:
+        if model != "worm-ai" and model not in AI_MODELS:
             model = AI_MODELS[0]
         raw = body.get("messages")
         if not isinstance(raw, list) or not raw:
@@ -418,6 +583,20 @@ class handler(BaseHTTPRequestHandler):
         if not messages or messages[-1]["role"] != "user":
             return self._send(400, {"success": False,
                                     "message": "Please type a message."})
+        if model == "worm-ai":
+            try:
+                data = self._json_get(
+                    RAMZAN_API + "/ai/chat?text=" +
+                    urllib.parse.quote(messages[-1]["content"], safe=""),
+                    timeout=50)
+                reply = str(data.get("text_response") or "").strip()
+            except Exception:
+                reply = ""
+            if not reply:
+                return self._send(502, {"success": False,
+                                        "message": "AI is busy right now. Please try again in a moment."})
+            return self._send(200, {"success": True, "model": model,
+                                    "reply": reply})
         payload = {"model": model, "messages": messages, "stream": False,
                    "options": {"num_predict": 512, "temperature": 0.7}}
         try:

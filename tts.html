@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text to Speech — HamzaEditz</title>
+<meta name="description" content="Turn text into natural voice audio — 389 voices across many languages. Listen online or download the MP3.">
+<link rel="stylesheet" href="hamza-ui.css?v=7">
+<style>
+  :root{--vio:#6D28D9;--vio-d:#5B21B6;--ink:#1C1930;--mut:#5E5A75;--line:#E9E7F2;--chip:#F1EAFB}
+  .card{max-width:640px;margin:22px auto;padding:0 20px}
+  textarea{width:100%;min-height:110px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;resize:vertical;box-sizing:border-box;margin-top:14px}
+  textarea:focus,select:focus{outline:2px solid var(--vio);outline-offset:1px;border-color:transparent}
+  select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;margin-top:10px}
+  .btn{padding:12px 22px;border:0;border-radius:10px;background:var(--vio);color:#fff;font:inherit;font-weight:600;cursor:pointer;margin-top:14px}
+  .btn:hover{background:var(--vio-d)}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .note{color:var(--mut);font-size:14px}
+  .err{display:none;margin:14px 0;padding:12px 14px;border:1px solid #f3c2c2;background:#fdf0f0;border-radius:10px;color:#8c1d1d;font-size:14px}
+  .out{display:none;margin-top:18px}
+  audio{width:100%}
+  .dl{display:inline-block;margin-top:12px;padding:10px 18px;border-radius:999px;background:var(--vio);color:#fff;text-decoration:none;font-weight:600;font-size:14px}
+  .dl:hover{background:var(--vio-d)}
+</style>
+<link rel="canonical" href="https://hamzaeditz.tech/tts">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HamzaEditz">
+<meta property="og:title" content="Text to Speech — HamzaEditz">
+<meta property="og:description" content="Turn text into natural voice audio — 389 voices, many languages.">
+<meta property="og:url" content="https://hamzaeditz.tech/tts">
+<meta property="og:image" content="https://hamzaeditz.tech/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Text to Speech — HamzaEditz">
+<meta name="twitter:description" content="Turn text into natural voice audio — 389 voices, many languages.">
+</head>
+<body>
+<main class="card">
+  <h1 style="font-size:26px;margin:6px 0 4px">Text to Speech</h1>
+  <p class="note" style="margin:0">Type text, pick a voice, and listen — or download the MP3. 389 voices.</p>
+  <textarea id="t" placeholder="Type the text you want to hear…" maxlength="600"></textarea>
+  <select id="v"><option value="en-US-Olivia:MAI-Voice-2-Flash">Olivia — English (US) (Female)</option></select>
+  <button class="btn" id="go">Generate Voice</button>
+  <div class="err" id="err"></div>
+  <div class="out" id="out">
+    <audio id="au" controls></audio><br>
+    <a class="dl" id="dl" href="#" download="hamzaeditz-tts.mp3">Download MP3</a>
+  </div>
+  <p class="note">Some voices can fail now and then — if one does, pick another voice and try again.</p>
+</main>
+<script src="hamza-ui.js?v=7"></script>
+<script src="hamza-ads.js" defer></script>
+<script>
+const t=document.getElementById('t'),v=document.getElementById('v'),go=document.getElementById('go'),
+err=document.getElementById('err'),out=document.getElementById('out'),au=document.getElementById('au'),dl=document.getElementById('dl');
+let curUrl=null;
+(async()=>{
+  try{
+    const r=await fetch('/api/tools?action=ttsvoices');const d=await r.json();
+    if(d.success&&d.voices.length){
+      v.innerHTML='';
+      d.voices.forEach(x=>{const o=document.createElement('option');o.value=x.name;o.textContent=x.label;v.appendChild(o)});
+      v.value='en-US-Olivia:MAI-Voice-2-Flash';
+    }
+  }catch(e){}
+})();
+async function run(){
+  const text=t.value.trim();
+  err.style.display='none';
+  if(!text){err.textContent='Please type some text first.';err.style.display='block';return}
+  go.disabled=true;go.textContent='Generating...';out.style.display='none';
+  try{
+    const url='/api/tools?mode=tts&text='+encodeURIComponent(text)+'&voice='+encodeURIComponent(v.value);
+    const r=await fetch(url);
+    if(!r.ok)throw new Error('failed');
+    const blob=await r.blob();
+    if(curUrl)URL.revokeObjectURL(curUrl);
+    curUrl=URL.createObjectURL(blob);
+    au.src=curUrl;dl.href=curUrl;out.style.display='block';au.play().catch(()=>{});
+  }catch(e){
+    err.textContent='This voice failed. Please pick another voice and try again.';
+    err.style.display='block';
+  }finally{go.disabled=false;go.textContent='Generate Voice'}
+}
+go.onclick=run;
+</script>
+</body>
+</html>

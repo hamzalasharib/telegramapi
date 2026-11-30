@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temp Mail — HamzaEditz</title>
+<meta name="description" content="Get a free temporary email address in one tap and read OTPs and messages — no sign-up.">
+<link rel="stylesheet" href="hamza-ui.css?v=7">
+<style>
+  :root{--vio:#6D28D9;--vio-d:#5B21B6;--ink:#1C1930;--mut:#5E5A75;--line:#E9E7F2;--chip:#F1EAFB}
+  .card{max-width:640px;margin:22px auto;padding:0 20px}
+  .addr{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 6px}
+  .addr .box{flex:1;min-width:220px;padding:13px 14px;border:1px dashed var(--vio);border-radius:12px;background:var(--chip);color:var(--ink);font-weight:600;font-size:15px;word-break:break-all;display:flex;align-items:center}
+  .btn{padding:12px 20px;border:0;border-radius:10px;background:var(--vio);color:#fff;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+  .btn:hover{background:var(--vio-d)}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .btn.ghost{background:#fff;color:var(--vio);border:1px solid var(--vio)}
+  .btn.ghost:hover{background:var(--chip)}
+  .note{color:var(--mut);font-size:14px}
+  .err{display:none;margin:14px 0;padding:12px 14px;border:1px solid #f3c2c2;background:#fdf0f0;border-radius:10px;color:#8c1d1d;font-size:14px}
+  .msg{padding:13px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+  .msg:hover{background:#FBFAFD}
+  .msg .sb{font-weight:700;color:var(--ink)}
+  .msg .fr{color:var(--mut);font-size:13px}
+  .msg .dt{float:right;color:var(--mut);font-size:12px;font-weight:500}
+  .body{white-space:pre-wrap;word-wrap:break-word;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px;font-size:14.5px;line-height:1.6;display:none}
+  .rowb{display:flex;gap:10px;align-items:center;margin-top:16px}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:all .25s;z-index:50}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+<link rel="canonical" href="https://hamzaeditz.tech/tempmail">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HamzaEditz">
+<meta property="og:title" content="Temp Mail — HamzaEditz">
+<meta property="og:description" content="Free temporary email — get an address and read OTPs instantly.">
+<meta property="og:url" content="https://hamzaeditz.tech/tempmail">
+<meta property="og:image" content="https://hamzaeditz.tech/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Temp Mail — HamzaEditz">
+<meta name="twitter:description" content="Free temporary email — get an address and read OTPs instantly.">
+</head>
+<body>
+<main class="card">
+  <h1 style="font-size:26px;margin:6px 0 4px">Temp Mail</h1>
+  <p class="note" style="margin:0">A free temporary email address for sign-ups and OTPs. Valid for 7 days.</p>
+
+  <div class="addr">
+    <div class="box" id="addrBox">Tap “New Address” to get your email</div>
+    <button class="btn ghost" id="copy" type="button">Copy</button>
+    <button class="btn" id="gen" type="button">New Address</button>
+  </div>
+  <div class="err" id="err"></div>
+
+  <div class="rowb">
+    <h2 style="font-size:19px;margin:0">Inbox</h2>
+    <span style="flex:1"></span>
+    <span class="note" id="status"></span>
+    <button class="btn ghost" id="refresh" type="button">Refresh</button>
+  </div>
+  <div id="list"><p class="note">No address yet.</p></div>
+  <div class="body" id="body"></div>
+  <p class="note" style="margin-top:14px">The inbox refreshes automatically every 15 seconds while this page is open.</p>
+</main>
+<div class="toast" id="toast">Copied</div>
+<script src="hamza-ui.js?v=7"></script>
+<script src="hamza-ads.js" defer></script>
+<script>
+const addrBox=document.getElementById('addrBox'),gen=document.getElementById('gen'),copyBtn=document.getElementById('copy'),
+refreshBtn=document.getElementById('refresh'),list=document.getElementById('list'),err=document.getElementById('err'),
+statusEl=document.getElementById('status'),bodyEl=document.getElementById('body'),toast=document.getElementById('toast');
+let email=localStorage.getItem('hz_tempmail')||'',timer=null,toastTimer=null;
+function showToast(m){toast.textContent=m;toast.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('on'),1600)}
+function showErr(t){err.textContent=t;err.style.display='block'}
+function esc(s){const d=document.createElement('div');d.textContent=s==null?'':String(s);return d.innerHTML}
+function field(o,keys){for(const k of keys){if(o&&o[k])return o[k]}return ''}
+async function newAddr(){
+  gen.disabled=true;gen.textContent='Creating...';err.style.display='none';
+  try{
+    const r=await fetch('/api/tools?action=tempmail_new');const d=await r.json();
+    if(!d.success)throw new Error(d.message||'failed');
+    email=d.address;localStorage.setItem('hz_tempmail',email);
+    addrBox.textContent=email;bodyEl.style.display='none';loadInbox();startAuto();
+  }catch(e){showErr(e.message&&e.message!=='failed'?e.message:'Something went wrong. Please try again.')}
+  finally{gen.disabled=false;gen.textContent='New Address'}
+}
+async function loadInbox(){
+  if(!email)return;
+  statusEl.textContent='Checking…';
+  try{
+    const r=await fetch('/api/tools?action=tempmail_inbox&email='+encodeURIComponent(email));const d=await r.json();
+    if(!d.success)throw new Error(d.message||'failed');
+    statusEl.textContent=d.count?d.count+' message'+(d.count>1?'s':''):'Empty';
+    list.innerHTML='';
+    if(!d.messages.length){list.innerHTML='<p class="note">Inbox is empty — waiting for mail…</p>';return}
+    d.messages.forEach(m=>{
+      const id=field(m,['id','message_id','_id']);
+      const row=document.createElement('div');row.className='msg';
+      row.innerHTML='<span class="dt">'+esc(field(m,['date','time','created_at']))+'</span><span class="sb">'+esc(field(m,['subject'])||'(no subject)')+'</span><br><span class="fr">'+esc(field(m,['from','sender','from_address']))+'</span>';
+      row.onclick=()=>openMsg(id);
+      list.appendChild(row);
+    });
+  }catch(e){statusEl.textContent='';showErr(e.message&&e.message!=='failed'?e.message:'Inbox could not load.')}
+}
+async function openMsg(id){
+  if(!id)return;
+  bodyEl.style.display='block';bodyEl.textContent='Loading…';
+  try{
+    const r=await fetch('/api/tools?action=tempmail_msg&email='+encodeURIComponent(email)+'&id='+encodeURIComponent(id));const d=await r.json();
+    let txt=field(d,['text','body_text','plain','content']);
+    if(!txt){const html=field(d,['html','body','body_html']);if(html){const div=document.createElement('div');div.innerHTML=html;txt=div.textContent}}
+    bodyEl.textContent=(field(d,['subject'])?field(d,['subject'])+'\n\n':'')+(txt||'This message has no readable text.');
+    bodyEl.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }catch(e){bodyEl.textContent='Message could not load.'}
+}
+function startAuto(){clearInterval(timer);timer=setInterval(()=>{if(email&&!document.hidden)loadInbox()},15000)}
+gen.onclick=newAddr;
+refreshBtn.onclick=loadInbox;
+copyBtn.onclick=async()=>{if(!email){showErr('Create an address first.');return}try{await navigator.clipboard.writeText(email)}catch(e){}showToast('Email copied')};
+if(email){addrBox.textContent=email;loadInbox();startAuto()}
+</script>
+</body>
+</html>
