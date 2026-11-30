@@ -3,154 +3,237 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jazz Shake N Win Claimer | HamzaEditz 2.0</title>
-<meta name="description" content="Jazz Shake N Win claimer — log in with OTP and claim your daily rewards.">
-<meta name="theme-color" content="#070a12">
+<title>Jazz Shake N Win Claimer | HamzaEditz</title>
+<meta name="description" content="Jazz Shake N Win claimer — log in with OTP and claim your daily rewards. Auto claim, saved numbers, daily check-ins.">
+<meta name="theme-color" content="#B91C1C">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2334d399'/%3E%3Cstop offset='.5' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%23a78bfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='26' fill='url(%23g)'/%3E%3Crect x='27' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='62' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='38' y='44' width='24' height='11' rx='4' fill='white'/%3E%3Cpath d='M46 38.5v23l20-11.5z' fill='%230b101d'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="hamza-ui.css"><script src="hamza-ui.js" defer></script><script src="hamza-ads.js" defer></script>
+<link rel="stylesheet" href="hamza-ui.css?v=7">
 <style>
-.hz-wrap{max-width:880px;margin:0 auto;padding:10px 22px 20px}
-.hz-sec{background:var(--hz-card);border:1px solid var(--hz-line);border-radius:20px;padding:24px;margin-top:26px;box-shadow:var(--hz-shadow)}
-.hz-sec h2{margin:0 0 8px;font-size:1.22rem}
-.hz-sec p{color:var(--hz-muted);line-height:1.65;margin:0 0 6px}
-.hz-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.hz-row input{flex:1;min-width:200px;padding:14px 16px;font-size:1rem}
-.hz-go{padding:14px 26px;font-size:.95rem;white-space:nowrap}
-.hz-msg{margin-top:14px;font-size:.9rem;font-weight:600;display:none}
-.hz-msg.err{color:#DC2626}.hz-msg.ok{color:var(--hz-accent)}
-.hz-out{margin-top:18px;display:none}
-.hz-rcard{border:1px solid var(--hz-line);border-radius:18px;overflow:hidden;background:var(--hz-card)}
-.hz-rhead{display:flex;align-items:center;gap:14px;padding:20px;border-bottom:1px dashed var(--hz-line);flex-wrap:wrap}
-.hz-ava{width:54px;height:54px;flex:none;border-radius:16px;display:grid;place-items:center;font-weight:800;font-size:1.05rem;color:#fff;background:var(--a1,#6D28D9)}
-.hz-rhead h3{margin:0;font-size:1.12rem}
-.hz-rhead .sub{font-family:ui-monospace,Menlo,monospace;font-size:.78rem;color:var(--hz-muted);margin-top:3px}
-.hz-badge{margin-left:auto;font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:7px 13px;border-radius:99px;border:1px solid}
-.hz-badge.g{color:#16A34A;border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.12)}
-.hz-badge.y{color:#A16207;border-color:rgba(234,179,8,.4);background:rgba(234,179,8,.12)}
-.hz-drow{display:flex;gap:13px;padding:13px 20px;border-bottom:1px solid var(--hz-line);align-items:baseline}
-.hz-drow:last-child{border-bottom:0}
-.hz-drow .k{flex:none;width:130px;font-size:.68rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--hz-muted)}
-.hz-drow .v{font-weight:600;font-size:.95rem;word-break:break-word}
-.hz-acts{display:flex;gap:10px;padding:16px 20px;border-top:1px solid var(--hz-line);flex-wrap:wrap}
-.hz-acts button{padding:11px 18px;font-size:.86rem}
-.hz-grid-btns{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin-top:16px}
-@media(max-width:520px){.hz-grid-btns{grid-template-columns:1fr}}
-.hz-grid-btns button{padding:15px;font-size:.92rem}
-.hz-json{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--hz-fg2);background:#F4F3F8;border:1px solid var(--hz-line);border-radius:12px;padding:14px;margin-top:12px;max-height:300px;overflow:auto}
-.hz-legal{text-align:center;margin-top:30px;color:var(--hz-muted);font-size:.86rem}
-.hz-legal b{display:block;font-family:Sora,sans-serif;color:var(--hz-fg2);font-size:.95rem;margin-bottom:4px}
-.hz-pillstat{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;font-weight:700;padding:6px 12px;border-radius:99px;border:1px solid var(--hz-line);background:var(--hz-card);color:var(--hz-muted)}
-.hz-dot{width:8px;height:8px;border-radius:50%;background:#A16207}
-.hz-dot.on{background:#16A34A;box-shadow:none}
-
-.hz-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:16px}
-.hz-stat{background:#F4F3F8;border:1px solid var(--hz-line);border-radius:14px;padding:13px 10px;text-align:center}
-.hz-stat b{display:block;font-family:Sora,sans-serif;font-size:1.12rem}
-.hz-stat span{font-size:.66rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--hz-muted)}
-.hz-banner{border-radius:14px;padding:14px 16px;font-weight:600;font-size:.92rem;margin-top:14px;border:1px solid}
-.hz-banner.g{color:#16A34A;border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.1)}
-.hz-banner.r{color:#DC2626;border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.09)}
-.hz-rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;padding:16px 20px}
-.hz-rchip{border:1px solid var(--hz-line);border-radius:13px;padding:11px 8px;text-align:center;background:#F4F3F8}
-.hz-rchip b{display:block;font-size:.95rem}
-.hz-rchip span{font-size:.64rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--hz-muted)}
-.hz-setrow{display:flex;align-items:center;gap:14px;margin-top:18px;padding:16px;border:1px solid var(--hz-line);border-radius:16px;background:#F4F3F8}
-.hz-setrow .tx{flex:1}
-.hz-setrow .tx b{font-family:Sora,sans-serif;display:block;font-size:.97rem}
-.hz-setrow .tx span{font-size:.82rem;color:var(--hz-muted);line-height:1.45;display:block;margin-top:2px}
-.hz-switch{position:relative;width:56px;height:31px;flex:none;display:inline-block}
-.hz-switch input{opacity:0;width:0;height:0}
-.hz-track{position:absolute;inset:0;border-radius:99px;background:#E9E7F2;border:1px solid var(--hz-line2);transition:.25s;cursor:pointer}
-.hz-track::after{content:"";position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:#ffffff;box-shadow:0 1px 3px rgba(23,16,45,.25);transition:.25s}
-.hz-switch input:checked + .hz-track{background:#6D28D9;border-color:transparent}
-.hz-switch input:checked + .hz-track::after{transform:translateX(25px);background:#fff}
-.hz-switch input:disabled + .hz-track{opacity:.55;cursor:wait}
-.hz-actgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin-top:16px}
-@media(max-width:520px){.hz-actgrid{grid-template-columns:1fr}}
-.hz-actgrid button{padding:15px;font-size:.92rem}
-.hz-logout{margin-top:12px;width:100%;padding:13px;font-size:.9rem;background:rgba(248,113,113,.12)!important;border:1px solid rgba(248,113,113,.45)!important;color:#DC2626!important;animation:none!important}
-
-.hz-saved{margin-top:18px}
-.hz-saved h3{font-size:.95rem;margin:0 0 4px}
-.hz-saved .hintline{font-size:.82rem;color:var(--hz-muted);margin:0 0 10px}
-.hz-srow{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--hz-line);border-radius:15px;background:rgba(0,0,0,.18);margin-top:9px}
-.hz-srow .ava{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:.8rem;color:#fff;background:#6D28D9}
-.hz-srow .num{font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:.95rem}
-.hz-srow .st{font-size:.72rem;color:var(--hz-muted);font-weight:600}
-.hz-srow .open{margin-left:auto;padding:9px 16px;font-size:.83rem}
-.hz-srow .del{flex:none;width:34px;height:34px;border-radius:10px;border:1px solid var(--hz-line);background:var(--hz-card);color:var(--hz-muted);cursor:pointer;font-size:.95rem;line-height:1}
+  :root{--vio:#6D28D9;--vio-d:#5B21B6;--red:#dc2626;--ink:#1C1930;--mut:#5E5A75;--line:#E9E7F2;--chip:#F1EAFB;--bg:#F6F6F9}
+  .wrap{max-width:680px;margin:0 auto;padding:0 20px}
+  /* app header */
+  .apphead{margin-top:22px;border-radius:24px;padding:22px;background:linear-gradient(120deg,#991B1B,#DC2626 55%,#F97316);color:#fff;box-shadow:0 16px 36px rgba(220,38,38,.28);position:relative;overflow:hidden}
+  .apphead::after{content:"";position:absolute;right:-46px;top:-46px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.13)}
+  .apphead::before{content:"";position:absolute;right:44px;bottom:-70px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.09)}
+  .ah-row{display:flex;align-items:center;gap:14px;position:relative;z-index:1}
+  .ah-ic{width:56px;height:56px;flex:none;border-radius:17px;background:rgba(255,255,255,.18);display:grid;place-items:center}
+  .ah-ic svg{width:29px;height:29px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .apphead h1{margin:0;font-size:1.42rem;color:#fff!important}
+  .apphead .sub{opacity:.92;font-size:.9rem;margin-top:2px}
+  .ah-stat{display:inline-flex;align-items:center;gap:8px;margin-top:15px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:.78rem;font-weight:700;padding:7px 13px;border-radius:999px;position:relative;z-index:1}
+  .hz-dot{width:8px;height:8px;border-radius:50%;background:#FDE68A}
+  .hz-dot.on{background:#4ADE80}
+  /* steps */
+  .stepsbar{display:flex;align-items:center;gap:0;margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px 16px;box-shadow:0 1px 2px rgba(23,16,45,.04)}
+  .sbstep{display:flex;align-items:center;gap:9px;flex:none}
+  .sbstep .n{width:29px;height:29px;border-radius:50%;background:#EDEAF6;color:var(--mut);font-weight:800;font-size:13px;display:grid;place-items:center;transition:all .3s}
+  .sbstep .t{font-size:13px;font-weight:700;color:var(--mut)}
+  .sbstep.act .n{background:var(--vio);color:#fff}
+  .sbstep.act .t{color:var(--ink)}
+  .sbstep.done .n{background:#22c55e;color:#fff}
+  .sbline{flex:1;height:2px;background:var(--line);margin:0 10px;border-radius:2px}
+  /* cards */
+  .card{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 1px 2px rgba(23,16,45,.04),0 12px 32px rgba(23,16,45,.07);padding:20px;margin-top:16px}
+  .card label{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:9px}
+  .card h3{margin:0 0 4px;font-size:1.02rem}
+  .hint{color:var(--mut);font-size:.86rem;line-height:1.55;margin:0 0 6px}
+  .hz-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:13px}
+  html:not(.hz-app) body .hz-row input{flex:1;min-width:200px;padding:14px 16px;font-size:1rem;border:1px solid var(--line)!important;border-radius:13px!important;background:#fff!important;color:var(--ink)!important;min-height:0!important}
+  html:not(.hz-app) body .hz-go{padding:14px 26px;font-size:.95rem;white-space:nowrap;background:var(--vio)!important;color:#fff!important;border-radius:13px!important;box-shadow:0 6px 16px rgba(109,40,217,.25)!important;border:0!important;font-weight:700}
+  html:not(.hz-app) body .hz-go:hover{background:var(--vio-d)!important}
+  .hz-msg{margin-top:13px;font-size:.9rem;font-weight:600;display:none;border-radius:12px;padding:11px 14px}
+  .hz-msg.err{color:#8c1d1d;background:#fdf0f0;border:1px solid #f3c2c2}
+  .hz-msg.ok{color:#166534;background:#EFFAF2;border:1px solid rgba(34,197,94,.35)}
+  .hz-out{margin-top:16px;display:none}
+  /* saved numbers */
+  .hz-srow{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:15px;background:#FBFAFD;margin-top:9px}
+  .hz-srow .ava{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:.8rem;color:#fff;background:linear-gradient(120deg,#DC2626,#F97316)}
+  .hz-srow .num{font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:.95rem;color:var(--ink)}
+  .hz-srow .st{font-size:.72rem;color:var(--mut);font-weight:600}
+  html:not(.hz-app) body .hz-srow .open{margin-left:auto;padding:9px 16px;font-size:.83rem;background:var(--vio)!important;color:#fff!important;border-radius:999px!important;border:0!important;box-shadow:none!important;font-weight:700}
+  .hz-srow .del{flex:none;width:34px;height:34px;border-radius:10px!important;border:1px solid var(--line)!important;background:#fff!important;color:var(--mut)!important;box-shadow:none!important;cursor:pointer;font-size:.95rem;line-height:1}
+  /* dashboard */
+  .hz-rcard{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff}
+  .hz-rhead{display:flex;align-items:center;gap:14px;padding:18px 20px;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+  .hz-ava{width:54px;height:54px;flex:none;border-radius:16px;display:grid;place-items:center;font-weight:800;font-size:1.05rem;color:#fff;background:linear-gradient(120deg,var(--a1,#DC2626),var(--a2,#F97316))}
+  .hz-rhead h3{margin:0;font-size:1.12rem}
+  .hz-rhead .sub{font-family:ui-monospace,Menlo,monospace;font-size:.78rem;color:var(--mut);margin-top:3px}
+  .hz-badge{margin-left:auto;font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:7px 13px;border-radius:99px;border:1px solid}
+  .hz-badge.g{color:#16A34A;border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.12);margin-left:0}
+  .hz-rhead .hz-badge{margin-left:auto}
+  .hz-badge.y{color:#A16207;border-color:rgba(234,179,8,.4);background:rgba(234,179,8,.12)}
+  .hz-drow{display:flex;gap:13px;padding:13px 20px;border-bottom:1px solid var(--line);align-items:baseline}
+  .hz-drow:last-child{border-bottom:0}
+  .hz-drow .k{flex:none;width:130px;font-size:.68rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .hz-drow .v{font-weight:600;font-size:.95rem;word-break:break-word;color:var(--ink)}
+  .hz-drow .hz-badge{margin-left:0}
+  .hz-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+  .hz-stat{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 10px;text-align:center}
+  .hz-stat b{display:block;font-family:Sora,sans-serif;font-size:1.2rem;color:var(--ink)}
+  .hz-stat span{font-size:.64rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}
+  .hz-banner{border-radius:14px;padding:14px 16px;font-weight:600;font-size:.92rem;border:1px solid}
+  .hz-banner.g{color:#166534;border-color:rgba(34,197,94,.4);background:#EFFAF2}
+  .hz-banner.r{color:#8c1d1d;border-color:#f3c2c2;background:#fdf0f0}
+  .hz-rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;padding:16px 20px}
+  .hz-rchip{border:1px solid var(--line);border-radius:13px;padding:11px 8px;text-align:center;background:var(--bg)}
+  .hz-rchip b{display:block;font-size:.95rem;color:var(--ink)}
+  .hz-rchip span{font-size:.64rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+  .hz-setrow{display:flex;align-items:center;gap:14px;margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:16px;background:#FBFAFD}
+  .hz-setrow .tx{flex:1}
+  .hz-setrow .tx b{font-family:Sora,sans-serif;display:block;font-size:.97rem;color:var(--ink)}
+  .hz-setrow .tx span{font-size:.82rem;color:var(--mut);line-height:1.45;display:block;margin-top:2px}
+  .hz-switch{position:relative;width:56px;height:31px;flex:none;display:inline-block}
+  .hz-switch input{opacity:0;width:0;height:0}
+  .hz-track{position:absolute;inset:0;border-radius:99px;background:#E9E7F2;border:1px solid var(--line);transition:.25s;cursor:pointer}
+  .hz-track::after{content:"";position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(23,16,45,.25);transition:.25s}
+  .hz-switch input:checked + .hz-track{background:var(--vio);border-color:transparent}
+  .hz-switch input:checked + .hz-track::after{transform:translateX(25px)}
+  .hz-switch input:disabled + .hz-track{opacity:.55;cursor:wait}
+  .hz-actgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin-top:14px}
+  @media(max-width:520px){.hz-actgrid{grid-template-columns:1fr 1fr}}
+  html:not(.hz-app) body .hz-actgrid button{padding:16px 12px;font-size:.92rem;background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:15px!important;box-shadow:0 1px 2px rgba(23,16,45,.04)!important;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:8px}
+  html:not(.hz-app) body .hz-actgrid button:hover{border-color:var(--vio)!important;color:var(--vio)!important}
+  html:not(.hz-app) body .hz-actgrid button::before{content:"";width:22px;height:22px;background:var(--vio);-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}
+  html:not(.hz-app) body .hz-actgrid button[onclick*="check_rewards"]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12v9H4v-9'/%3E%3Cpath d='M2 7h20v5H2z'/%3E%3Cpath d='M12 21V7'/%3E%3Cpath d='M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z'/%3E%3Cpath d='M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12v9H4v-9'/%3E%3Cpath d='M2 7h20v5H2z'/%3E%3Cpath d='M12 21V7'/%3E%3Cpath d='M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z'/%3E%3Cpath d='M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z'/%3E%3C/svg%3E")}
+  html:not(.hz-app) body .hz-actgrid button[onclick*="claim_reward"]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 2 3 14h9l-1 8 10-12h-9l1-8z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 2 3 14h9l-1 8 10-12h-9l1-8z'/%3E%3C/svg%3E")}
+  html:not(.hz-app) body .hz-actgrid button[onclick*="rewards_list"]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 6h13M8 12h13M8 18h13'/%3E%3Cpath d='M3.5 6h.01M3.5 12h.01M3.5 18h.01'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 6h13M8 12h13M8 18h13'/%3E%3Cpath d='M3.5 6h.01M3.5 12h.01M3.5 18h.01'/%3E%3C/svg%3E")}
+  html:not(.hz-app) body .hz-actgrid button[onclick*="my_numbers"]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E")}
+  html:not(.hz-app) body .hz-logout{margin-top:14px;width:100%;padding:13px;font-size:.9rem;background:rgba(248,113,113,.1)!important;border:1px solid rgba(248,113,113,.45)!important;color:#DC2626!important;box-shadow:none!important;border-radius:13px!important;font-weight:700}
+  .resend{margin-top:11px;font-size:.86rem;color:var(--mut)}
+  .resend a{font-weight:700}
+  /* rewards strip + features + steps */
+  .strip{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;margin-top:14px;scrollbar-width:none}
+  .strip::-webkit-scrollbar{display:none}
+  .day{flex:none;width:76px;background:#fff;border:1px solid var(--line);border-radius:15px;padding:11px 6px;text-align:center;box-shadow:0 1px 2px rgba(23,16,45,.04)}
+  .day b{display:block;font-size:.9rem;color:var(--ink)}
+  .day span{font-size:.62rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+  .day.hot{border-color:rgba(220,38,38,.45);background:#FFF7ED}
+  .feats{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:16px}
+  .feat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px 13px;text-align:center}
+  .feat .ic{width:38px;height:38px;margin:0 auto 8px;border-radius:12px;background:var(--chip);color:var(--vio);display:grid;place-items:center}
+  .feat .ic svg{width:19px;height:19px}
+  .feat b{display:block;font-size:14px;color:var(--ink)}
+  .feat span{font-size:12px;color:var(--mut);line-height:1.4;display:block;margin-top:2px}
+  .steps{margin-top:26px}
+  .steps h2{font-size:1.18rem;margin:0 0 4px}
+  .steps .sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+  .step{display:flex;gap:13px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .step:last-child{border-bottom:0}
+  .step .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--vio);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center}
+  .step b{color:var(--ink);font-size:15px}
+  .step p{margin:2px 0 0;color:var(--mut);font-size:13.5px}
+  .fine{color:var(--mut);font-size:12.5px;text-align:center;margin:24px 0 6px}
+  @media(max-width:560px){.feats{gap:8px}.feat{padding:12px 8px}.feat span{display:none}.sbstep .t{display:none}.sbstep.act .t{display:block}}
 </style>
 <link rel="canonical" href="https://hamzaeditz.tech/jazz-claimer">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="HamzaEditz">
-<meta property="og:title" content="Jazz Shake N Win Claimer | HamzaEditz 2.0">
+<meta property="og:title" content="Jazz Shake N Win Claimer | HamzaEditz">
 <meta property="og:description" content="Jazz Shake N Win claimer — log in with OTP and claim your daily rewards.">
 <meta property="og:url" content="https://hamzaeditz.tech/jazz-claimer">
 <meta property="og:image" content="https://hamzaeditz.tech/icon-512.png">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Jazz Shake N Win Claimer | HamzaEditz 2.0">
+<meta name="twitter:title" content="Jazz Shake N Win Claimer | HamzaEditz">
 <meta name="twitter:description" content="Jazz Shake N Win claimer — log in with OTP and claim your daily rewards.">
 </head>
 <body>
-<div class="hz-wrap">
-<section class="hz-sec">
-<h2>Jazz Shake N Win — Auto Claimer</h2>
-<p>Enter your Jazz number, type the 4-digit PIN from SMS, and check or claim your daily Shake N Win rewards.</p>
-<p style="margin-top:12px"><span class="hz-pillstat"><span class="hz-dot" id="apiDot"></span><span id="apiStat">API check ho raha hai...</span></span></p>
+<main class="wrap">
+  <div class="apphead">
+    <div class="ah-row">
+      <span class="ah-ic"><svg viewBox="0 0 24 24"><path d="M20 12v9H4v-9"/><path d="M2 7h20v5H2z"/><path d="M12 21V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></span>
+      <span><h1>Shake N Win</h1><div class="sub">Jazz daily rewards — check, claim and auto-claim</div></span>
+    </div>
+    <span class="ah-stat"><span class="hz-dot" id="apiDot"></span><span id="apiStat">API check ho raha hai...</span></span>
+  </div>
 
-<div id="stepSaved" class="hz-saved" style="display:none">
-<h3>Saved Numbers</h3>
-<p class="hintline">Logged-in numbers are saved here. Tap one to open its dashboard — no OTP needed while the session is active.</p>
-<div id="jzSavedList"></div>
-</div>
+  <div class="stepsbar">
+    <span class="sbstep" id="sb1"><span class="n">1</span><span class="t">Number</span></span><span class="sbline"></span>
+    <span class="sbstep" id="sb2"><span class="n">2</span><span class="t">PIN</span></span><span class="sbline"></span>
+    <span class="sbstep" id="sb3"><span class="n">3</span><span class="t">Rewards</span></span>
+  </div>
 
-<div id="stepLogin">
-<div class="hz-row">
-<input id="jzNum" type="tel" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="03XXXXXXXXX" aria-label="Jazz number">
-<button type="button" class="hz-go" id="jzSend" onclick="jzSendOtp()">Send OTP</button>
-</div>
-<div class="hz-msg" id="jzMsg1"></div>
-</div>
+  <div id="stepSaved" class="card" style="display:none">
+    <h3>Saved Numbers</h3>
+    <p class="hint">Logged-in numbers are saved here. Tap one to open its dashboard — no OTP needed while the session is active.</p>
+    <div id="jzSavedList"></div>
+  </div>
 
-<div id="stepOtp" style="display:none">
-<div class="hz-row">
-<input id="jzOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="4-digit PIN" aria-label="OTP PIN">
-<button type="button" class="hz-go" id="jzVerify" onclick="jzVerifyOtp()">Verify and Login</button>
-</div>
-<div class="hz-msg" id="jzMsg2"></div>
-<p style="margin-top:10px;font-size:.85rem"><a href="#" onclick="jzSendOtp(true);return false;">Resend OTP</a></p>
-</div>
+  <div id="stepLogin" class="card">
+    <label for="jzNum">Your Jazz number</label>
+    <div class="hz-row" style="margin-top:0">
+      <input id="jzNum" type="tel" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="03XXXXXXXXX" aria-label="Jazz number">
+      <button type="button" class="hz-go" id="jzSend" onclick="jzSendOtp()">Send OTP</button>
+    </div>
+    <div class="hz-msg" id="jzMsg1"></div>
+    <p class="hint" style="margin-top:12px">A 4-digit PIN will arrive by SMS — it stays valid for 60 seconds.</p>
+  </div>
 
-<div id="stepDash" style="display:none">
-<div class="hz-rcard" style="margin-top:18px">
-<div class="hz-rhead"><div class="hz-ava" style="--a1:#ef4444;--a2:#f97316">JZ</div>
-<div><h3 id="jzLoggedNum">—</h3><div class="sub">Jazz Shake N Win account</div></div>
-<span class="hz-badge g" id="jzStatus">Active</span></div>
-<div style="padding:0 20px 18px"><div class="hz-stats">
-<div class="hz-stat"><b id="stClaims">–</b><span>Total Claims</span></div>
-<div class="hz-stat"><b id="stCheckins">–</b><span>Check-ins</span></div>
-<div class="hz-stat"><b id="stAuto">–</b><span>Auto Claim</span></div>
-</div></div>
-</div>
+  <div id="stepOtp" class="card" style="display:none">
+    <label for="jzOtp">Enter the 4-digit PIN</label>
+    <div class="hz-row" style="margin-top:0">
+      <input id="jzOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="4-digit PIN" aria-label="OTP PIN">
+      <button type="button" class="hz-go" id="jzVerify" onclick="jzVerifyOtp()">Verify and Login</button>
+    </div>
+    <div class="hz-msg" id="jzMsg2"></div>
+    <p class="resend">Did not get it? <a href="#" onclick="jzSendOtp(true);return false;">Resend OTP</a></p>
+  </div>
 
-<div class="hz-setrow">
-<div class="tx"><b>Auto Claim</b><span>When on, your daily Shake N Win reward is claimed automatically.</span></div>
-<label class="hz-switch"><input type="checkbox" id="jzAutoSwitch" onchange="jzToggleAuto(this)"><span class="hz-track"></span></label>
-</div>
+  <div id="stepDash" style="display:none">
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="hz-rhead"><div class="hz-ava" style="--a1:#ef4444;--a2:#f97316">JZ</div>
+        <div><h3 id="jzLoggedNum">—</h3><div class="sub">Jazz Shake N Win account</div></div>
+        <span class="hz-badge g" id="jzStatus">Active</span></div>
+      <div style="padding:16px 20px 20px"><div class="hz-stats">
+        <div class="hz-stat"><b id="stClaims">–</b><span>Total Claims</span></div>
+        <div class="hz-stat"><b id="stCheckins">–</b><span>Check-ins</span></div>
+        <div class="hz-stat"><b id="stAuto">–</b><span>Auto Claim</span></div>
+      </div>
+      <div class="hz-setrow">
+        <div class="tx"><b>Auto Claim</b><span>When on, your daily Shake N Win reward is claimed automatically.</span></div>
+        <label class="hz-switch"><input type="checkbox" id="jzAutoSwitch" onchange="jzToggleAuto(this)"><span class="hz-track"></span></label>
+      </div>
+      <div class="hz-actgrid">
+        <button type="button" onclick="jzAct('check_rewards', this)">Check Rewards</button>
+        <button type="button" onclick="jzAct('claim_reward', this)">Claim Reward</button>
+        <button type="button" onclick="jzAct('rewards_list', this)">Rewards List</button>
+        <button type="button" onclick="jzAct('my_numbers', this)">My Account</button>
+      </div>
+      <div class="hz-out" id="jzOut"></div>
+      <button type="button" class="hz-logout" onclick="jzLogout()">Logout</button>
+      </div>
+    </div>
+  </div>
 
-<div class="hz-actgrid">
-<button type="button" onclick="jzAct('check_rewards', this)">Check Rewards</button>
-<button type="button" onclick="jzAct('claim_reward', this)">Claim Reward</button>
-<button type="button" onclick="jzAct('rewards_list', this)">Rewards List</button>
-<button type="button" onclick="jzAct('my_numbers', this)">My Account</button>
-</div>
-<div class="hz-out" id="jzOut"></div>
-<button type="button" class="hz-logout" onclick="jzLogout()">Logout</button>
-</div>
-</section>
-<div class="hz-legal"><b>Jazz Shake N Win Auto Claimer API</b>API by WASIF ALI · Telegram Bot: <a href="https://t.me/Jazz_claimbot" target="_blank" rel="noopener">@Jazz_claimbot</a></div>
-</div>
+  <div class="strip" aria-hidden="true">
+    <span class="day"><span>Day 1</span><b>Reward</b></span>
+    <span class="day"><span>Day 2</span><b>Reward</b></span>
+    <span class="day"><span>Day 3</span><b>Reward</b></span>
+    <span class="day hot"><span>Day 4</span><b>Bigger</b></span>
+    <span class="day"><span>Day 5</span><b>Reward</b></span>
+    <span class="day"><span>Day 6</span><b>Reward</b></span>
+    <span class="day hot"><span>Day 7</span><b>Jackpot</b></span>
+  </div>
+
+  <div class="feats">
+    <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span><b>Auto Claim</b><span>Daily reward claimed on its own</span></div>
+    <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v9H4v-9"/><path d="M2 7h20v5H2z"/><path d="M12 21V7"/></svg></span><b>Daily Rewards</b><span>Check-ins build your streak</span></div>
+    <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><b>Saved Numbers</b><span>One tap back into your account</span></div>
+  </div>
+
+  <div class="steps">
+    <h2>How it works</h2>
+    <p class="sub">Three simple steps</p>
+    <div class="step"><span class="n">1</span><span><b>Enter your Jazz number</b><p>We send a 4-digit PIN to your phone by SMS.</p></span></div>
+    <div class="step"><span class="n">2</span><span><b>Verify the PIN</b><p>Type it in within 60 seconds to open your dashboard.</p></span></div>
+    <div class="step"><span class="n">3</span><span><b>Claim every day</b><p>Check rewards, claim manually, or turn on Auto Claim and forget it.</p></span></div>
+  </div>
+
+  <p class="fine">This tool works with your own Jazz number and OTP. Rewards and availability are decided by Jazz Shake N Win.</p>
+</main>
+<script src="hamza-ui.js?v=7"></script>
+<script src="hamza-ads.js" defer></script>
 <script>
+
 var JZ = { number: '' };
 var LS_KEY = 'jz_saved_numbers';
 function loadSaved(){ try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch(e){ return []; } }
@@ -357,6 +440,23 @@ async function jzLogout(){
 }
 jzPing();
 renderSaved();
+
+</script>
+<script>
+/* step indicator — follows which step card is visible */
+(function(){
+  function upd(){
+    var login=document.getElementById('stepLogin'),otp=document.getElementById('stepOtp'),dash=document.getElementById('stepDash');
+    var s1=document.getElementById('sb1'),s2=document.getElementById('sb2'),s3=document.getElementById('sb3');
+    if(!login||!s1)return;
+    var vis=function(el){return el&&el.style.display!=='none'};
+    s1.className='sbstep';s2.className='sbstep';s3.className='sbstep';
+    if(vis(dash)){s1.classList.add('done');s2.classList.add('done');s3.classList.add('act')}
+    else if(vis(otp)){s1.classList.add('done');s2.classList.add('act')}
+    else{s1.classList.add('act')}
+  }
+  setInterval(upd,600);upd();
+})();
 </script>
 </body>
 </html>
