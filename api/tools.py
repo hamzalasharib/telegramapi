@@ -15,6 +15,7 @@ these actions instead, so upstream hosts/endpoints exist only here.
   POST /api/tools?action=numinfo {number}          -> India number lookup
   POST /api/tools?action=ig {url}                  -> Instagram extractor
   POST /api/tools?action=earnrun {mobile,password} -> earn-site chain
+  POST /api/tools?action=aichat {model,messages}   -> AI chat (own models)
   GET  /api/tools?mode=media&u=<base64url>         -> media relay
 Error bodies are neutral: no upstream host or endpoint is ever named.
 """
@@ -43,6 +44,8 @@ TOOLS = [
      "page": "spotify.html", "icon": "music", "colors": ["#22c55e", "#0ea5e9"], "new": False, "api": "/api/spot"},
     {"id": "image", "name": "AI Image Generator", "desc": "Generate AI images from a text prompt.",
      "page": "image.html", "icon": "image", "colors": ["#f43f5e", "#f59e0b"], "new": False, "api": "/api/image"},
+    {"id": "aichat", "name": "AI Chat", "desc": "Chat with AI — pick a model and ask anything.",
+     "page": "aichat.html", "icon": "message-circle", "colors": ["#6D28D9", "#7C3AED"], "new": True, "api": "/api/tools"},
     {"id": "tv", "name": "Jazz TV", "desc": "Watch live TV channels.",
      "page": "TvChannels.html", "icon": "tv", "colors": ["#10b981", "#84cc16"], "new": False, "api": "/api/tv"},
     {"id": "hadith", "name": "Hadith Collection", "desc": "Search Hadith by book and chapter.",
@@ -62,6 +65,8 @@ NUMINFO_API = "https://jsr-number-info.onrender.com/lookup"
 IG_TOOL = "https://snapdownloader.com/tools/instagram-reels-downloader/download?url="
 VPN_PAYLOAD = ("https://gist.githubusercontent.com/juanitoprosniff/"
                "c1e684fdbd79b6bd4345c7eeea126d5c/raw")
+AI_BASE = "http://108.181.196.208:11434"
+AI_MODELS = ("llama3.2:latest", "llava:7b", "llava:latest")
 EARN_BASE = "https://bestvideo.shop"
 EARN_TOKEN = "iQwIg9vxlAqBXd2XHQeMyMdxhgulZiZaHACpwHlm"
 MEDIA_HOST_SUFFIXES = ("cdninstagram.com", "fbcdn.net", "snapdownloader.com",
@@ -269,6 +274,8 @@ class handler(BaseHTTPRequestHandler):
                 return self._action_ig(body)
             if action == "earnrun":
                 return self._action_earnrun(body)
+            if action == "aichat":
+                return self._action_aichat(body)
             return self._send(400, {"error": "Unknown action"})
         except Exception:
             return self._send(502, {"error": "Service unavailable"})
@@ -389,6 +396,47 @@ class handler(BaseHTTPRequestHandler):
                                     "msg": fin.get("msg") or "Finish failed"})
         return self._send(200, {"ok": True, "task_id": task_id,
                                 "title": title})
+
+    def _action_aichat(self, body):
+        model = str(body.get("model") or "").strip()
+        if model not in AI_MODELS:
+            model = AI_MODELS[0]
+        raw = body.get("messages")
+        if not isinstance(raw, list) or not raw:
+            return self._send(400, {"success": False,
+                                    "message": "Please type a message."})
+        messages = []
+        for m in raw[-12:]:
+            if not isinstance(m, dict):
+                continue
+            role = str(m.get("role") or "user").strip().lower()
+            if role not in ("user", "assistant", "system"):
+                role = "user"
+            content = str(m.get("content") or "").strip()[:4000]
+            if content:
+                messages.append({"role": role, "content": content})
+        if not messages or messages[-1]["role"] != "user":
+            return self._send(400, {"success": False,
+                                    "message": "Please type a message."})
+        payload = {"model": model, "messages": messages, "stream": False,
+                   "options": {"num_predict": 512, "temperature": 0.7}}
+        try:
+            req = urllib.request.Request(
+                AI_BASE + "/api/chat",
+                data=json.dumps(payload).encode(),
+                headers={"Content-Type": "application/json",
+                         "User-Agent": UA}, method="POST")
+            with urllib.request.urlopen(req, timeout=55) as r:
+                data = json.loads(r.read().decode("utf-8", "ignore"))
+        except Exception:
+            return self._send(502, {"success": False,
+                                    "message": "AI is busy right now. Please try again in a moment."})
+        reply = str((data.get("message") or {}).get("content") or "").strip()
+        if not reply:
+            return self._send(502, {"success": False,
+                                    "message": "AI returned no answer. Please try again."})
+        return self._send(200, {"success": True, "model": model,
+                                "reply": reply})
 
     def do_OPTIONS(self):
         self._send(204, {})

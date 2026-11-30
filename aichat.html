@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Chat — HamzaEditz</title>
+<meta name="description" content="Chat with AI — pick a model and ask anything.">
+<link rel="stylesheet" href="hamza-ui.css?v=7">
+<style>
+  :root{--vio:#6D28D9;--vio-d:#5B21B6;--ink:#1C1930;--mut:#5E5A75;--line:#E9E7F2;--chip:#F1EAFB}
+  .wrap{max-width:720px;margin:22px auto;padding:0 20px}
+  .models{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 12px}
+  .models label{cursor:pointer}
+  .models input{position:absolute;opacity:0;pointer-events:none}
+  .models .pill{display:inline-flex;flex-direction:column;gap:1px;padding:9px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;font-size:14px;font-weight:600;color:var(--ink);line-height:1.25}
+  .models .pill small{font-weight:500;color:var(--mut);font-size:12px}
+  .models input:checked + .pill{border-color:var(--vio);background:var(--chip);color:var(--vio)}
+  .models input:checked + .pill small{color:var(--vio)}
+  .models input:focus-visible + .pill{outline:2px solid rgba(109,40,217,.55);outline-offset:2px}
+  .chat{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 1px 2px rgba(23,16,45,.04),0 12px 32px rgba(23,16,45,.07);padding:18px;min-height:320px;max-height:56vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+  .msg{max-width:82%;padding:11px 14px;border-radius:16px;font-size:15px;line-height:1.55;white-space:pre-wrap;word-wrap:break-word}
+  .msg.user{align-self:flex-end;background:var(--vio);color:#fff;border-bottom-right-radius:5px}
+  .msg.ai{align-self:flex-start;background:#F6F6F9;border:1px solid var(--line);color:var(--ink);border-bottom-left-radius:5px}
+  .msg.ai .who{display:block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--vio);margin-bottom:4px}
+  .hint{color:var(--mut);font-size:14px;text-align:center;margin:auto 0}
+  .typing{align-self:flex-start;color:var(--mut);font-size:14px;display:none;align-items:center;gap:8px}
+  .typing .dot{width:7px;height:7px;border-radius:50%;background:var(--vio);animation:bl 1s infinite}
+  .typing .dot:nth-child(2){animation-delay:.15s}.typing .dot:nth-child(3){animation-delay:.3s}
+  @keyframes bl{0%,100%{opacity:.25}50%{opacity:1}}
+  .err{display:none;margin:12px 0 0;padding:12px 14px;border:1px solid #f3c2c2;background:#fdf0f0;border-radius:10px;color:#8c1d1d;font-size:14px}
+  .bar{display:flex;gap:10px;margin-top:14px;align-items:flex-end}
+  .bar textarea{flex:1;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:inherit;resize:none;max-height:120px}
+  .bar textarea:focus{outline:2px solid var(--vio);outline-offset:1px;border-color:transparent}
+  .btn{padding:12px 20px;border:0;border-radius:999px;background:var(--vio);color:#fff;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+  .btn:hover{background:var(--vio-d)}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .row2{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px}
+  .note{color:var(--mut);font-size:13px;margin:0}
+  .clear{border:0;background:none;color:var(--mut);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:4px;white-space:nowrap}
+  .clear:hover{color:#b91c1c}
+</style>
+<link rel="canonical" href="https://hamzaeditz.tech/aichat">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HamzaEditz">
+<meta property="og:title" content="AI Chat — HamzaEditz">
+<meta property="og:description" content="Chat with AI — pick a model and ask anything.">
+<meta property="og:url" content="https://hamzaeditz.tech/aichat">
+<meta property="og:image" content="https://hamzaeditz.tech/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="AI Chat — HamzaEditz">
+<meta name="twitter:description" content="Chat with AI — pick a model and ask anything.">
+</head>
+<body>
+<main class="wrap">
+  <h1 style="font-size:26px;margin:6px 0 4px">AI Chat</h1>
+  <p class="note" style="font-size:14px">Pick any model below, then ask anything.</p>
+
+  <div class="models" id="models">
+    <label><input type="radio" name="model" value="llama3.2:latest" checked><span class="pill">Llama 3.2<small>Text · Fast</small></span></label>
+    <label><input type="radio" name="model" value="llava:7b"><span class="pill">LLaVA 7B<small>Vision model · Text chat</small></span></label>
+    <label><input type="radio" name="model" value="llava:latest"><span class="pill">LLaVA Latest<small>Vision model · Text chat</small></span></label>
+  </div>
+
+  <div class="chat" id="chat">
+    <p class="hint" id="hint">Your conversation will appear here.</p>
+    <div class="typing" id="typing"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span>AI is typing…</span></div>
+  </div>
+  <div class="err" id="err"></div>
+
+  <div class="bar">
+    <textarea id="q" rows="1" placeholder="Type your message…" autocomplete="off"></textarea>
+    <button class="btn" id="send">Send</button>
+  </div>
+  <div class="row2">
+    <p class="note">Enter to send · Shift + Enter for a new line. Answers can take a few seconds.</p>
+    <button class="clear" id="clear" type="button">Clear chat</button>
+  </div>
+</main>
+<script src="hamza-ui.js?v=7"></script>
+<script src="hamza-ads.js" defer></script>
+<script>
+const chat=document.getElementById('chat'),q=document.getElementById('q'),send=document.getElementById('send'),
+err=document.getElementById('err'),typing=document.getElementById('typing'),hint=document.getElementById('hint');
+let history=[],busy=false;
+
+function model(){return document.querySelector('input[name="model"]:checked').value}
+
+function bubble(role,text){
+  hint.style.display='none';
+  const d=document.createElement('div');d.className='msg '+(role==='user'?'user':'ai');
+  if(role!=='user'){const w=document.createElement('span');w.className='who';w.textContent=model();d.appendChild(w)}
+  d.appendChild(document.createTextNode(text));
+  chat.insertBefore(d,typing);chat.scrollTop=chat.scrollHeight;
+}
+function showErr(t){err.textContent=t;err.style.display='block'}
+q.addEventListener('input',()=>{q.style.height='auto';q.style.height=Math.min(q.scrollHeight,120)+'px'});
+q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();run()}});
+send.onclick=run;
+document.getElementById('clear').onclick=()=>{history=[];chat.querySelectorAll('.msg').forEach(m=>m.remove());hint.style.display='block';err.style.display='none'};
+
+async function run(){
+  if(busy)return;
+  const text=q.value.trim();
+  if(!text){showErr('Please type a message first.');return}
+  err.style.display='none';
+  bubble('user',text);
+  history.push({role:'user',content:text});
+  q.value='';q.style.height='auto';
+  busy=true;send.disabled=true;typing.style.display='flex';chat.scrollTop=chat.scrollHeight;
+  try{
+    const r=await fetch('/api/tools?action=aichat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:model(),messages:history.slice(-12)})});
+    const data=await r.json();
+    if(!data.success)throw new Error(data.message||'failed');
+    history.push({role:'assistant',content:data.reply});
+    bubble('ai',data.reply);
+  }catch(e){
+    history.pop();
+    showErr(e.message&&e.message!=='failed'?e.message:'AI is busy right now. Please try again in a moment.');
+  }finally{
+    busy=false;send.disabled=false;typing.style.display='none';q.focus();
+  }
+}
+</script>
+</body>
+</html>
