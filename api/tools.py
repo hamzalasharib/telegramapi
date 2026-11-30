@@ -9,7 +9,6 @@ of truth.
 Proxy actions (added 2026-11-29, "har tool main meri api" job): pages
 that used to call third-party APIs straight from the browser now call
 these actions instead, so upstream hosts/endpoints exist only here.
-  GET  /api/tools?action=sms&number=<n>            -> SMS tool upstream
   GET  /api/tools?action=vehicle&rc=<plate>        -> vehicle details
   GET  /api/tools?action=vpnpayload                -> VPN payload (text)
   POST /api/tools?action=numinfo {number}          -> India number lookup
@@ -60,14 +59,11 @@ TOOLS = [
      "page": "hadith.html", "icon": "book", "colors": ["#eab308", "#f97316"], "new": False, "api": "/api/hadith"},
     {"id": "rdp", "name": "Free Windows RDP", "desc": "Step-by-step guide for a free Windows RDP.",
      "page": "RdpMethod.html", "icon": "monitor", "colors": ["#8b5cf6", "#ec4899"], "new": False, "api": None},
-    {"id": "sms", "name": "SMS Tool", "desc": "Fast SMS utility.",
-     "page": "smsbomber.html", "icon": "send", "colors": ["#f97316", "#ef4444"], "new": False, "api": None},
     {"id": "about", "name": "About the Creator", "desc": "About Hamza Shafiq.",
      "page": "about.html", "icon": "user", "colors": ["#0ea5e9", "#6366f1"], "new": False, "api": None},
 ]
 
 # ---------------------------------------------------------------- proxies
-SMS_API = "https://shadowscriptz.xyz/shadowapisv4/smsbomberapi.php?number="
 VEHICLE_API = "https://vehicle-eight-vert.vercel.app/api?rc="
 NUMINFO_API = "https://jsr-number-info.onrender.com/lookup"
 IG_TOOL = "https://snapdownloader.com/tools/instagram-reels-downloader/download?url="
@@ -176,8 +172,6 @@ class handler(BaseHTTPRequestHandler):
                 return self._mode_media(qs)
             if mode == "tts":
                 return self._mode_tts(qs)
-            if action == "sms":
-                return self._action_sms(qs)
             if action == "vehicle":
                 return self._action_vehicle(qs)
             if action == "vpnpayload":
@@ -236,19 +230,6 @@ class handler(BaseHTTPRequestHandler):
             return self._send(400, {"error": "Bad request"})
         return self._relay(u)
 
-    def _action_sms(self, qs):
-        number = re.sub(r"[^0-9+]", "", (qs.get("number") or [""])[0])[:20]
-        if not number:
-            return self._send(400, {"status": "error",
-                                    "message": "Missing number"})
-        try:
-            with _fetch(SMS_API + urllib.parse.quote(number, safe="+"),
-                        timeout=40) as r:
-                body = r.read().decode("utf-8", "ignore")
-            return self._send_text(200, body, "application/json")
-        except Exception:
-            return self._send(502, {"status": "error",
-                                    "message": "Service unavailable"})
 
     def _action_vehicle(self, qs):
         rc = (qs.get("rc") or [""])[0].strip().upper()[:20]
@@ -547,6 +528,9 @@ class handler(BaseHTTPRequestHandler):
             return self._send(502, {"success": False,
                                     "message": "Voices are busy. Please try again."})
         voices = [{"name": v.get("name"),
+                   "display": v.get("display_name") or v.get("name"),
+                   "locale": v.get("locale_name") or "",
+                   "gender": v.get("gender") or "",
                    "label": "%s — %s (%s)" % (v.get("display_name") or v.get("name"),
                                               v.get("locale_name") or "",
                                               v.get("gender") or "")}
