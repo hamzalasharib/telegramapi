@@ -30,6 +30,9 @@
   .crow input{flex:1;min-width:110px;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;font:inherit;font-size:14.5px;background:#fff;color:var(--ink)}
   .crow select{border:1.5px solid var(--line);border-radius:12px;padding:11px 10px;font:inherit;font-size:14px;background:#fff;color:var(--ink);max-width:170px}
   .crow .at{font-weight:800;color:var(--mut)}
+  .hchips{display:flex;flex-wrap:wrap;gap:8px}
+  .hchip{cursor:pointer;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:700;color:var(--vio-d);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hchip small{display:block;font-weight:600;color:var(--mut);font-size:11px}
   .otp span{font-size:12px;font-weight:700;color:#0E7490}
   .addrbox{flex:1;min-width:220px;display:flex;align-items:center;gap:10px;padding:13px 15px;border:1.5px dashed rgba(6,182,212,.55);border-radius:14px;background:#ECFAFD;color:var(--ink);font-weight:700;font-size:15.5px;word-break:break-all}
   .addrbox .dot{flex:none;width:9px;height:9px;border-radius:50%;background:#D9D5E8}
@@ -145,6 +148,10 @@
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Your address is remembered on this device</span>
     </div>
     <div class="err" id="err"></div>
+    <div class="hist" id="hist" style="display:none">
+      <label style="margin-top:14px">Recent addresses — tap to go back</label>
+      <div class="hchips" id="hchips"></div>
+    </div>
   </div>
 
   <div class="card">
@@ -194,10 +201,41 @@ const addrBox=document.getElementById('addrBox'),addrTxt=document.getElementById
 copyBtn=document.getElementById('copy'),refreshBtn=document.getElementById('refresh'),list=document.getElementById('list'),
 err=document.getElementById('err'),statusEl=document.getElementById('status'),bodyEl=document.getElementById('body'),
 toast=document.getElementById('toast');
+const SVC_LABEL={mail123:'Service 1',catchmail:'Service 2',grabmail:'Service 3'};
+let store={bySvc:{},history:[]};
+try{const s3=JSON.parse(localStorage.getItem('hz_tempmail_v3')||'null');if(s3)store=s3}catch(e){}
+if(!store.bySvc)store.bySvc={};if(!store.history)store.history=[];
 let saved={};try{saved=JSON.parse(localStorage.getItem('hz_tempmail_v2')||'{}')}catch(e){}
-let svc= saved.svc||'mail123';
-let email= saved.email||localStorage.getItem('hz_tempmail')||'',timer=null,toastTimer=null;
-function persist(){localStorage.setItem('hz_tempmail_v2',JSON.stringify({email:email,svc:svc}));localStorage.setItem('hz_tempmail',email)}
+let svc=(store.cur&&store.cur.svc)||saved.svc||'mail123';
+let email=(store.cur&&store.cur.email)||saved.email||localStorage.getItem('hz_tempmail')||'',timer=null,toastTimer=null;
+if(email&&!store.bySvc[svc])store.bySvc[svc]=email;
+function persist(){
+  localStorage.setItem('hz_tempmail_v3',JSON.stringify({cur:{email:email,svc:svc},bySvc:store.bySvc,history:store.history}));
+  localStorage.setItem('hz_tempmail',email);paintHist();
+}
+function remember(addr,s){
+  if(!addr||addr===email)return;
+  store.history=store.history.filter(h=>h.email!==addr);
+  store.history.unshift({email:addr,svc:s});
+  store.history=store.history.slice(0,8);
+}
+function paintHist(){
+  const box=document.getElementById('hist'),hc=document.getElementById('hchips');
+  const items=store.history.filter(h=>h.email!==email);
+  if(!items.length){box.style.display='none';return}
+  box.style.display='block';hc.innerHTML='';
+  items.forEach(h=>{
+    const c=document.createElement('div');c.className='hchip';c.textContent=h.email;
+    const sm=document.createElement('small');sm.textContent=SVC_LABEL[h.svc]||'';c.appendChild(sm);
+    c.onclick=()=>switchTo(h.email,h.svc);
+    hc.appendChild(c);
+  });
+}
+function switchTo(addr,s){
+  remember(email,svc);
+  email=addr;svc=s;store.bySvc[svc]=email;persist();paintSvc();setAddr(email);
+  bodyEl.classList.remove('show');bodyEl.innerHTML='';loadInbox();startAuto();showToast('Address restored');
+}
 function paintSvc(){
   document.querySelectorAll('.svc').forEach(el=>el.classList.toggle('on',el.dataset.svc===svc));
   const doms=SVC_DOMAINS[svc]||[];
@@ -209,10 +247,16 @@ document.getElementById('custUse').onclick=()=>{
   const dom=document.getElementById('domSel').value;
   if(name.length<3){showErr('Pick a name with at least 3 characters.');return}
   err.style.display='none';
-  email=name+'@'+dom;persist();setAddr(email);bodyEl.classList.remove('show');loadInbox();startAuto();showToast('Custom address ready');
+  remember(email,svc);
+  email=name+'@'+dom;store.bySvc[svc]=email;persist();setAddr(email);bodyEl.classList.remove('show');loadInbox();startAuto();showToast('Custom address ready');
 };
 document.querySelectorAll('.svc').forEach(el=>{
-  el.onclick=()=>{if(svc===el.dataset.svc)return;svc=el.dataset.svc;paintSvc();newAddr()};
+  el.onclick=()=>{
+    if(svc===el.dataset.svc)return;
+    const target=el.dataset.svc;
+    if(store.bySvc[target]){switchTo(store.bySvc[target],target)}
+    else{remember(email,svc);svc=target;paintSvc();newAddr()}
+  };
 });
 function showToast(m){toast.textContent=m;toast.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('on'),1600)}
 function showErr(t){err.textContent=t;err.style.display='block'}
@@ -224,7 +268,8 @@ async function newAddr(){
   try{
     const r=await fetch('/api/tools?action=tempmail_new&svc='+svc);const d=await r.json();
     if(!d.success)throw new Error(d.message||'failed');
-    email=d.address;persist();
+    remember(email,svc);
+    email=d.address;store.bySvc[svc]=email;persist();
     setAddr(email);bodyEl.classList.remove('show');loadInbox();startAuto();showToast('New address ready');
   }catch(e){showErr(e.message&&e.message!=='failed'?e.message:'Something went wrong. Please try again.')}
   finally{gen.disabled=false;gen.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New Address'}
@@ -277,7 +322,7 @@ function startAuto(){clearInterval(timer);timer=setInterval(()=>{if(email&&!docu
 gen.onclick=newAddr;
 refreshBtn.onclick=loadInbox;
 copyBtn.onclick=async()=>{if(!email){showErr('Create an address first.');return}try{await navigator.clipboard.writeText(email)}catch(e){}showToast('Email copied')};
-paintSvc();
+paintSvc();paintHist();
 if(email){setAddr(email);loadInbox();startAuto()}
 </script>
 </body>
