@@ -11,22 +11,23 @@
   /* Monetag tag — exactly as provided by the user */
   (function(s){s.dataset.zone='12186361',s.src='https://al5sm.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')));
 
-  /* Adsterra banner — container + invoke script, placed at the
-     bottom of the page so it never disturbs the tool layout. */
+  /* Adsterra banner 320x50 (zone key 2c505c9a…, added 2026-12-01,
+     replacing the native zone which never filled). The atOptions
+     script and the invoke script go inside the wrapper so the ad
+     iframe lands in the wrapper at the bottom of the page. */
   function hzBanner(){
-    if (document.getElementById('container-ef13927eb5aa39333c7ff456d5c91939')) return;
+    if (document.getElementById('hzAdBanner')) return;
     var wrap = document.createElement('div');
-    wrap.style.cssText = 'max-width:728px;margin:26px auto 10px;padding:0 16px;text-align:center';
-    var box = document.createElement('div');
-    box.id = 'container-ef13927eb5aa39333c7ff456d5c91939';
-    wrap.appendChild(box);
+    wrap.id = 'hzAdBanner';
+    wrap.style.cssText = 'max-width:340px;margin:26px auto 10px;padding:0 8px;text-align:center';
     document.body.appendChild(wrap);
+    var cfg = document.createElement('script');
+    cfg.textContent = "atOptions={'key':'2c505c9a99740d1040a6c617b7ceb494','format':'iframe','height':50,'width':320,'params':{}};";
+    wrap.appendChild(cfg);
     var s = document.createElement('script');
-    s.async = true;
     s.setAttribute('data-cfasync', 'false');
-    s.setAttribute('fetchpriority', 'high');
-    s.src = 'https://bauval.org/21/ef13927eb5aa39333c7ff456d5c91939';
-    document.body.appendChild(s);
+    s.src = 'https://bauval.org/22/2c505c9a99740d1040a6c617b7ceb494';
+    wrap.appendChild(s);
   }
   if (document.body) hzBanner();
   else document.addEventListener('DOMContentLoaded', hzBanner);
