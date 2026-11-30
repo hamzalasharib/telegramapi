@@ -26,6 +26,10 @@
   html:not(.hz-app) body .svc.on{border-color:var(--cy)!important;background:#ECFEFF!important;color:#155E75!important}
   .otp{display:flex;align-items:center;gap:10px;background:#ECFEFF;border:1.5px dashed var(--cy);border-radius:14px;padding:12px 14px;margin-bottom:12px;cursor:pointer}
   .otp b{font-size:22px;letter-spacing:3px;color:#155E75}
+  .crow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  .crow input{flex:1;min-width:110px;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;font:inherit;font-size:14.5px;background:#fff;color:var(--ink)}
+  .crow select{border:1.5px solid var(--line);border-radius:12px;padding:11px 10px;font:inherit;font-size:14px;background:#fff;color:var(--ink);max-width:170px}
+  .crow .at{font-weight:800;color:var(--mut)}
   .otp span{font-size:12px;font-weight:700;color:#0E7490}
   .addrbox{flex:1;min-width:220px;display:flex;align-items:center;gap:10px;padding:13px 15px;border:1.5px dashed rgba(6,182,212,.55);border-radius:14px;background:#ECFAFD;color:var(--ink);font-weight:700;font-size:15.5px;word-break:break-all}
   .addrbox .dot{flex:none;width:9px;height:9px;border-radius:50%;background:#D9D5E8}
@@ -119,15 +123,21 @@
   <div class="card">
     <label>Mail service</label>
     <div class="svcs" id="svcs">
-      <div class="svc on" role="button" tabindex="0" data-svc="mail123">Mail123<span>13 domains</span></div>
-      <div class="svc" role="button" tabindex="0" data-svc="catchmail">CatchMail<span>catchmail.io</span></div>
-      <div class="svc" role="button" tabindex="0" data-svc="grabmail">GrabMail<span>3 domains</span></div>
+      <div class="svc on" role="button" tabindex="0" data-svc="mail123">Service 1<span>13 domains</span></div>
+      <div class="svc" role="button" tabindex="0" data-svc="catchmail">Service 2<span>Fast inbox</span></div>
+      <div class="svc" role="button" tabindex="0" data-svc="grabmail">Service 3<span>3 domains</span></div>
     </div>
     <label>Your temporary address</label>
     <div class="addrrow">
       <div class="addrbox" id="addrBox"><span class="dot"></span><span class="ph" id="addrTxt">Tap “New Address” to get your email</span></div>
       <button class="btn ghost" id="copy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy</button>
       <button class="btn" id="gen" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New Address</button>
+    </div>
+    <div class="crow">
+      <input id="custName" type="text" placeholder="yourname" autocomplete="off" spellcheck="false">
+      <span class="at">@</span>
+      <select id="domSel" aria-label="Domain"></select>
+      <button class="btn ghost" id="custUse" type="button">Use Custom</button>
     </div>
     <div class="addrmeta">
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span id="validTxt">Stays valid for 7 days</span></span>
@@ -168,12 +178,6 @@
     <div class="step"><span class="n">3</span><span><b>Read the mail here</b><p>OTPs and messages appear in the inbox above — tap one to open it.</p></span></div>
   </div>
 
-  <div class="doms">
-    <h2 id="domTitle">13 domains available</h2>
-    <p class="sub">Addresses rotate across trusted domains</p>
-    <div class="chips" style="justify-content:flex-start;margin-top:0" id="domChips"></div>
-  </div>
-
   <p class="fine">Temp mail is for sign-ups and verifications — do not use it for important accounts you need to keep forever.</p>
 </main>
 <div class="toast" id="toast">Copied</div>
@@ -197,10 +201,16 @@ function persist(){localStorage.setItem('hz_tempmail_v2',JSON.stringify({email:e
 function paintSvc(){
   document.querySelectorAll('.svc').forEach(el=>el.classList.toggle('on',el.dataset.svc===svc));
   const doms=SVC_DOMAINS[svc]||[];
-  document.getElementById('domChips').innerHTML=doms.map(d=>'<span class="fchip">'+d+'</span>').join('');
-  document.getElementById('domTitle').textContent=doms.length+(doms.length>1?' domains available':' domain available');
+  document.getElementById('domSel').innerHTML=doms.map(d=>'<option value="'+d+'">'+d+'</option>').join('');
   document.getElementById('validTxt').textContent='Stays valid for '+(SVC_DAYS[svc]||7)+' days';
 }
+document.getElementById('custUse').onclick=()=>{
+  const name=(document.getElementById('custName').value||'').trim().toLowerCase().replace(/[^a-z0-9._-]/g,'');
+  const dom=document.getElementById('domSel').value;
+  if(name.length<3){showErr('Pick a name with at least 3 characters.');return}
+  err.style.display='none';
+  email=name+'@'+dom;persist();setAddr(email);bodyEl.classList.remove('show');loadInbox();startAuto();showToast('Custom address ready');
+};
 document.querySelectorAll('.svc').forEach(el=>{
   el.onclick=()=>{if(svc===el.dataset.svc)return;svc=el.dataset.svc;paintSvc();newAddr()};
 });
