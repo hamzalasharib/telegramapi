@@ -4,12 +4,71 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Chat — HamzaEditz</title>
-<meta name="description" content="Chat with AI — pick a model and ask anything.">
+<meta name="description" content="Chat with AI — pick a model and ask anything. Chats are saved on your device.">
 <link rel="stylesheet" href="hamza-ui.css?v=7">
 <style>
-  :root{--vio:#6D28D9;--vio-d:#5B21B6;--ink:#1C1930;--mut:#5E5A75;--line:#E9E7F2;--chip:#F1EAFB}
-  .wrap{max-width:720px;margin:22px auto;padding:0 20px}
-  .models{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 12px}
+  :root{--vio:#6D28D9;--vio-d:#5B21B6;--ink:#1C1930;--mut:#5E5A75;--line:#E9E7F2;--chip:#F1EAFB;--bg:#F6F6F9}
+  .wrap{max-width:760px;margin:0 auto;padding:14px 20px 0}
+
+  /* ---------- Top bar ---------- */
+  .topbar{display:flex;align-items:center;gap:10px;padding:6px 0 2px}
+  .menubtn{flex:none;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;display:grid;place-items:center;box-shadow:0 1px 2px rgba(23,16,45,.05)}
+  .menubtn:hover{color:var(--vio);border-color:var(--vio)}
+  .menubtn svg{width:20px;height:20px}
+  .topbar .ttl{font-family:var(--hz-font-head,"Sora",sans-serif);font-weight:700;font-size:1.15rem;color:var(--ink)}
+  .topbar .sp{flex:1}
+  .newbtn{padding:9px 16px;border:0;border-radius:999px;background:var(--vio);color:#fff;font:inherit;font-weight:600;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+  .newbtn:hover{background:var(--vio-d)}
+  .newbtn svg{width:15px;height:15px}
+
+  /* ---------- Drawer ---------- */
+  .scrim{position:fixed;inset:0;background:rgba(28,25,48,.42);opacity:0;pointer-events:none;transition:opacity .32s ease;z-index:90}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;left:0;bottom:0;width:288px;max-width:84vw;background:#fff;z-index:95;transform:translateX(-105%);transition:transform .36s cubic-bezier(.32,.72,.24,1);display:flex;flex-direction:column;box-shadow:0 0 44px rgba(23,16,45,.16);border-right:1px solid var(--line)}
+  .drawer.on{transform:translateX(0)}
+  .dhead{display:flex;align-items:center;gap:11px;padding:16px 16px 10px}
+  .dhead .dnm{font-family:var(--hz-font-head,"Sora",sans-serif);font-weight:700;color:var(--ink);font-size:1rem;line-height:1.15}
+  .dhead .dsub{color:var(--mut);font-size:12px}
+  .dnew{margin:6px 14px 10px;padding:12px;border:0;border-radius:14px;background:var(--vio);color:#fff;font:inherit;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+  .dnew:hover{background:var(--vio-d)}
+  .dnew svg{width:16px;height:16px}
+  .dlabel{padding:8px 18px 4px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+  .dlist{flex:1;overflow-y:auto;padding:2px 10px 10px}
+  .ditem{display:flex;align-items:center;gap:6px;padding:10px 10px;border-radius:12px;cursor:pointer;color:var(--ink)}
+  .ditem:hover{background:var(--bg)}
+  .ditem.act{background:var(--chip)}
+  .ditem .t{flex:1;min-width:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ditem .dt{display:block;font-size:11px;font-weight:500;color:var(--mut)}
+  .ditem .del{flex:none;width:30px;height:30px;border:0;border-radius:8px;background:none;color:var(--mut);cursor:pointer;display:grid;place-items:center}
+  .ditem .del:hover{color:#b91c1c;background:#fdf0f0}
+  .ditem .del svg{width:15px;height:15px}
+  .dempty{padding:14px 10px;color:var(--mut);font-size:13px}
+  .dfoot{padding:12px 18px;border-top:1px solid var(--line);color:var(--mut);font-size:12px}
+
+  /* ---------- Mascot ---------- */
+  .mascot{flex:none}
+  .mascot .floaty{animation:floaty 3.2s ease-in-out infinite;transform-origin:50% 60%}
+  .mascot .eye{animation:blink 4.4s infinite;transform-origin:center;transform-box:fill-box}
+  .mascot .arm-r{animation:wave 2.6s ease-in-out infinite;transform-origin:88% 62%;transform-box:fill-box}
+  .mascot.thinking .floaty{animation:bob .7s ease-in-out infinite}
+  .mascot.thinking .arm-r{animation:scratch 1s ease-in-out infinite}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-3px) rotate(1.5deg)}}
+  @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+  @keyframes wave{0%,60%,100%{transform:rotate(0deg)}70%{transform:rotate(-16deg)}80%{transform:rotate(6deg)}90%{transform:rotate(-12deg)}}
+  @keyframes scratch{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-22deg)}}
+  @media(prefers-reduced-motion:reduce){.mascot .floaty,.mascot .eye,.mascot .arm-r{animation:none!important}}
+
+  /* ---------- Welcome ---------- */
+  .welcome{text-align:center;padding:26px 10px 8px}
+  .welcome h2{font-size:1.42rem;margin:12px 0 4px}
+  .welcome p{color:var(--mut);font-size:14px;margin:0 auto;max-width:440px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+  .chips button{padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+  .chips button:hover{border-color:var(--vio);color:var(--vio);background:var(--chip)}
+
+  /* ---------- Models ---------- */
+  .models{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 12px}
   .models label{cursor:pointer}
   .models input{position:absolute;opacity:0;pointer-events:none}
   .models .pill{display:inline-flex;flex-direction:column;gap:1px;padding:9px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;font-size:14px;font-weight:600;color:var(--ink);line-height:1.25}
@@ -17,15 +76,16 @@
   .models input:checked + .pill{border-color:var(--vio);background:var(--chip);color:var(--vio)}
   .models input:checked + .pill small{color:var(--vio)}
   .models input:focus-visible + .pill{outline:2px solid rgba(109,40,217,.55);outline-offset:2px}
-  .chat{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 1px 2px rgba(23,16,45,.04),0 12px 32px rgba(23,16,45,.07);padding:18px;min-height:320px;max-height:56vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+
+  /* ---------- Chat ---------- */
+  .chat{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 1px 2px rgba(23,16,45,.04),0 12px 32px rgba(23,16,45,.07);padding:18px;min-height:300px;max-height:54vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
   .msg{max-width:82%;padding:11px 14px;border-radius:16px;font-size:15px;line-height:1.55;white-space:pre-wrap;word-wrap:break-word}
   .msg.user{align-self:flex-end;background:var(--vio);color:#fff;border-bottom-right-radius:5px}
-  .msg.ai{align-self:flex-start;background:#F6F6F9;border:1px solid var(--line);color:var(--ink);border-bottom-left-radius:5px}
-  .msg.ai .who{display:block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--vio);margin-bottom:4px}
-  .hint{color:var(--mut);font-size:14px;text-align:center;margin:auto 0}
-  .typing{align-self:flex-start;color:var(--mut);font-size:14px;display:none;align-items:center;gap:8px}
+  .msg.ai{align-self:flex-start;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-bottom-left-radius:5px}
+  .msg.ai .who{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--vio);margin-bottom:5px}
+  .typing{align-self:flex-start;display:none;align-items:center;gap:9px;background:var(--bg);border:1px solid var(--line);border-radius:16px;border-bottom-left-radius:5px;padding:8px 13px;color:var(--mut);font-size:14px}
   .typing .dot{width:7px;height:7px;border-radius:50%;background:var(--vio);animation:bl 1s infinite}
-  .typing .dot:nth-child(2){animation-delay:.15s}.typing .dot:nth-child(3){animation-delay:.3s}
+  .typing .dot:nth-child(3){animation-delay:.15s}.typing .dot:nth-child(4){animation-delay:.3s}
   @keyframes bl{0%,100%{opacity:.25}50%{opacity:1}}
   .err{display:none;margin:12px 0 0;padding:12px 14px;border:1px solid #f3c2c2;background:#fdf0f0;border-radius:10px;color:#8c1d1d;font-size:14px}
   .bar{display:flex;gap:10px;margin-top:14px;align-items:flex-end}
@@ -51,9 +111,39 @@
 <meta name="twitter:description" content="Chat with AI — pick a model and ask anything.">
 </head>
 <body>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Saved chats">
+  <div class="dhead">
+    <span id="dMascot"></span>
+    <span><span class="dnm">AI Chat</span><br><span class="dsub">by HamzaEditz</span></span>
+  </div>
+  <button class="dnew" id="dNew" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New Chat</button>
+  <div class="dlabel">Saved chats</div>
+  <div class="dlist" id="dList"></div>
+  <div class="dfoot">Chats are saved on this device only.</div>
+</aside>
+
 <main class="wrap">
-  <h1 style="font-size:26px;margin:6px 0 4px">AI Chat</h1>
-  <p class="note" style="font-size:14px">Pick any model below, then ask anything.</p>
+  <div class="topbar">
+    <button class="menubtn" id="menuBtn" type="button" aria-label="Open chats menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <span id="tMascot"></span>
+    <span class="ttl">AI Chat</span>
+    <span class="sp"></span>
+    <button class="newbtn" id="topNew" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New</button>
+  </div>
+
+  <div class="welcome" id="welcome">
+    <span id="wMascot"></span>
+    <h2>Hi, I am here to help</h2>
+    <p>Pick a model below and ask me anything — questions, captions, ideas, code, explanations.</p>
+    <div class="chips">
+      <button type="button" data-q="Write a short caption for a YouTube video about hard work">Write a caption</button>
+      <button type="button" data-q="Explain photosynthesis in simple words">Explain simply</button>
+      <button type="button" data-q="Give me 5 ideas for a motivational post">Post ideas</button>
+      <button type="button" data-q="Write a two-line Urdu poetry status">Urdu poetry status</button>
+    </div>
+  </div>
 
   <div class="models" id="models">
     <label><input type="radio" name="model" value="llama3.2:latest" checked><span class="pill">Llama 3.2<small>Text · Fast</small></span></label>
@@ -61,9 +151,8 @@
     <label><input type="radio" name="model" value="llava:latest"><span class="pill">LLaVA Latest<small>Vision model · Text chat</small></span></label>
   </div>
 
-  <div class="chat" id="chat">
-    <p class="hint" id="hint">Your conversation will appear here.</p>
-    <div class="typing" id="typing"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span>AI is typing…</span></div>
+  <div class="chat" id="chat" hidden>
+    <div class="typing" id="typing"><span id="tyMascot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span>Thinking…</span></div>
   </div>
   <div class="err" id="err"></div>
 
@@ -72,54 +161,152 @@
     <button class="btn" id="send">Send</button>
   </div>
   <div class="row2">
-    <p class="note">Enter to send · Shift + Enter for a new line. Answers can take a few seconds.</p>
+    <p class="note" id="enterHint">Enter to send · Shift + Enter for a new line.</p>
     <button class="clear" id="clear" type="button">Clear chat</button>
   </div>
 </main>
 <script src="hamza-ui.js?v=7"></script>
 <script src="hamza-ads.js" defer></script>
 <script>
-const chat=document.getElementById('chat'),q=document.getElementById('q'),send=document.getElementById('send'),
-err=document.getElementById('err'),typing=document.getElementById('typing'),hint=document.getElementById('hint');
-let history=[],busy=false;
+const MASCOT = `<svg class="mascot" viewBox="0 0 120 120" width="SIZE" height="SIZE" aria-hidden="true">
+  <g class="floaty">
+    <line x1="60" y1="14" x2="60" y2="30" stroke="#6D28D9" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="60" cy="11" r="6.5" fill="#6D28D9"/>
+    <path class="arm-r" d="M94 66 q16 -4 18 -18" fill="none" stroke="#6D28D9" stroke-width="7" stroke-linecap="round"/>
+    <path d="M26 66 q-13 2 -15 12" fill="none" stroke="#6D28D9" stroke-width="7" stroke-linecap="round"/>
+    <rect x="24" y="28" width="72" height="62" rx="26" fill="#6D28D9"/>
+    <rect x="35" y="40" width="50" height="38" rx="17" fill="#ffffff"/>
+    <g class="eye"><circle cx="50" cy="56" r="4.6" fill="#1C1930"/></g>
+    <g class="eye"><circle cx="70" cy="56" r="4.6" fill="#1C1930"/></g>
+    <path d="M52 67 q8 6 16 0" fill="none" stroke="#1C1930" stroke-width="3.4" stroke-linecap="round"/>
+    <circle cx="42" cy="65" r="3.6" fill="#E9D5FF"/>
+    <circle cx="78" cy="65" r="3.6" fill="#E9D5FF"/>
+    <rect x="44" y="92" width="32" height="9" rx="4.5" fill="#5B21B6"/>
+  </g>
+</svg>`;
+function mascot(size,thinking){
+  const d=document.createElement('span');
+  d.innerHTML=MASCOT.replaceAll('SIZE',size);
+  if(thinking)d.querySelector('.mascot').classList.add('thinking');
+  return d;
+}
+document.getElementById('dMascot').appendChild(mascot(46,false));
+document.getElementById('tMascot').appendChild(mascot(34,false));
+document.getElementById('wMascot').appendChild(mascot(104,false));
+const tyM=document.getElementById('tyMascot'); tyM.appendChild(mascot(26,true));
+
+const chatEl=document.getElementById('chat'),q=document.getElementById('q'),send=document.getElementById('send'),
+err=document.getElementById('err'),typing=document.getElementById('typing'),welcome=document.getElementById('welcome'),
+drawer=document.getElementById('drawer'),scrim=document.getElementById('scrim'),dList=document.getElementById('dList');
+const KEY='hz_aichat_v1', isTouch=window.matchMedia('(pointer: coarse)').matches;
+if(isTouch)document.getElementById('enterHint').textContent='Tap Send to send · Enter adds a new line.';
+
+let chats=[],currentId=null,history=[],busy=false;
+try{chats=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){chats=[]}
+if(!Array.isArray(chats))chats=[];
 
 function model(){return document.querySelector('input[name="model"]:checked').value}
+function setModel(m){const r=document.querySelector('input[name="model"][value="'+m+'"]');if(r)r.checked=true}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(chats.slice(0,60)))}catch(e){}}
+function fmtDate(t){const d=new Date(t);return d.toLocaleDateString([],{day:'numeric',month:'short'})+' · '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
 
-function bubble(role,text){
-  hint.style.display='none';
-  const d=document.createElement('div');d.className='msg '+(role==='user'?'user':'ai');
-  if(role!=='user'){const w=document.createElement('span');w.className='who';w.textContent=model();d.appendChild(w)}
-  d.appendChild(document.createTextNode(text));
-  chat.insertBefore(d,typing);chat.scrollTop=chat.scrollHeight;
+function persist(){
+  if(!history.length)return;
+  const firstUser=history.find(m=>m.role==='user');
+  const title=firstUser?firstUser.content.slice(0,42):'New chat';
+  if(!currentId){
+    currentId='c'+Date.now().toString(36);
+    chats.unshift({id:currentId,title:title,model:model(),ts:Date.now(),messages:history.slice()});
+  }else{
+    const c=chats.find(x=>x.id===currentId);
+    if(c){c.messages=history.slice();c.title=title;c.model=model();c.ts=Date.now()}
+  }
+  save();renderList();
 }
+function renderList(){
+  dList.innerHTML='';
+  if(!chats.length){const p=document.createElement('p');p.className='dempty';p.textContent='No saved chats yet. Your chats will appear here.';dList.appendChild(p);return}
+  chats.slice().sort((a,b)=>b.ts-a.ts).forEach(c=>{
+    const it=document.createElement('div');it.className='ditem'+(c.id===currentId?' act':'');
+    const t=document.createElement('span');t.className='t';t.textContent=c.title;
+    const dt=document.createElement('span');dt.className='dt';dt.textContent=fmtDate(c.ts);t.appendChild(dt);
+    const del=document.createElement('button');del.className='del';del.type='button';del.title='Delete chat';
+    del.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
+    del.onclick=e=>{e.stopPropagation();chats=chats.filter(x=>x.id!==c.id);if(c.id===currentId)newChat();save();renderList()};
+    it.appendChild(t);it.appendChild(del);
+    it.onclick=()=>{loadChat(c);closeDrawer()};
+    dList.appendChild(it);
+  });
+}
+function bubble(role,text,label){
+  const d=document.createElement('div');d.className='msg '+(role==='user'?'user':'ai');
+  if(role!=='user'){
+    const w=document.createElement('span');w.className='who';
+    w.appendChild(mascot(17,false));const s=document.createElement('span');s.textContent=label||model();w.appendChild(s);d.appendChild(w);
+  }
+  d.appendChild(document.createTextNode(text));
+  chatEl.insertBefore(d,typing);chatEl.scrollTop=chatEl.scrollHeight;
+}
+function showChat(){welcome.style.display='none';chatEl.hidden=false}
+function loadChat(c){
+  currentId=c.id;history=(c.messages||[]).slice();setModel(c.model||'llama3.2:latest');
+  chatEl.querySelectorAll('.msg').forEach(m=>m.remove());err.style.display='none';
+  if(history.length){showChat();history.forEach(m=>bubble(m.role,m.content,c.model))}
+  else{welcome.style.display='block';chatEl.hidden=true}
+  renderList();
+}
+function newChat(){
+  currentId=null;history=[];
+  chatEl.querySelectorAll('.msg').forEach(m=>m.remove());err.style.display='none';
+  welcome.style.display='block';chatEl.hidden=true;renderList();q.focus();
+}
+function openDrawer(){drawer.classList.add('on');scrim.classList.add('on')}
+function closeDrawer(){drawer.classList.remove('on');scrim.classList.remove('on')}
+document.getElementById('menuBtn').onclick=openDrawer;
+scrim.onclick=closeDrawer;
+document.getElementById('dNew').onclick=()=>{newChat();closeDrawer()};
+document.getElementById('topNew').onclick=newChat;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
+
 function showErr(t){err.textContent=t;err.style.display='block'}
 q.addEventListener('input',()=>{q.style.height='auto';q.style.height=Math.min(q.scrollHeight,120)+'px'});
-q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();run()}});
+q.addEventListener('keydown',e=>{
+  /* Android / touch: Enter adds a new line, Send button sends.
+     Desktop: Enter sends, Shift + Enter adds a new line. */
+  if(e.key==='Enter'&&!e.shiftKey&&!isTouch){e.preventDefault();run()}
+});
 send.onclick=run;
-document.getElementById('clear').onclick=()=>{history=[];chat.querySelectorAll('.msg').forEach(m=>m.remove());hint.style.display='block';err.style.display='none'};
+document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{q.value=b.dataset.q;q.dispatchEvent(new Event('input'));run()});
+document.getElementById('clear').onclick=()=>{
+  if(currentId){chats=chats.filter(x=>x.id!==currentId);save()}
+  newChat();
+};
 
 async function run(){
   if(busy)return;
   const text=q.value.trim();
   if(!text){showErr('Please type a message first.');return}
-  err.style.display='none';
+  err.style.display='none';showChat();
   bubble('user',text);
-  history.push({role:'user',content:text});
+  history.push({role:'user',content:text});persist();
   q.value='';q.style.height='auto';
-  busy=true;send.disabled=true;typing.style.display='flex';chat.scrollTop=chat.scrollHeight;
+  busy=true;send.disabled=true;typing.style.display='flex';chatEl.scrollTop=chatEl.scrollHeight;
   try{
     const r=await fetch('/api/tools?action=aichat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:model(),messages:history.slice(-12)})});
     const data=await r.json();
     if(!data.success)throw new Error(data.message||'failed');
-    history.push({role:'assistant',content:data.reply});
+    history.push({role:'assistant',content:data.reply});persist();
     bubble('ai',data.reply);
   }catch(e){
-    history.pop();
+    history.pop();persist();
     showErr(e.message&&e.message!=='failed'?e.message:'AI is busy right now. Please try again in a moment.');
   }finally{
     busy=false;send.disabled=false;typing.style.display='none';q.focus();
   }
 }
+
+renderList();
+if(chats.length){const last=chats.slice().sort((a,b)=>b.ts-a.ts)[0];loadChat(last)}
 </script>
 </body>
 </html>
