@@ -256,7 +256,7 @@ async function openMsg(id){
     bodyEl.innerHTML='';
     const sub=document.createElement('div');sub.className='bsub';sub.textContent=field(d,['subject'])||'Message';
     bodyEl.appendChild(sub);
-    const codem=txt&&txt.match(/\b(\d{4,8})\b/);
+    const codem=d.otp_code?[null,d.otp_code]:(txt&&txt.match(/\b(\d{4,8})\b/));
     if(codem){const ob=document.createElement('div');ob.className='otp';ob.innerHTML='<span>YOUR CODE — TAP TO COPY</span>';const bb=document.createElement('b');bb.textContent=codem[1];ob.appendChild(bb);ob.onclick=async()=>{try{await navigator.clipboard.writeText(codem[1])}catch(e){}showToast('Code copied')};bodyEl.appendChild(ob)}
     const bt=document.createElement('div');bt.className='btxt';bt.textContent=txt||'This message has no readable text.';
     bodyEl.appendChild(bt);

@@ -566,7 +566,7 @@ class handler(BaseHTTPRequestHandler):
 
     def _action_tempmail_msg(self, qs):
         email = self._tempmail_email(qs)
-        mid = re.sub(r"[^A-Za-z0-9_-]", "", (qs.get("id") or [""])[0])[:80]
+        mid = re.sub(r"[^A-Za-z0-9_.-]", "", (qs.get("id") or [""])[0])[:80]
         if not email or not mid:
             return self._send(400, {"success": False, "message": "Bad request"})
         svc = self._tempmail_svc(qs)
@@ -593,11 +593,26 @@ class handler(BaseHTTPRequestHandler):
         try:
             data = self._json_get(MAIL_API + "/" +
                                   urllib.parse.quote(email, safe="@") +
-                                  "/messages/" + mid, timeout=30)
+                                  "/messages/" +
+                                  urllib.parse.quote(mid, safe=""),
+                                  timeout=30)
         except Exception:
             return self._send(502, {"success": False,
                                     "message": "Message is busy. Please try again."})
-        return self._send(200, data if isinstance(data, dict) else {})
+        # mail123 wraps the message: {success, message: {text, html, ...}}
+        m = data.get("message") if isinstance(data, dict) else None
+        if not isinstance(m, dict):
+            m = data if isinstance(data, dict) else {}
+        frm = m.get("from") or ""
+        if isinstance(frm, dict):
+            frm = frm.get("address") or frm.get("name") or ""
+        return self._send(200, {
+            "success": True, "svc": svc, "from": frm,
+            "subject": m.get("subject") or "(no subject)",
+            "date": m.get("date"),
+            "text": m.get("text") or "",
+            "html": m.get("html") or "",
+            "otp_code": m.get("otp_code")})
 
     def _action_ttsvoices(self):
         try:
