@@ -1,285 +1,209 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HamzaEditz 2.0 - Daily Hadith</title>
-    <!-- Load Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Poppins Font -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <!-- Feather Icons -->
-    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
-    
-    <style>
-        :root {
-            --primary-gradient: #6D28D9;
-            --primary-color: #6D28D9;
-            --bg-dark: #0f0f12;
-            --bg-light: #1f1f1f;
-            --bg-lighter: #2a2a2a;
-            --border-color: #333;
-        }
-
-        /* --- Gemini Text Effect --- */
-        .gemini-title {
-            font-weight: 800;
-            color: #1C1930;
-        }
-        @keyframes gemini-shimmer {
-            0% { background-position: 0% 50%; }
-            100% { background-position: 400% 50%; }
-        }
-        /* --- End Gemini Effect --- */
-
-        /* Gradient Button */
-        .btn-gradient {
-            background: var(--primary-gradient);
-            border-color: var(--primary-color);
-            transition: opacity 0.2s;
-        }
-        .btn-gradient:hover:not(:disabled) {
-            opacity: 0.9;
-        }
-        
-        /* Collection Button Base Style */
-        .collection-button {
-            background: var(--bg-light);
-            border: 1px solid var(--border-color);
-            color: #3A3654; /* gray-300 */
-            transition: all 0.2s;
-        }
-        .collection-button:hover:not(:disabled) {
-            border-color: var(--primary-color);
-            color: #6D28D9;
-        }
-    </style>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Poppins', 'sans-serif'], // Use Poppins
-                    },
-                    colors: {
-                        'primary-color': 'var(--primary-color)',
-                        'bg-dark': 'var(--bg-dark)',
-                        'bg-light': 'var(--bg-light)',
-                        'bg-lighter': 'var(--bg-lighter)',
-                        'border-color': 'var(--border-color)',
-                    }
-                }
-            }
-        }
-    </script>
-<meta name="theme-color" content="#070a12">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hadith Collection — HamzaEditz</title>
+<meta name="description" content="Read a random Hadith from Sahih Bukhari, Sahih Muslim, Tirmidhi, Ibn Majah and Abu Dawud — with book, chapter and reference.">
+<meta name="theme-color" content="#059669">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2334d399'/%3E%3Cstop offset='.5' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%23a78bfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='26' fill='url(%23g)'/%3E%3Crect x='27' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='62' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='38' y='44' width='24' height='11' rx='4' fill='white'/%3E%3Cpath d='M46 38.5v23l20-11.5z' fill='%230b101d'/%3E%3C/svg%3E">
-<!-- HamzaEditz UI v3 -->
-<link rel="stylesheet" href="hamza-ui.css"><script src="hamza-ui.js" defer></script><script src="hamza-ads.js" defer></script>
+<link rel="stylesheet" href="hamza-ui.css?v=7">
+<style>
+  :root{--vio:#6D28D9;--vio-d:#5B21B6;--emr:#059669;--ink:#1C1930;--mut:#5E5A75;--line:#E9E7F2;--chip:#F1EAFB;--bg:#F6F6F9}
+  .wrap{max-width:680px;margin:0 auto;padding:0 20px}
+  .hero{text-align:center;padding:30px 0 4px}
+  .medal{width:74px;height:74px;margin:0 auto;border-radius:22px;background:var(--emr);display:grid;place-items:center;box-shadow:0 12px 26px rgba(5,150,105,.30)}
+  .medal svg{width:36px;height:36px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .hero h1{font-size:1.75rem;margin:14px 0 5px}
+  .hero p{color:var(--mut);font-size:.98rem;margin:0 auto;max-width:480px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+  .fchip{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600;color:var(--ink)}
+  .fchip svg{width:15px;height:15px;color:var(--vio)}
+  .cols{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-top:22px}
+  html:not(.hz-app) body .col{padding:14px 6px 12px;background:#fff!important;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:0 1px 2px rgba(23,16,45,.04)!important;cursor:pointer;text-align:center;color:var(--ink)!important;font:inherit}
+  html:not(.hz-app) body .col:hover{border-color:var(--emr)!important}
+  html:not(.hz-app) body .col.act{background:#ECFDF5!important;border-color:var(--emr)!important;box-shadow:0 0 0 1px var(--emr)!important}
+  html:not(.hz-app) body .col:disabled{opacity:.55;cursor:wait}
+  .col .ci{width:38px;height:38px;margin:0 auto 7px;border-radius:12px;background:#ECFDF5;color:var(--emr);display:grid;place-items:center}
+  .col.act .ci{background:var(--emr);color:#fff}
+  .col .ci svg{width:19px;height:19px}
+  .col b{display:block;font-size:13px;line-height:1.25}
+  .col span{display:block;font-size:10.5px;color:var(--mut);font-weight:600;margin-top:2px}
+  @media(max-width:560px){.cols{grid-template-columns:repeat(3,1fr)}.cols .col:nth-child(4){grid-column:1/2}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 1px 2px rgba(23,16,45,.04),0 12px 32px rgba(23,16,45,.07);padding:22px;margin-top:16px}
+  .loading{text-align:center;padding:26px 8px;color:var(--mut)}
+  .spin{width:34px;height:34px;margin:0 auto 12px;border:3.5px solid rgba(5,150,105,.2);border-top-color:var(--emr);border-radius:50%;animation:sp .7s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .hhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px dashed var(--line)}
+  .hbook{display:inline-flex;align-items:center;gap:7px;background:#ECFDF5;color:#047857;font-weight:800;font-size:13px;padding:7px 12px;border-radius:999px}
+  .hbook svg{width:14px;height:14px}
+  .href{margin-left:auto;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--mut);font-weight:700}
+  .hbookname{font-family:Sora,sans-serif;font-weight:700;font-size:1.14rem;color:var(--ink);margin-top:16px}
+  .hchap{color:var(--mut);font-size:14px;margin-top:3px}
+  .hchap b{color:var(--ink)}
+  .hnarr{color:var(--mut);font-size:14.5px;line-height:1.6;margin-top:16px;font-style:italic}
+  .htext{font-size:1.24rem;line-height:1.65;color:var(--ink);margin-top:8px;font-weight:550}
+  .hacts{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+  html:not(.hz-app) body .hbtn{padding:12px 19px;border-radius:999px!important;font:inherit;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+  html:not(.hz-app) body .hbtn svg{width:16px;height:16px}
+  html:not(.hz-app) body .hbtn.pri{background:var(--emr)!important;color:#fff!important;border:0!important;box-shadow:0 6px 16px rgba(5,150,105,.25)!important}
+  html:not(.hz-app) body .hbtn.pri:hover{background:#047857!important}
+  html:not(.hz-app) body .hbtn.sec{background:#fff!important;color:var(--vio)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+  html:not(.hz-app) body .hbtn.sec:hover{border-color:var(--vio)!important}
+  html:not(.hz-app) body .hbtn:disabled{opacity:.55;cursor:wait}
+  .errbox{text-align:center;padding:20px 8px}
+  .errbox p{color:#8c1d1d;background:#fdf0f0;border:1px solid #f3c2c2;border-radius:12px;padding:12px 14px;font-size:14px;margin:0 0 14px}
+  .about{margin-top:26px}
+  .about h2{font-size:1.18rem;margin:0 0 4px}
+  .about .sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+  .bk{display:flex;gap:13px;padding:13px 0;border-bottom:1px solid var(--line)}
+  .bk:last-child{border-bottom:0}
+  .bk .ci{flex:none;width:42px;height:42px;border-radius:13px;background:#ECFDF5;color:var(--emr);display:grid;place-items:center}
+  .bk .ci svg{width:20px;height:20px}
+  .bk b{color:var(--ink);font-size:15px}
+  .bk p{margin:2px 0 0;color:var(--mut);font-size:13.5px;line-height:1.5}
+  .feats{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:18px}
+  .feat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px 13px;text-align:center}
+  .feat .ic{width:38px;height:38px;margin:0 auto 8px;border-radius:12px;background:var(--chip);color:var(--vio);display:grid;place-items:center}
+  .feat .ic svg{width:19px;height:19px}
+  .feat b{display:block;font-size:14px;color:var(--ink)}
+  .feat span{font-size:12px;color:var(--mut);line-height:1.4;display:block;margin-top:2px}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:all .25s;z-index:60}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  .fine{color:var(--mut);font-size:12.5px;text-align:center;margin:24px 0 6px}
+  @media(max-width:560px){.feats{gap:8px}.feat{padding:12px 8px}.feat span{display:none}.hero h1{font-size:1.5rem}.htext{font-size:1.13rem}}
+</style>
 <link rel="canonical" href="https://hamzaeditz.tech/hadith">
-<meta name="description" content="Search Hadith by book and chapter.">
+<meta name="description" content="Read a random Hadith from Sahih Bukhari, Sahih Muslim, Tirmidhi, Ibn Majah and Abu Dawud — with book, chapter and reference.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="HamzaEditz">
-<meta property="og:title" content="HamzaEditz 2.0 - Daily Hadith">
-<meta property="og:description" content="Search Hadith by book and chapter.">
+<meta property="og:title" content="Hadith Collection — HamzaEditz">
+<meta property="og:description" content="Read a random Hadith from the five great collections.">
 <meta property="og:url" content="https://hamzaeditz.tech/hadith">
 <meta property="og:image" content="https://hamzaeditz.tech/icon-512.png">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="HamzaEditz 2.0 - Daily Hadith">
-<meta name="twitter:description" content="Search Hadith by book and chapter.">
+<meta name="twitter:title" content="Hadith Collection — HamzaEditz">
+<meta name="twitter:description" content="Read a random Hadith from the five great collections.">
 </head>
-<body class="bg-bg-dark text-gray-100 min-h-screen p-4 sm:p-8 font-sans">
-
-    <div class="max-w-4xl mx-auto space-y-8">
-        
-        <!-- Header -->
-        <header class="text-center py-4 border-b border-border-color">
-            <h1 class="text-4xl sm:text-5xl font-extrabold gemini-title">
-                Hadith
-            </h1>
-            <p class="text-gray-400 mt-2 text-lg">Learn something new from the deen every day 💖✨
-
-</p>
-        </header>
-
-        <!-- Collection Selection Buttons -->
-        <div id="buttonContainer" class="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4">
-            <!-- Buttons will be generated here by JS -->
-        </div>
-
-        <!-- Hadith Display Card -->
-        <main id="hadithContainer" class="bg-bg-light p-6 sm:p-10 rounded-xl shadow-2xl border-t-4 border-primary-color space-y-6">
-            <p id="loadingMessage" class="text-center text-xl text-primary-color font-medium">
-                Loading a random Hadith...
-            </p>
-            
-            <div id="hadithContent" class="hidden space-y-6">
-                <!-- Hadith content will be displayed here -->
-            </div>
-        </main>
+<body>
+<main class="wrap">
+  <div class="hero">
+    <div class="medal"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 7h7"/><path d="M9 11h5"/></svg></div>
+    <h1>Hadith Collection</h1>
+    <p>Learn something new from the deen every day — a random Hadith from the five great collections, with its book, chapter and reference.</p>
+    <div class="chips">
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>5 collections</span>
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>New Hadith every tap</span>
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>With full reference</span>
     </div>
+  </div>
 
-    <script>
-        // API Endpoints
-        const API_BASE_URL = "https://random-hadith-generator.vercel.app/";
-        const COLLECTIONS = {
-            'Bukhari': 'bukhari',
-            'Muslim': 'muslim',
-            'Tirmidhi': 'tirmidhi',
-            'IbnMajah': 'ibnmajah',
-            'Abu Dawud': 'abudawud'
-        };
+  <div class="cols" id="cols"></div>
 
-        // UI Elements
-        const hadithContainer = document.getElementById('hadithContainer');
-        const loadingMessage = document.getElementById('loadingMessage');
-        const hadithContent = document.getElementById('hadithContent');
-        const buttonContainer = document.getElementById('buttonContainer');
-        
-        let currentCollection = 'Bukhari'; // Default to Bukhari on load
+  <div class="card" id="card">
+    <div class="loading" id="loading"><div class="spin"></div>Loading a random Hadith…</div>
+    <div id="content" style="display:none"></div>
+  </div>
 
-        /**
-         * Cleans up newline and tab characters from API strings.
-         */
-        function cleanString(str) {
-            return str ? str.replace(/[\n\t]/g, '').trim() : '';
-        }
+  <div class="feats">
+    <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span><b>Daily Habit</b><span>One Hadith a day builds knowledge</span></div>
+    <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span><b>Copy and Share</b><span>Send today's Hadith to family</span></div>
+    <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span><b>Authentic Books</b><span>Only the trusted collections</span></div>
+  </div>
 
-        /**
-         * Sets the loading state of the UI and buttons.
-         */
-        function setLoading(isLoading) {
-            const buttons = buttonContainer.querySelectorAll('button');
-            buttons.forEach(btn => {
-                btn.disabled = isLoading;
-            });
+  <div class="about">
+    <h2>About the collections</h2>
+    <p class="sub">The five books you can read from</p>
+    <div id="aboutList"></div>
+  </div>
 
-            if (isLoading) {
-                hadithContent.classList.add('hidden');
-                loadingMessage.classList.remove('hidden');
-                loadingMessage.innerHTML = `
-                    <i data-feather="loader" class="animate-spin h-6 w-6 inline mr-3 text-primary-color"></i>
-                    Loading a random ${currentCollection} Hadith...
-                `;
-                // Render the new icon
-                feather.replace();
-            } else {
-                loadingMessage.classList.add('hidden');
-            }
-        }
-
-        /**
-         * Displays the fetched Hadith data in the UI.
-         */
-        function displayHadith(hadithData) {
-            setLoading(false);
-            
-            const bookName = cleanString(hadithData.bookName);
-            const chapterName = cleanString(hadithData.chapterName);
-            const header = cleanString(hadithData.header);
-            const hadithText = cleanString(hadithData.hadith_english);
-            const refNo = hadithData.refno;
-            const collection = hadithData.book;
-
-            hadithContent.innerHTML = `
-                <!-- Reference & Book -->
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-border-color pb-3">
-                    <p class="text-2xl font-bold text-primary-color">${collection}</p>
-                    <p class="text-lg font-mono text-gray-400 mt-1 sm:mt-0">${refNo}</p>
-                </div>
-
-                <!-- Book and Chapter -->
-                <div class="space-y-2">
-                    <h3 class="text-xl font-semibold text-gray-100">
-                        ${bookName}
-                    </h3>
-                    <p class="text-gray-400 italic text-md">
-                        <span class="font-bold text-gray-300">Chapter:</span> ${chapterName}
-                    </p>
-                </div>
-
-                <!-- Hadith Text -->
-                <div class="space-y-4 pt-4 border-t border-border-color">
-                    <p class="text-gray-300 font-medium">${header}</p>
-                    <p class="text-2xl font-sans leading-relaxed text-gray-100">
-                        "${hadithText}"
-                    </p>
-                </div>
-            `;
-            hadithContent.classList.remove('hidden');
-        }
-
-        /**
-         * Fetches a random Hadith from the specified collection.
-         */
-        async function fetchHadith(collection) {
-            currentCollection = Object.keys(COLLECTIONS).find(key => COLLECTIONS[key] === collection);
-            setLoading(true);
-            
-            // Highlight the active button
-            document.querySelectorAll('.collection-button').forEach(btn => {
-                btn.classList.remove('btn-gradient', 'text-white', 'active');
-                if (btn.dataset.collection === collection) {
-                    btn.classList.add('btn-gradient', 'text-white', 'active');
-                }
-            });
-
-            try {
-                // This site's own /api/hadith — it reads the hadith
-                // editions server-side and returns one random hadith.
-                let json = null;
-                const r = await fetch('/api/hadith?c=' + collection);
-                if (r.ok) json = await r.json();
-
-                if (!json || !json.data) {
-                    throw new Error('Service unavailable. Please try again.');
-                }
-
-                if (json && json.data) {
-                    displayHadith(json.data);
-                } else {
-                    throw new Error("Invalid response structure or missing data.");
-                }
-
-            } catch (error) {
-                setLoading(false);
-                hadithContent.classList.add('hidden');
-                loadingMessage.classList.remove('hidden');
-                loadingMessage.innerHTML = `
-                    <p class="text-red-500 text-center text-xl">
-                        Error fetching Hadith: ${error.message}. Please try again.
-                    </p>
-                `;
-                console.error("Fetch Hadith Error:", error);
-            }
-        }
-
-        /**
-         * Initializes the buttons and attaches event listeners.
-         */
-        function initializeButtons() {
-            Object.entries(COLLECTIONS).forEach(([name, key]) => {
-                const button = document.createElement('button');
-                button.textContent = name;
-                button.className = `collection-button w-full p-3 font-semibold rounded-lg disabled:opacity-50 disabled:cursor-not-allowed text-base`;
-                button.dataset.collection = key;
-                button.onclick = () => fetchHadith(key);
-                buttonContainer.appendChild(button);
-            });
-        }
-
-        // Initialize and load the first Hadith on page load
-        document.addEventListener('DOMContentLoaded', () => {
-            initializeButtons();
-            // Load a random Hadith from Bukhari by default
-            fetchHadith(COLLECTIONS['Bukhari']);
-            // Render any icons
-            feather.replace();
-        });
-
-    </script>
+  <p class="fine">English translations are shown for learning. For detailed understanding, please consult a scholar or a full translation.</p>
+</main>
+<div class="toast" id="toast">Copied</div>
+<script src="hamza-ui.js?v=7"></script>
+<script src="hamza-ads.js" defer></script>
+<script>
+const COLLECTIONS=[
+ {name:'Bukhari',key:'bukhari',sub:'Sahih al-Bukhari',desc:'Regarded as the most authentic collection of Hadith, compiled by Imam Muhammad al-Bukhari.'},
+ {name:'Muslim',key:'muslim',sub:'Sahih Muslim',desc:'The second most authentic collection, compiled by Imam Muslim ibn al-Hajjaj.'},
+ {name:'Tirmidhi',key:'tirmidhi',sub:'Jami at-Tirmidhi',desc:'Compiled by Imam Abu Isa al-Tirmidhi, known for its commentary on each Hadith.'},
+ {name:'Ibn Majah',key:'ibnmajah',sub:'Sunan Ibn Majah',desc:'Compiled by Imam Ibn Majah, one of the six major Hadith collections.'},
+ {name:'Abu Dawud',key:'abudawud',sub:'Sunan Abi Dawud',desc:'Compiled by Imam Abu Dawud, focused on Hadith related to rulings and practice.'}
+];
+const BOOK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>';
+const colsEl=document.getElementById('cols'),loading=document.getElementById('loading'),
+content=document.getElementById('content'),toast=document.getElementById('toast');
+let current='bukhari',currentData=null,toastTimer=null;
+function showToast(m){toast.textContent=m;toast.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('on'),1600)}
+function clean(s){return s?String(s).replace(/[\n\t]/g,' ').trim():''}
+COLLECTIONS.forEach(c=>{
+  const b=document.createElement('button');b.type='button';b.className='col';b.dataset.key=c.key;
+  b.innerHTML='<span class="ci">'+BOOK+'</span><b></b><span></span>';
+  b.querySelector('b').textContent=c.name;
+  b.querySelectorAll('span')[1].textContent=c.sub;
+  b.onclick=()=>load(c.key);
+  colsEl.appendChild(b);
+});
+document.getElementById('aboutList').innerHTML=COLLECTIONS.map(c=>'<div class="bk"><span class="ci">'+BOOK+'</span><span><b>'+c.sub+'</b><p>'+c.desc+'</p></span></div>').join('');
+function setActive(){
+  colsEl.querySelectorAll('.col').forEach(b=>{
+    b.classList.toggle('act',b.dataset.key===current);
+    b.disabled=false;
+  });
+}
+function setLoading(on){
+  loading.style.display=on?'block':'none';
+  if(on){content.style.display='none';colsEl.querySelectorAll('.col').forEach(b=>b.disabled=true)}
+}
+async function load(key){
+  current=key;setActive();setLoading(true);
+  try{
+    const r=await fetch('/api/hadith?c='+key);
+    if(!r.ok)throw new Error('bad');
+    const json=await r.json();
+    if(!json||!json.data)throw new Error('bad');
+    show(json.data);
+  }catch(e){
+    setLoading(false);
+    content.style.display='block';
+    content.innerHTML='<div class="errbox"><p>Could not load a Hadith right now. Please try again.</p><button class="hbtn pri" id="retry" type="button">Try Again</button></div>';
+    document.getElementById('retry').onclick=()=>load(current);
+    setActive();
+  }
+}
+function show(d){
+  currentData=d;setLoading(false);setActive();
+  const col=COLLECTIONS.find(c=>c.key===current);
+  content.style.display='block';content.innerHTML='';
+  const head=document.createElement('div');head.className='hhead';
+  head.innerHTML='<span class="hbook">'+BOOK+'<span></span></span><span class="href"></span>';
+  head.querySelector('.hbook span').textContent=clean(d.book)||(col?col.sub:'');
+  head.querySelector('.href').textContent=clean(d.refno);
+  const bn=document.createElement('div');bn.className='hbookname';bn.textContent=clean(d.bookName);
+  const ch=document.createElement('div');ch.className='hchap';
+  if(clean(d.chapterName)){ch.innerHTML='<b>Chapter:</b> ';ch.appendChild(document.createTextNode(clean(d.chapterName)))}
+  const narr=document.createElement('p');narr.className='hnarr';narr.textContent=clean(d.header);
+  const tx=document.createElement('p');tx.className='htext';tx.textContent='“'+clean(d.hadith_english)+'”';
+  const acts=document.createElement('div');acts.className='hacts';
+  const again=document.createElement('button');again.type='button';again.className='hbtn pri';
+  again.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>Another Hadith';
+  again.onclick=()=>load(current);
+  const cp=document.createElement('button');cp.type='button';cp.className='hbtn sec';
+  cp.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy Hadith';
+  cp.onclick=async()=>{
+    const text=clean(d.hadith_english)+'\n— '+(clean(d.book)||(col?col.sub:''))+' '+clean(d.refno);
+    try{await navigator.clipboard.writeText(text)}catch(e){}
+    showToast('Hadith copied');
+  };
+  acts.appendChild(again);acts.appendChild(cp);
+  content.appendChild(head);
+  if(clean(d.bookName))content.appendChild(bn);
+  if(clean(d.chapterName))content.appendChild(ch);
+  if(clean(d.header))content.appendChild(narr);
+  content.appendChild(tx);content.appendChild(acts);
+  content.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+load('bukhari');
+</script>
 </body>
 </html>
-
