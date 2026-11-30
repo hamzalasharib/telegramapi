@@ -72,6 +72,9 @@ VPN_PAYLOAD = ("https://gist.githubusercontent.com/juanitoprosniff/"
 AI_BASE = "http://108.181.196.208:11434"
 RAMZAN_API = "https://api.ramzan-ahsan.workers.dev/api"
 MAIL_API = "https://mail123.fr/api/v1/mailbox"
+CATCH_API = "https://api.catchmail.io/api/v1"
+GRAB_API = "https://grabmail.io/api/v1"
+GRAB_DOMAINS = ("grabmail.io", "mixozia.com", "linqmail.com")
 TTS_API = "https://tts-api-tts.faizanahmadkhichi.dev/"
 AI_MODELS = ("llama3.2:latest", "llava:7b", "llava:latest")
 EARN_BASE = "https://bestvideo.shop"
@@ -183,7 +186,7 @@ class handler(BaseHTTPRequestHandler):
             if action == "style":
                 return self._action_style(qs)
             if action == "tempmail_new":
-                return self._action_tempmail_new()
+                return self._action_tempmail_new(qs)
             if action == "tempmail_inbox":
                 return self._action_tempmail_inbox(qs)
             if action == "tempmail_msg":
@@ -474,7 +477,39 @@ class handler(BaseHTTPRequestHandler):
         return self._send(200, {"success": True, "total": len(styles),
                                 "styles": styles})
 
-    def _action_tempmail_new(self):
+    # ----- temp mail: 3 services, one normalized shape -----
+    def _tempmail_svc(self, qs):
+        svc = (qs.get("svc") or ["mail123"])[0]
+        return svc if svc in ("mail123", "catchmail", "grabmail") else "mail123"
+
+    def _tempmail_local(self):
+        import random
+        words = ("swift", "bright", "magic", "happy", "clever", "rapid",
+                 "silent", "golden", "cosmic", "gentle")
+        animals = ("fox", "loup", "tiger", "eagle", "whale", "panda",
+                   "wolf", "lion", "bear", "hawk")
+        return "%s-%s-%d" % (random.choice(words), random.choice(animals),
+                             random.randint(1000, 9999))
+
+    def _otp_from(self, text):
+        if not text:
+            return None
+        m = re.search(r"\b(\d{4,8})\b", str(text))
+        return m.group(1) if m else None
+
+    def _action_tempmail_new(self, qs):
+        svc = self._tempmail_svc(qs)
+        if svc == "catchmail":
+            return self._send(200, {"success": True, "svc": svc,
+                                    "address": self._tempmail_local() +
+                                    "@catchmail.io",
+                                    "expires_in_days": 7})
+        if svc == "grabmail":
+            import random
+            return self._send(200, {"success": True, "svc": svc,
+                                    "address": self._tempmail_local() + "@" +
+                                    random.choice(GRAB_DOMAINS),
+                                    "expires_in_days": 5})
         try:
             data = self._json_get(MAIL_API + "/new", timeout=30)
         except Exception:
@@ -483,7 +518,8 @@ class handler(BaseHTTPRequestHandler):
         if not data.get("address"):
             return self._send(502, {"success": False,
                                     "message": "Could not create an address. Please try again."})
-        return self._send(200, {"success": True, "address": data["address"],
+        return self._send(200, {"success": True, "svc": svc,
+                                "address": data["address"],
                                 "expires_in_days": data.get("expires_in_days")})
 
     def _tempmail_email(self, qs):
@@ -496,6 +532,27 @@ class handler(BaseHTTPRequestHandler):
         email = self._tempmail_email(qs)
         if not email:
             return self._send(400, {"success": False, "message": "Bad email"})
+        svc = self._tempmail_svc(qs)
+        if svc in ("catchmail", "grabmail"):
+            base = CATCH_API if svc == "catchmail" else GRAB_API
+            try:
+                data = self._json_get(base + "/mailbox?address=" +
+                                      urllib.parse.quote(email, safe=""),
+                                      timeout=30)
+            except Exception:
+                return self._send(502, {"success": False,
+                                        "message": "Inbox is busy. Please try again."})
+            msgs = []
+            for m in (data.get("messages") or []):
+                frm = m.get("from") or ""
+                if isinstance(frm, dict):
+                    frm = frm.get("address") or frm.get("name") or ""
+                msgs.append({"id": m.get("id"), "from": frm,
+                             "subject": m.get("subject") or "(no subject)",
+                             "date": m.get("date"),
+                             "otp_code": self._otp_from(m.get("subject"))})
+            return self._send(200, {"success": True, "svc": svc,
+                                    "count": len(msgs), "messages": msgs})
         try:
             data = self._json_get(MAIL_API + "/" +
                                   urllib.parse.quote(email, safe="@") +
@@ -503,7 +560,7 @@ class handler(BaseHTTPRequestHandler):
         except Exception:
             return self._send(502, {"success": False,
                                     "message": "Inbox is busy. Please try again."})
-        return self._send(200, {"success": True,
+        return self._send(200, {"success": True, "svc": svc,
                                 "count": data.get("count", 0),
                                 "messages": data.get("messages") or []})
 
@@ -512,6 +569,27 @@ class handler(BaseHTTPRequestHandler):
         mid = re.sub(r"[^A-Za-z0-9_-]", "", (qs.get("id") or [""])[0])[:80]
         if not email or not mid:
             return self._send(400, {"success": False, "message": "Bad request"})
+        svc = self._tempmail_svc(qs)
+        if svc in ("catchmail", "grabmail"):
+            base = CATCH_API if svc == "catchmail" else GRAB_API
+            try:
+                data = self._json_get(base + "/message/" + mid +
+                                      "?mailbox=" +
+                                      urllib.parse.quote(email, safe=""),
+                                      timeout=30)
+            except Exception:
+                return self._send(502, {"success": False,
+                                        "message": "Message is busy. Please try again."})
+            body = data.get("body") if isinstance(data.get("body"), dict) else {}
+            frm = data.get("from") or ""
+            if isinstance(frm, dict):
+                frm = frm.get("address") or frm.get("name") or ""
+            return self._send(200, {
+                "success": True, "svc": svc, "from": frm,
+                "subject": data.get("subject") or "(no subject)",
+                "date": data.get("date"),
+                "text": body.get("text") or data.get("text") or "",
+                "html": body.get("html") or data.get("html") or ""})
         try:
             data = self._json_get(MAIL_API + "/" +
                                   urllib.parse.quote(email, safe="@") +

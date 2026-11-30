@@ -20,6 +20,13 @@
   .card{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 1px 2px rgba(23,16,45,.04),0 12px 32px rgba(23,16,45,.07);padding:20px;margin-top:22px}
   .card label{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:9px}
   .addrrow{display:flex;gap:9px;flex-wrap:wrap}
+  .svcs{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 14px}
+  .svc{flex:1;min-width:100px;cursor:pointer;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font-weight:800;font-size:14px;color:var(--ink);text-align:center}
+  .svc span{display:block;font-weight:600;font-size:11.5px;color:var(--mut);margin-top:2px}
+  html:not(.hz-app) body .svc.on{border-color:var(--cy)!important;background:#ECFEFF!important;color:#155E75!important}
+  .otp{display:flex;align-items:center;gap:10px;background:#ECFEFF;border:1.5px dashed var(--cy);border-radius:14px;padding:12px 14px;margin-bottom:12px;cursor:pointer}
+  .otp b{font-size:22px;letter-spacing:3px;color:#155E75}
+  .otp span{font-size:12px;font-weight:700;color:#0E7490}
   .addrbox{flex:1;min-width:220px;display:flex;align-items:center;gap:10px;padding:13px 15px;border:1.5px dashed rgba(6,182,212,.55);border-radius:14px;background:#ECFAFD;color:var(--ink);font-weight:700;font-size:15.5px;word-break:break-all}
   .addrbox .dot{flex:none;width:9px;height:9px;border-radius:50%;background:#D9D5E8}
   .addrbox.live .dot{background:#22c55e;animation:pl 1.8s infinite}
@@ -110,6 +117,12 @@
   </div>
 
   <div class="card">
+    <label>Mail service</label>
+    <div class="svcs" id="svcs">
+      <div class="svc on" role="button" tabindex="0" data-svc="mail123">Mail123<span>13 domains</span></div>
+      <div class="svc" role="button" tabindex="0" data-svc="catchmail">CatchMail<span>catchmail.io</span></div>
+      <div class="svc" role="button" tabindex="0" data-svc="grabmail">GrabMail<span>3 domains</span></div>
+    </div>
     <label>Your temporary address</label>
     <div class="addrrow">
       <div class="addrbox" id="addrBox"><span class="dot"></span><span class="ph" id="addrTxt">Tap “New Address” to get your email</span></div>
@@ -117,7 +130,7 @@
       <button class="btn" id="gen" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New Address</button>
     </div>
     <div class="addrmeta">
-      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Stays valid for 7 days</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span id="validTxt">Stays valid for 7 days</span></span>
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>Inbox checks itself every 15 seconds</span>
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Your address is remembered on this device</span>
     </div>
@@ -156,7 +169,7 @@
   </div>
 
   <div class="doms">
-    <h2>13 domains available</h2>
+    <h2 id="domTitle">13 domains available</h2>
     <p class="sub">Addresses rotate across trusted domains</p>
     <div class="chips" style="justify-content:flex-start;margin-top:0" id="domChips"></div>
   </div>
@@ -167,14 +180,30 @@
 <script src="hamza-ui.js?v=7"></script>
 <script src="hamza-ads.js" defer></script>
 <script>
-const DOMAINS=['mail123.fr','mail456.fr','mail789.fr','mail1mail.com','mail123.click','mail123.com.br','mail123.beer','mail123box.tech','mail123.pro','mail123.site','mail123.online','mail123.tech','mail123.website'];
-document.getElementById('domChips').innerHTML=DOMAINS.map(d=>'<span class="fchip">'+d+'</span>').join('');
-
+const SVC_DOMAINS={
+  mail123:['mail123.fr','mail456.fr','mail789.fr','mail1mail.com','mail123.click','mail123.com.br','mail123.beer','mail123box.tech','mail123.pro','mail123.site','mail123.online','mail123.tech','mail123.website'],
+  catchmail:['catchmail.io'],
+  grabmail:['grabmail.io','mixozia.com','linqmail.com']
+};
+const SVC_DAYS={mail123:7,catchmail:7,grabmail:5};
 const addrBox=document.getElementById('addrBox'),addrTxt=document.getElementById('addrTxt'),gen=document.getElementById('gen'),
 copyBtn=document.getElementById('copy'),refreshBtn=document.getElementById('refresh'),list=document.getElementById('list'),
 err=document.getElementById('err'),statusEl=document.getElementById('status'),bodyEl=document.getElementById('body'),
 toast=document.getElementById('toast');
-let email=localStorage.getItem('hz_tempmail')||'',timer=null,toastTimer=null;
+let saved={};try{saved=JSON.parse(localStorage.getItem('hz_tempmail_v2')||'{}')}catch(e){}
+let svc= saved.svc||'mail123';
+let email= saved.email||localStorage.getItem('hz_tempmail')||'',timer=null,toastTimer=null;
+function persist(){localStorage.setItem('hz_tempmail_v2',JSON.stringify({email:email,svc:svc}));localStorage.setItem('hz_tempmail',email)}
+function paintSvc(){
+  document.querySelectorAll('.svc').forEach(el=>el.classList.toggle('on',el.dataset.svc===svc));
+  const doms=SVC_DOMAINS[svc]||[];
+  document.getElementById('domChips').innerHTML=doms.map(d=>'<span class="fchip">'+d+'</span>').join('');
+  document.getElementById('domTitle').textContent=doms.length+(doms.length>1?' domains available':' domain available');
+  document.getElementById('validTxt').textContent='Stays valid for '+(SVC_DAYS[svc]||7)+' days';
+}
+document.querySelectorAll('.svc').forEach(el=>{
+  el.onclick=()=>{if(svc===el.dataset.svc)return;svc=el.dataset.svc;paintSvc();newAddr()};
+});
 function showToast(m){toast.textContent=m;toast.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('on'),1600)}
 function showErr(t){err.textContent=t;err.style.display='block'}
 function field(o,keys){for(const k of keys){if(o&&o[k])return o[k]}return ''}
@@ -183,9 +212,9 @@ function setAddr(a){addrTxt.textContent=a;addrTxt.classList.remove('ph');addrBox
 async function newAddr(){
   gen.disabled=true;gen.textContent='Creating...';err.style.display='none';
   try{
-    const r=await fetch('/api/tools?action=tempmail_new');const d=await r.json();
+    const r=await fetch('/api/tools?action=tempmail_new&svc='+svc);const d=await r.json();
     if(!d.success)throw new Error(d.message||'failed');
-    email=d.address;localStorage.setItem('hz_tempmail',email);
+    email=d.address;persist();
     setAddr(email);bodyEl.classList.remove('show');loadInbox();startAuto();showToast('New address ready');
   }catch(e){showErr(e.message&&e.message!=='failed'?e.message:'Something went wrong. Please try again.')}
   finally{gen.disabled=false;gen.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New Address'}
@@ -194,7 +223,7 @@ async function loadInbox(){
   if(!email)return;
   refreshBtn.classList.add('busy');statusEl.textContent='Checking…';
   try{
-    const r=await fetch('/api/tools?action=tempmail_inbox&email='+encodeURIComponent(email));const d=await r.json();
+    const r=await fetch('/api/tools?action=tempmail_inbox&svc='+svc+'&email='+encodeURIComponent(email));const d=await r.json();
     if(!d.success)throw new Error(d.message||'failed');
     statusEl.textContent=d.count?d.count+' message'+(d.count>1?'s':''):'Empty';
     list.innerHTML='';
@@ -220,13 +249,17 @@ async function openMsg(id){
   if(!id)return;
   bodyEl.classList.add('show');bodyEl.innerHTML='<p style="color:var(--mut)">Loading…</p>';
   try{
-    const r=await fetch('/api/tools?action=tempmail_msg&email='+encodeURIComponent(email)+'&id='+encodeURIComponent(id));const d=await r.json();
+    const r=await fetch('/api/tools?action=tempmail_msg&svc='+svc+'&email='+encodeURIComponent(email)+'&id='+encodeURIComponent(id));const d=await r.json();
     let txt=field(d,['text','body_text','plain','content']);
-    if(!txt){const html=field(d,['html','body','body_html']);if(html){const div=document.createElement('div');div.innerHTML=html;txt=div.textContent}}
+    if(!txt&&d.body&&typeof d.body==='object')txt=d.body.text||'';
+    if(!txt){let html=field(d,['html','body_html']);if(!html&&d.body&&typeof d.body==='object')html=d.body.html||'';if(!html&&typeof d.body==='string')html=d.body;if(html){const div=document.createElement('div');div.innerHTML=html;txt=div.textContent}}
     bodyEl.innerHTML='';
     const sub=document.createElement('div');sub.className='bsub';sub.textContent=field(d,['subject'])||'Message';
+    bodyEl.appendChild(sub);
+    const codem=txt&&txt.match(/\b(\d{4,8})\b/);
+    if(codem){const ob=document.createElement('div');ob.className='otp';ob.innerHTML='<span>YOUR CODE — TAP TO COPY</span>';const bb=document.createElement('b');bb.textContent=codem[1];ob.appendChild(bb);ob.onclick=async()=>{try{await navigator.clipboard.writeText(codem[1])}catch(e){}showToast('Code copied')};bodyEl.appendChild(ob)}
     const bt=document.createElement('div');bt.className='btxt';bt.textContent=txt||'This message has no readable text.';
-    bodyEl.appendChild(sub);bodyEl.appendChild(bt);
+    bodyEl.appendChild(bt);
     bodyEl.scrollIntoView({behavior:'smooth',block:'nearest'});
   }catch(e){bodyEl.innerHTML='<p style="color:var(--mut)">Message could not load.</p>'}
 }
@@ -234,6 +267,7 @@ function startAuto(){clearInterval(timer);timer=setInterval(()=>{if(email&&!docu
 gen.onclick=newAddr;
 refreshBtn.onclick=loadInbox;
 copyBtn.onclick=async()=>{if(!email){showErr('Create an address first.');return}try{await navigator.clipboard.writeText(email)}catch(e){}showToast('Email copied')};
+paintSvc();
 if(email){setAddr(email);loadInbox();startAuto()}
 </script>
 </body>
