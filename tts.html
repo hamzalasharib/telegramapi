@@ -22,16 +22,16 @@
   html:not(.hz-app) body textarea#t{width:100%;min-height:118px;padding:14px;border:1px solid var(--line)!important;border-radius:14px!important;background:#fff!important;color:var(--ink)!important;font:inherit;resize:vertical;box-sizing:border-box}
   .tmeta{display:flex;justify-content:space-between;align-items:center;margin-top:7px}
   .samples{display:flex;gap:7px;flex-wrap:wrap}
-  .samples button{border:1px solid var(--line)!important;background:#fff!important;color:var(--vio)!important;box-shadow:none!important;font:inherit;font-size:12.5px;font-weight:700;border-radius:999px!important;padding:7px 12px;cursor:pointer}
+  html:not(.hz-app) body .samples button{border:1px solid var(--line)!important;background:#fff!important;color:var(--vio)!important;box-shadow:none!important;font:inherit;font-size:12.5px;font-weight:700;border-radius:999px!important;padding:7px 12px;cursor:pointer}
   .samples button:hover{background:var(--chip)!important}
   .ccount{color:var(--mut);font-size:12.5px;font-weight:600}
   /* custom voice picker */
-  .vbtn{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;background:#fff!important;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:none!important;cursor:pointer;text-align:left;color:var(--ink)!important}
+  html:not(.hz-app) body .vbtn{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;background:#fff!important;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:none!important;cursor:pointer;text-align:left;color:var(--ink)!important}
   .vbtn:hover{border-color:var(--vio)!important}
   .vav{flex:none;width:42px;height:42px;border-radius:50%;background:var(--chip);color:var(--vio);display:grid;place-items:center;font-weight:800;font-size:16px}
   .vbtn .vm{flex:1;min-width:0}
-  .vbtn .vn{display:block;font-weight:700;font-size:15px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .vbtn .vl{display:block;font-size:12.5px;color:var(--mut);font-weight:500}
+  .vbtn .vn{display:block;font-weight:700;font-size:15px;color:var(--ink)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vbtn .vl{display:block;font-size:12.5px;color:var(--mut)!important;font-weight:500}
   .vbtn>svg{width:19px;height:19px;color:var(--mut);flex:none}
   .go{width:100%;margin-top:16px;padding:15px;border:0;border-radius:14px!important;background:var(--vio)!important;color:#fff!important;font:inherit;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 6px 16px rgba(109,40,217,.25)!important}
   .go svg{width:19px;height:19px}
@@ -59,16 +59,16 @@
   @media(min-width:640px){.sheet{bottom:auto;top:50%;transform:translate(-50%,-46%);opacity:0;pointer-events:none;border-radius:22px;transition:all .3s}.sheet.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}}
   .sh-head{padding:17px 18px 10px;display:flex;align-items:center;gap:10px}
   .sh-head h3{margin:0;font-size:1.08rem}
-  .sh-head .x{margin-left:auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--line)!important;background:#fff!important;color:var(--ink)!important;box-shadow:none!important;cursor:pointer;display:grid;place-items:center;font:inherit}
+  html:not(.hz-app) body .sh-head .x{margin-left:auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--line)!important;background:#fff!important;color:var(--ink)!important;box-shadow:none!important;cursor:pointer;display:grid;place-items:center;font:inherit}
   .sh-search{padding:0 18px 11px}
   html:not(.hz-app) body .sh-search input{width:100%;padding:12px 14px;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--bg)!important;color:var(--ink)!important;font:inherit;box-sizing:border-box;min-height:0!important}
   .sh-list{overflow-y:auto;padding:2px 10px 14px}
-  .vrow{display:flex;align-items:center;gap:12px;width:100%;padding:11px 10px;border:0!important;border-radius:13px!important;background:none!important;box-shadow:none!important;cursor:pointer;text-align:left;color:var(--ink)!important;font:inherit}
+  html:not(.hz-app) body .vrow{display:flex;align-items:center;gap:12px;width:100%;padding:11px 10px;border:0!important;border-radius:13px!important;background:none!important;box-shadow:none!important;cursor:pointer;text-align:left;color:var(--ink)!important;font:inherit}
   .vrow:hover{background:var(--bg)!important}
   .vrow.sel{background:var(--chip)!important}
   .vrow .vm{flex:1;min-width:0}
-  .vrow .vn{display:block;font-weight:700;font-size:14.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .vrow .vl{display:block;font-size:12px;color:var(--mut);font-weight:500}
+  .vrow .vn{display:block;font-weight:700;font-size:14.5px;color:var(--ink)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vrow .vl{display:block;font-size:12px;color:var(--mut)!important;font-weight:500}
   .vrow .ck{width:20px;height:20px;color:var(--vio);flex:none;display:none}
   .vrow.sel .ck{display:block}
   .sh-empty{padding:22px;text-align:center;color:var(--mut);font-size:14px}
@@ -171,12 +171,19 @@ const t=document.getElementById('t'),cc=document.getElementById('cc'),go=documen
 err=document.getElementById('err'),out=document.getElementById('out'),au=document.getElementById('au'),dl=document.getElementById('dl'),
 vbtn=document.getElementById('vbtn'),vAv=document.getElementById('vAv'),vName=document.getElementById('vName'),vLoc=document.getElementById('vLoc'),
 sheet=document.getElementById('sheet'),scrim=document.getElementById('scrim'),shQ=document.getElementById('shQ'),shList=document.getElementById('shList');
-let voices=[],sel={name:'en-US-Olivia:MAI-Voice-2-Flash',display:'Olivia',locale:'English (United States)',gender:'Female'},curUrl=null;
+let voices=[],voicesState='loading',sel={name:'en-US-Olivia:MAI-Voice-2-Flash',display:'Olivia',locale:'English (United States)',gender:'Female'},curUrl=null;
 const GO_HTML=go.innerHTML;
 t.addEventListener('input',()=>cc.textContent=t.value.length+' / 600');
 document.querySelectorAll('.samples button').forEach(b=>b.onclick=()=>{t.value=b.dataset.s;t.dispatchEvent(new Event('input'));t.focus()});
 function setSel(v){sel=v;vAv.textContent=(v.display||'?').trim()[0].toUpperCase();vName.textContent=v.display;vLoc.textContent=(v.locale||'')+(v.gender?' · '+v.gender:'')}
 function renderList(q){
+  if(!voices.length){
+    shList.innerHTML = voicesState==='error'
+      ? '<p class="sh-empty">Voices could not load. <a href="#" id="vRetry" style="color:var(--vio);font-weight:700">Tap to retry</a></p>'
+      : '<p class="sh-empty">Loading voices…</p>';
+    const rt=document.getElementById('vRetry');if(rt)rt.onclick=e=>{e.preventDefault();loadVoices()};
+    return;
+  }
   const query=(q||'').trim().toLowerCase();
   const list=query?voices.filter(v=>(v.display+' '+v.locale+' '+v.gender+' '+v.name).toLowerCase().includes(query)):voices;
   shList.innerHTML='';
@@ -198,12 +205,16 @@ vbtn.onclick=openSheet;scrim.onclick=closeSheet;
 document.getElementById('shX').onclick=closeSheet;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 shQ.addEventListener('input',()=>renderList(shQ.value));
-(async()=>{
+async function loadVoices(){
+  voicesState='loading';if(sheet.classList.contains('on'))renderList(shQ.value);
   try{
     const r=await fetch('/api/tools?action=ttsvoices');const d=await r.json();
-    if(d.success&&d.voices.length){voices=d.voices;const f=voices.find(v=>v.name===sel.name);if(f)setSel(f)}
-  }catch(e){}
-})();
+    if(d.success&&d.voices.length){voices=d.voices;voicesState='ready';const f=voices.find(v=>v.name===sel.name);if(f)setSel(f)}
+    else voicesState='error';
+  }catch(e){voicesState='error'}
+  if(sheet.classList.contains('on'))renderList(shQ.value);
+}
+loadVoices();
 async function run(){
   const text=t.value.trim();
   err.style.display='none';
