@@ -4,29 +4,85 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Temp Mail — HamzaEditz</title>
-<meta name="description" content="Get a free temporary email address in one tap and read OTPs and messages — no sign-up.">
+<meta name="description" content="Get a free temporary email address in one tap and read OTPs and messages — no sign-up, valid 7 days, auto-refreshing inbox.">
 <link rel="stylesheet" href="hamza-ui.css?v=7">
 <style>
-  :root{--vio:#6D28D9;--vio-d:#5B21B6;--ink:#1C1930;--mut:#5E5A75;--line:#E9E7F2;--chip:#F1EAFB}
-  .card{max-width:640px;margin:22px auto;padding:0 20px}
-  .addr{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 6px}
-  .addr .box{flex:1;min-width:220px;padding:13px 14px;border:1px dashed var(--vio);border-radius:12px;background:var(--chip);color:var(--ink);font-weight:600;font-size:15px;word-break:break-all;display:flex;align-items:center}
-  .btn{padding:12px 20px;border:0;border-radius:10px;background:var(--vio);color:#fff;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+  :root{--vio:#6D28D9;--vio-d:#5B21B6;--cy:#06b6d4;--ink:#1C1930;--mut:#5E5A75;--line:#E9E7F2;--chip:#F1EAFB;--bg:#F6F6F9}
+  .wrap{max-width:680px;margin:0 auto;padding:0 20px}
+  .hero{text-align:center;padding:30px 0 4px}
+  .medal{width:74px;height:74px;margin:0 auto;border-radius:22px;background:var(--cy);display:grid;place-items:center;box-shadow:0 12px 26px rgba(6,182,212,.30)}
+  .medal svg{width:36px;height:36px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .hero h1{font-size:1.75rem;margin:14px 0 5px}
+  .hero p{color:var(--mut);font-size:.98rem;margin:0 auto;max-width:480px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+  .fchip{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600;color:var(--ink)}
+  .fchip svg{width:15px;height:15px;color:var(--vio)}
+  .card{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 1px 2px rgba(23,16,45,.04),0 12px 32px rgba(23,16,45,.07);padding:20px;margin-top:22px}
+  .card label{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:9px}
+  .addrrow{display:flex;gap:9px;flex-wrap:wrap}
+  .addrbox{flex:1;min-width:220px;display:flex;align-items:center;gap:10px;padding:13px 15px;border:1.5px dashed rgba(6,182,212,.55);border-radius:14px;background:#ECFAFD;color:var(--ink);font-weight:700;font-size:15.5px;word-break:break-all}
+  .addrbox .dot{flex:none;width:9px;height:9px;border-radius:50%;background:#D9D5E8}
+  .addrbox.live .dot{background:#22c55e;animation:pl 1.8s infinite}
+  @keyframes pl{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.35)}50%{box-shadow:0 0 0 6px rgba(34,197,94,0)}}
+  .addrbox .ph{color:var(--mut);font-weight:600;font-size:14px}
+  .btn{padding:13px 19px;border:0;border-radius:12px;background:var(--vio);color:#fff!important;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
+  .btn svg{width:16px;height:16px}
   .btn:hover{background:var(--vio-d)}
   .btn:disabled{opacity:.55;cursor:wait}
-  .btn.ghost{background:#fff;color:var(--vio);border:1px solid var(--vio)}
+  .btn.ghost{background:#fff;color:var(--vio)!important;border:1px solid var(--vio)}
   .btn.ghost:hover{background:var(--chip)}
-  .note{color:var(--mut);font-size:14px}
-  .err{display:none;margin:14px 0;padding:12px 14px;border:1px solid #f3c2c2;background:#fdf0f0;border-radius:10px;color:#8c1d1d;font-size:14px}
-  .msg{padding:13px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+  .addrmeta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:11px;color:var(--mut);font-size:13px}
+  .addrmeta span{display:inline-flex;align-items:center;gap:6px}
+  .addrmeta svg{width:14px;height:14px}
+  .err{display:none;margin-top:14px;padding:12px 14px;border:1px solid #f3c2c2;background:#fdf0f0;border-radius:12px;color:#8c1d1d;font-size:14px}
+  .inhead{display:flex;align-items:center;gap:10px}
+  .inhead h2{font-size:1.12rem;margin:0}
+  .inhead .sp{flex:1}
+  .inhead .st{color:var(--mut);font-size:13px}
+  .rbtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--vio);cursor:pointer;display:grid;place-items:center}
+  .rbtn:hover{border-color:var(--vio);background:var(--chip)}
+  .rbtn svg{width:18px;height:18px}
+  .rbtn.busy svg{animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .empty{text-align:center;padding:30px 12px 24px;color:var(--mut)}
+  .empty .eic{width:64px;height:64px;margin:0 auto 10px;border-radius:20px;background:var(--chip);color:var(--vio);display:grid;place-items:center;animation:fl 3s ease-in-out infinite}
+  .empty .eic svg{width:30px;height:30px}
+  @keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .empty b{display:block;color:var(--ink);font-size:15.5px;margin-bottom:3px}
+  .empty p{margin:0;font-size:13.5px}
+  .msg{display:flex;gap:12px;align-items:flex-start;padding:14px 6px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:10px}
+  .msg:last-child{border-bottom:0}
   .msg:hover{background:#FBFAFD}
-  .msg .sb{font-weight:700;color:var(--ink)}
-  .msg .fr{color:var(--mut);font-size:13px}
-  .msg .dt{float:right;color:var(--mut);font-size:12px;font-weight:500}
-  .body{white-space:pre-wrap;word-wrap:break-word;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px;font-size:14.5px;line-height:1.6;display:none}
-  .rowb{display:flex;gap:10px;align-items:center;margin-top:16px}
-  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:all .25s;z-index:50}
+  .msg .av{flex:none;width:42px;height:42px;border-radius:50%;background:var(--chip);color:var(--vio);display:grid;place-items:center;font-weight:800;font-size:16px}
+  .msg .mm{flex:1;min-width:0}
+  .msg .sb{font-weight:700;color:var(--ink);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .msg .fr{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .msg .dt{flex:none;color:var(--mut);font-size:12px;font-weight:600;padding-top:2px}
+  .body{display:none;margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
+  .body.show{display:block}
+  .body .bsub{font-weight:700;font-size:16px;color:var(--ink);margin-bottom:8px}
+  .body .btxt{white-space:pre-wrap;word-wrap:break-word;font-size:14.5px;line-height:1.65;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:15px}
+  .feats{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:18px}
+  .feat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px 13px;text-align:center}
+  .feat .ic{width:38px;height:38px;margin:0 auto 8px;border-radius:12px;background:var(--chip);color:var(--vio);display:grid;place-items:center}
+  .feat .ic svg{width:19px;height:19px}
+  .feat b{display:block;font-size:14px;color:var(--ink)}
+  .feat span{font-size:12px;color:var(--mut);line-height:1.4;display:block;margin-top:2px}
+  .steps{margin-top:26px}
+  .steps h2{font-size:1.18rem;margin:0 0 4px}
+  .steps .sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+  .step{display:flex;gap:13px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .step:last-child{border-bottom:0}
+  .step .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--vio);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center}
+  .step b{color:var(--ink);font-size:15px}
+  .step p{margin:2px 0 0;color:var(--mut);font-size:13.5px}
+  .doms{margin-top:26px}
+  .doms h2{font-size:1.18rem;margin:0 0 4px}
+  .doms .sub{color:var(--mut);font-size:14px;margin:0 0 12px}
+  .fine{color:var(--mut);font-size:12.5px;text-align:center;margin:24px 0 6px}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:all .25s;z-index:60}
   .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media(max-width:560px){.feats{gap:8px}.feat{padding:12px 8px}.feat span{display:none}.hero h1{font-size:1.5rem}}
 </style>
 <link rel="canonical" href="https://hamzaeditz.tech/tempmail">
 <meta property="og:type" content="website">
@@ -40,83 +96,145 @@
 <meta name="twitter:description" content="Free temporary email — get an address and read OTPs instantly.">
 </head>
 <body>
-<main class="card">
-  <h1 style="font-size:26px;margin:6px 0 4px">Temp Mail</h1>
-  <p class="note" style="margin:0">A free temporary email address for sign-ups and OTPs. Valid for 7 days.</p>
-
-  <div class="addr">
-    <div class="box" id="addrBox">Tap “New Address” to get your email</div>
-    <button class="btn ghost" id="copy" type="button">Copy</button>
-    <button class="btn" id="gen" type="button">New Address</button>
+<main class="wrap">
+  <div class="hero">
+    <div class="medal"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-10 6L2 7"/></svg></div>
+    <h1>Temp Mail</h1>
+    <p>A free temporary email address for sign-ups, verifications and OTPs — ready in one tap, no account needed.</p>
+    <div class="chips">
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>Instant address</span>
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Valid 7 days</span>
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>No sign-up</span>
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>Auto-refresh inbox</span>
+    </div>
   </div>
-  <div class="err" id="err"></div>
 
-  <div class="rowb">
-    <h2 style="font-size:19px;margin:0">Inbox</h2>
-    <span style="flex:1"></span>
-    <span class="note" id="status"></span>
-    <button class="btn ghost" id="refresh" type="button">Refresh</button>
+  <div class="card">
+    <label>Your temporary address</label>
+    <div class="addrrow">
+      <div class="addrbox" id="addrBox"><span class="dot"></span><span class="ph" id="addrTxt">Tap “New Address” to get your email</span></div>
+      <button class="btn ghost" id="copy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy</button>
+      <button class="btn" id="gen" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New Address</button>
+    </div>
+    <div class="addrmeta">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Stays valid for 7 days</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>Inbox checks itself every 15 seconds</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Your address is remembered on this device</span>
+    </div>
+    <div class="err" id="err"></div>
   </div>
-  <div id="list"><p class="note">No address yet.</p></div>
-  <div class="body" id="body"></div>
-  <p class="note" style="margin-top:14px">The inbox refreshes automatically every 15 seconds while this page is open.</p>
+
+  <div class="card">
+    <div class="inhead">
+      <h2>Inbox</h2>
+      <span class="sp"></span>
+      <span class="st" id="status"></span>
+      <button class="rbtn" id="refresh" type="button" title="Refresh inbox" aria-label="Refresh inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+    </div>
+    <div id="list">
+      <div class="empty">
+        <span class="eic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-10 6L2 7"/></svg></span>
+        <b>No address yet</b>
+        <p>Tap “New Address” above — your inbox will appear here.</p>
+      </div>
+    </div>
+    <div class="body" id="body"></div>
+  </div>
+
+  <div class="feats">
+    <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><b>OTP Ready</b><span>Verification codes land right here</span></div>
+    <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span><b>Private</b><span>Keep your real inbox spam-free</span></div>
+    <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span><b>Super Fast</b><span>Address in one tap, mail in seconds</span></div>
+  </div>
+
+  <div class="steps">
+    <h2>How it works</h2>
+    <p class="sub">Three simple steps</p>
+    <div class="step"><span class="n">1</span><span><b>Get your address</b><p>Tap “New Address” and copy the email we give you.</p></span></div>
+    <div class="step"><span class="n">2</span><span><b>Use it anywhere</b><p>Paste it on the site or app where you are signing up.</p></span></div>
+    <div class="step"><span class="n">3</span><span><b>Read the mail here</b><p>OTPs and messages appear in the inbox above — tap one to open it.</p></span></div>
+  </div>
+
+  <div class="doms">
+    <h2>13 domains available</h2>
+    <p class="sub">Addresses rotate across trusted domains</p>
+    <div class="chips" style="justify-content:flex-start;margin-top:0" id="domChips"></div>
+  </div>
+
+  <p class="fine">Temp mail is for sign-ups and verifications — do not use it for important accounts you need to keep forever.</p>
 </main>
 <div class="toast" id="toast">Copied</div>
 <script src="hamza-ui.js?v=7"></script>
 <script src="hamza-ads.js" defer></script>
 <script>
-const addrBox=document.getElementById('addrBox'),gen=document.getElementById('gen'),copyBtn=document.getElementById('copy'),
-refreshBtn=document.getElementById('refresh'),list=document.getElementById('list'),err=document.getElementById('err'),
-statusEl=document.getElementById('status'),bodyEl=document.getElementById('body'),toast=document.getElementById('toast');
+const DOMAINS=['mail123.fr','mail456.fr','mail789.fr','mail1mail.com','mail123.click','mail123.com.br','mail123.beer','mail123box.tech','mail123.pro','mail123.site','mail123.online','mail123.tech','mail123.website'];
+document.getElementById('domChips').innerHTML=DOMAINS.map(d=>'<span class="fchip">'+d+'</span>').join('');
+
+const addrBox=document.getElementById('addrBox'),addrTxt=document.getElementById('addrTxt'),gen=document.getElementById('gen'),
+copyBtn=document.getElementById('copy'),refreshBtn=document.getElementById('refresh'),list=document.getElementById('list'),
+err=document.getElementById('err'),statusEl=document.getElementById('status'),bodyEl=document.getElementById('body'),
+toast=document.getElementById('toast');
 let email=localStorage.getItem('hz_tempmail')||'',timer=null,toastTimer=null;
 function showToast(m){toast.textContent=m;toast.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('on'),1600)}
 function showErr(t){err.textContent=t;err.style.display='block'}
-function esc(s){const d=document.createElement('div');d.textContent=s==null?'':String(s);return d.innerHTML}
 function field(o,keys){for(const k of keys){if(o&&o[k])return o[k]}return ''}
+function emptyHTML(b,p){return '<div class="empty"><span class="eic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-10 6L2 7"/></svg></span><b>'+b+'</b><p>'+p+'</p></div>'}
+function setAddr(a){addrTxt.textContent=a;addrTxt.classList.remove('ph');addrBox.classList.add('live')}
 async function newAddr(){
   gen.disabled=true;gen.textContent='Creating...';err.style.display='none';
   try{
     const r=await fetch('/api/tools?action=tempmail_new');const d=await r.json();
     if(!d.success)throw new Error(d.message||'failed');
     email=d.address;localStorage.setItem('hz_tempmail',email);
-    addrBox.textContent=email;bodyEl.style.display='none';loadInbox();startAuto();
+    setAddr(email);bodyEl.classList.remove('show');loadInbox();startAuto();showToast('New address ready');
   }catch(e){showErr(e.message&&e.message!=='failed'?e.message:'Something went wrong. Please try again.')}
-  finally{gen.disabled=false;gen.textContent='New Address'}
+  finally{gen.disabled=false;gen.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New Address'}
 }
 async function loadInbox(){
   if(!email)return;
-  statusEl.textContent='Checking…';
+  refreshBtn.classList.add('busy');statusEl.textContent='Checking…';
   try{
     const r=await fetch('/api/tools?action=tempmail_inbox&email='+encodeURIComponent(email));const d=await r.json();
     if(!d.success)throw new Error(d.message||'failed');
     statusEl.textContent=d.count?d.count+' message'+(d.count>1?'s':''):'Empty';
     list.innerHTML='';
-    if(!d.messages.length){list.innerHTML='<p class="note">Inbox is empty — waiting for mail…</p>';return}
+    if(!d.messages.length){list.innerHTML=emptyHTML('Inbox is empty','Waiting for mail… OTPs usually arrive within seconds.');return}
     d.messages.forEach(m=>{
       const id=field(m,['id','message_id','_id']);
+      const from=field(m,['from','sender','from_address'])||'Unknown sender';
       const row=document.createElement('div');row.className='msg';
-      row.innerHTML='<span class="dt">'+esc(field(m,['date','time','created_at']))+'</span><span class="sb">'+esc(field(m,['subject'])||'(no subject)')+'</span><br><span class="fr">'+esc(field(m,['from','sender','from_address']))+'</span>';
+      const av=document.createElement('span');av.className='av';av.textContent=(from.trim()[0]||'?').toUpperCase();
+      const mm=document.createElement('span');mm.className='mm';
+      const sb=document.createElement('div');sb.className='sb';sb.textContent=field(m,['subject'])||'(no subject)';
+      const fr=document.createElement('div');fr.className='fr';fr.textContent=from;
+      mm.appendChild(sb);mm.appendChild(fr);
+      const dt=document.createElement('span');dt.className='dt';dt.textContent=field(m,['date','time','created_at']);
+      row.appendChild(av);row.appendChild(mm);row.appendChild(dt);
       row.onclick=()=>openMsg(id);
       list.appendChild(row);
     });
   }catch(e){statusEl.textContent='';showErr(e.message&&e.message!=='failed'?e.message:'Inbox could not load.')}
+  finally{refreshBtn.classList.remove('busy')}
 }
 async function openMsg(id){
   if(!id)return;
-  bodyEl.style.display='block';bodyEl.textContent='Loading…';
+  bodyEl.classList.add('show');bodyEl.innerHTML='<p style="color:var(--mut)">Loading…</p>';
   try{
     const r=await fetch('/api/tools?action=tempmail_msg&email='+encodeURIComponent(email)+'&id='+encodeURIComponent(id));const d=await r.json();
     let txt=field(d,['text','body_text','plain','content']);
     if(!txt){const html=field(d,['html','body','body_html']);if(html){const div=document.createElement('div');div.innerHTML=html;txt=div.textContent}}
-    bodyEl.textContent=(field(d,['subject'])?field(d,['subject'])+'\n\n':'')+(txt||'This message has no readable text.');
+    bodyEl.innerHTML='';
+    const sub=document.createElement('div');sub.className='bsub';sub.textContent=field(d,['subject'])||'Message';
+    const bt=document.createElement('div');bt.className='btxt';bt.textContent=txt||'This message has no readable text.';
+    bodyEl.appendChild(sub);bodyEl.appendChild(bt);
     bodyEl.scrollIntoView({behavior:'smooth',block:'nearest'});
-  }catch(e){bodyEl.textContent='Message could not load.'}
+  }catch(e){bodyEl.innerHTML='<p style="color:var(--mut)">Message could not load.</p>'}
 }
 function startAuto(){clearInterval(timer);timer=setInterval(()=>{if(email&&!document.hidden)loadInbox()},15000)}
 gen.onclick=newAddr;
 refreshBtn.onclick=loadInbox;
 copyBtn.onclick=async()=>{if(!email){showErr('Create an address first.');return}try{await navigator.clipboard.writeText(email)}catch(e){}showToast('Email copied')};
-if(email){addrBox.textContent=email;loadInbox();startAuto()}
+if(email){setAddr(email);loadInbox();startAuto()}
 </script>
 </body>
 </html>
