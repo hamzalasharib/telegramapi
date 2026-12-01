@@ -1,216 +1,136 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SheerID Verifier - HamzaEditz 2.0</title>
-    <script src="https://unpkg.com/feather-icons"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Fira+Code:wght@400&display=swap" rel="stylesheet">
-    <style>
-        /* HamzaEditz 2.0 Theme Variables */
-        :root {
-            --bg-color: #0f0f12;
-            --card-color: #1f1f1f;
-            --text-color: #ffffff;
-            --text-secondary: #a0a0a0;
-            --primary-gradient: #6D28D9;
-            --input-bg: #2a2a2a;
-            --border-radius: 12px;
-            --terminal-bg: #17132B;
-            --terminal-text: #4ADE80;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            font-family: 'Poppins', sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .container {
-            background-color: var(--card-color);
-            padding: 2rem;
-            border-radius: 16px;
-            width: 100%;
-            max-width: 500px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-            border: 1px solid rgba(109, 40, 217, 0.14);
-        }
-
-        /* Animated Gradient Text */
-        .brand-title {
-            font-size: 2rem;
-            font-weight: 700;
-            text-align: center;
-            margin-bottom: 1.5rem;
-            color: #1C1930;
-        }
-
-        @keyframes gradientMove {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-
-        .form-group {
-            margin-bottom: 1.2rem;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 0.5rem;
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-        }
-
-        /* Inputs & Selects */
-        input[type="text"], select {
-            width: 100%;
-            padding: 12px 15px;
-            background-color: var(--input-bg);
-            border: 1px solid #333;
-            border-radius: var(--border-radius);
-            color: #fff;
-            font-family: inherit;
-            outline: none;
-            transition: 0.3s;
-        }
-
-        input[type="text"]:focus, select:focus {
-            border-color: #6D28D9;
-            box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.22);
-        }
-
-        /* Custom Select Arrow */
-        select {
-            appearance: none;
-            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%236D28D9%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
-            background-repeat: no-repeat;
-            background-position: right 1rem top 50%;
-            background-size: 0.65rem auto;
-        }
-
-        /* Button */
-        .btn-submit {
-            width: 100%;
-            padding: 12px;
-            background: var(--primary-gradient);
-            border: none;
-            border-radius: var(--border-radius);
-            color: #fff;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .btn-submit:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(109, 40, 217, 0.3);
-        }
-
-        .btn-submit:disabled {
-            opacity: 0.7;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        /* TERMINAL STYLE LOGS */
-        .terminal-window {
-            margin-top: 1.5rem;
-            background-color: var(--terminal-bg);
-            padding: 1rem;
-            border-radius: var(--border-radius);
-            border: 1px solid #333;
-            min-height: 150px;
-            max-height: 200px;
-            overflow-y: auto;
-            font-family: 'Fira Code', monospace;
-            font-size: 0.85rem;
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
-        }
-
-        .log-line {
-            opacity: 0;
-            animation: fadeIn 0.3s forwards;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        @keyframes fadeIn {
-            to { opacity: 1; }
-        }
-
-        .log-text { color: #D9D5E8; }
-        .log-success { color: #4ADE80; font-weight: bold; }
-        .log-error { color: #FF8A94; font-weight: bold; }
-        .log-highlight { color: #C4B5FD; }
-        .log-info { color: #7DD3FC; }
-
-        .footer {
-            margin-top: 1.5rem;
-            text-align: center;
-            font-size: 0.8rem;
-            color: #5E5A75;
-        }
-    </style>
-<meta name="theme-color" content="#070a12">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2334d399'/%3E%3Cstop offset='.5' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%23a78bfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='26' fill='url(%23g)'/%3E%3Crect x='27' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='62' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='38' y='44' width='24' height='11' rx='4' fill='white'/%3E%3Cpath d='M46 38.5v23l20-11.5z' fill='%230b101d'/%3E%3C/svg%3E">
-<!-- HamzaEditz UI v3 -->
-<link rel="stylesheet" href="hamza-ui.css"><script src="hamza-ui.js" defer></script><script src="hamza-ads.js" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SheerID Verifier — HamzaEditz</title>
+<meta name="description" content="Run a SheerID verification for popular services — paste the link, pick the service and watch the live progress log.">
+<script src="https://unpkg.com/feather-icons"></script>
+<meta name="theme-color" content="#F6F6F9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%236D28D9'/%3E%3Crect x='27' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='62' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='38' y='44' width='24' height='11' rx='4' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="hamza-ui.css?v=8"><script src="hamza-ui.js" defer></script><script src="hamza-ads.js" defer></script>
+<style>
+  :root{--vio:#6D28D9;--vio-d:#5B21B6;--ink:#1C1930;--mut:#5E5A75;--line:#E9E7F2;--chip:#F1EAFB;--bg:#F6F6F9}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif}
+  main{max-width:760px;margin:0 auto;padding:26px 16px 34px}
+  html:not(.hz-app) body .back{display:inline-flex;align-items:center;gap:7px;color:var(--mut)!important;text-decoration:none;font-weight:700;font-size:14px}
+  .back svg{width:16px;height:16px}
+  .hero{text-align:center;padding:26px 0 6px}
+  .medal{width:74px;height:74px;margin:0 auto 14px;border-radius:22px;background:linear-gradient(135deg,#6D28D9,#0EA5E9);display:grid;place-items:center;color:#fff;box-shadow:0 14px 30px -10px rgba(109,40,217,.45)}
+  .medal svg{width:36px;height:36px}
+  h1{font-family:Sora,Manrope,sans-serif;font-size:clamp(26px,5vw,36px);margin:0 0 8px;letter-spacing:-.02em}
+  .sub{color:var(--mut);font-size:15.5px;max-width:520px;margin:0 auto;line-height:1.6}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+  .fchip{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600}
+  .fchip svg{width:15px;height:15px;color:var(--vio)}
+  .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:22px;box-shadow:0 10px 30px -18px rgba(28,25,48,.18)}
+  .card h2{font-family:Sora,Manrope,sans-serif;font-size:19px;margin:0 0 6px}
+  .card .cs{color:var(--mut);font-size:14px;line-height:1.6;margin:0 0 14px}
+  .form-group{margin-bottom:1.1rem}
+  .form-group label{display:block;margin-bottom:.5rem;color:var(--mut);font-size:.9rem;font-weight:600}
+  input[type="text"], select{width:100%;padding:13px 15px;background:#fff;border:1.5px solid var(--line);border-radius:12px;color:var(--ink);font:inherit;outline:none;transition:.25s}
+  input[type="text"]:focus, select:focus{border-color:var(--vio);box-shadow:0 0 0 3px rgba(109,40,217,.18)}
+  select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%236D28D9%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");background-repeat:no-repeat;background-position:right 1rem top 50%;background-size:.65rem auto}
+  html:not(.hz-app) body .btn-submit{width:100%;padding:13px;background:var(--vio)!important;border:none;border-radius:12px;color:#fff!important;font:inherit;font-size:1rem;font-weight:700;cursor:pointer;transition:transform .2s,box-shadow .2s;display:flex;justify-content:center;align-items:center;gap:8px}
+  html:not(.hz-app) body .btn-submit:hover{background:var(--vio-d)!important;transform:translateY(-2px);box-shadow:0 5px 15px rgba(109,40,217,.3)}
+  .btn-submit:disabled{opacity:.7;cursor:not-allowed;transform:none}
+  .btn-submit svg{width:18px;height:18px}
+  .terminal-window{margin-top:1.5rem;background:#17132B;padding:1rem;border-radius:12px;border:1px solid #2A2450;min-height:150px;max-height:220px;overflow-y:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;display:flex;flex-direction:column;gap:5px;box-shadow:inset 0 0 20px rgba(0,0,0,.45)}
+  .log-line{opacity:0;animation:fadeIn .3s forwards;display:flex;align-items:center;gap:8px}
+  @keyframes fadeIn{to{opacity:1}}
+  .log-text{color:#D9D5E8}
+  .log-success{color:#4ADE80;font-weight:bold}
+  .log-error{color:#FF8A94;font-weight:bold}
+  .log-highlight{color:#C4B5FD}
+  .log-info{color:#7DD3FC}
+  .feats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+  @media(max-width:680px){.feats{grid-template-columns:1fr}}
+  .feat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+  .feat .ic{width:38px;height:38px;border-radius:12px;background:var(--chip);color:var(--vio);display:grid;place-items:center;margin-bottom:9px}
+  .feat .ic svg{width:19px;height:19px}
+  .feat b{display:block;font-size:14.5px;margin-bottom:3px}
+  .feat span{color:var(--mut);font-size:13.5px;line-height:1.55;display:block}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media(max-width:680px){.steps{grid-template-columns:1fr}}
+  .step{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:15px}
+  .step b{display:flex;align-items:center;gap:9px;font-size:14.5px;margin-bottom:5px}
+  html:not(.hz-app) body .step b .n{font-style:normal;width:26px;height:26px;flex:0 0 26px;border-radius:9px;display:grid;place-items:center;background:var(--vio);color:#fff;font-size:13px;font-weight:800}
+  .step span{color:var(--mut);font-size:13.5px;line-height:1.55;display:block}
+  .fine{text-align:center;color:var(--mut);font-size:12.5px;margin-top:20px;line-height:1.6}
+</style>
+<link rel="canonical" href="https://hamzaeditz.tech/id">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HamzaEditz">
+<meta property="og:title" content="SheerID Verifier — HamzaEditz">
+<meta property="og:description" content="Run a SheerID verification for popular services — paste the link, pick the service and watch the live progress log.">
+<meta property="og:url" content="https://hamzaeditz.tech/id">
+<meta property="og:image" content="https://hamzaeditz.tech/icon-512.png">
+<meta name="twitter:card" content="summary">
 </head>
 <body>
+<main>
+  <a class="back" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>All tools</a>
 
-    <div class="container">
-        <h1 class="brand-title">SheerID Bypass</h1>
+  <div class="hero">
+    <div class="medal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></div>
+    <h1>SheerID Verifier</h1>
+    <p class="sub">Paste a SheerID verification link, choose the service, and watch every step happen live in the progress log.</p>
+    <div class="chips">
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></svg>Live progress log</span>
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Multiple services</span>
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>Fast process</span>
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>No sign-up</span>
+    </div>
+  </div>
 
-        <div class="form-group">
-            <label for="sheerUrl">SheerID Verification URL</label>
-            <input type="text" id="sheerUrl" placeholder="Paste verification link here...">
-        </div>
+  <div class="card">
+    <h2>Start a verification</h2>
+    <p class="cs">Paste the full verification link exactly as you received it.</p>
 
-        <div class="form-group">
-            <label for="serviceType">Select Service</label>
-            <select id="serviceType">
-                <option value="gpt">ChatGPT</option>
-                <option value="youtube">YouTube Premium</option>
-                <option value="gemini">Google Gemini</option>
-                <option value="spotify">Spotify</option>
-            </select>
-        </div>
-
-        <button class="btn-submit" onclick="startProcess()" id="submitBtn">
-            <i data-feather="zap"></i> Start Verification
-        </button>
-
-        <div class="terminal-window" id="terminal">
-            <div class="log-line"><span class="log-info">></span> <span class="log-text">System Ready... Waiting for input.</span></div>
-        </div>
-
-        <div class="footer">
-            Designed by HamzaEditz 2.0
-        </div>
+    <div class="form-group">
+      <label for="sheerUrl">SheerID Verification URL</label>
+      <input type="text" id="sheerUrl" placeholder="Paste verification link here...">
     </div>
 
-    <script>
+    <div class="form-group">
+      <label for="serviceType">Select Service</label>
+      <select id="serviceType">
+        <option value="gpt">ChatGPT</option>
+        <option value="youtube">YouTube Premium</option>
+        <option value="gemini">Google Gemini</option>
+        <option value="spotify">Spotify</option>
+      </select>
+    </div>
+
+    <button class="btn-submit" onclick="startProcess()" id="submitBtn">
+      <i data-feather="zap"></i> Start Verification
+    </button>
+
+    <div class="terminal-window" id="terminal">
+      <div class="log-line"><span class="log-info">></span> <span class="log-text">System Ready... Waiting for input.</span></div>
+    </div>
+  </div>
+
+  <div class="feats">
+    <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></svg></span><b>Live log</b><span>Every step of the process appears in the terminal-style log as it happens.</span></div>
+    <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><b>4 services</b><span>ChatGPT, YouTube Premium, Google Gemini and Spotify are supported.</span></div>
+    <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span><b>Clear result</b><span>The log ends with a clear success or failure message — no guessing.</span></div>
+  </div>
+
+  <div class="card">
+    <h2>How it works</h2>
+    <p class="cs">Three quick steps.</p>
+    <div class="steps">
+      <div class="step"><b><span class="n">1</span>Paste the link</b><span>Copy your SheerID verification link and paste it into the field above.</span></div>
+      <div class="step"><b><span class="n">2</span>Pick the service</b><span>Choose the service the verification belongs to.</span></div>
+      <div class="step"><b><span class="n">3</span>Start &amp; watch</b><span>Tap Start Verification and follow the live log until the result appears.</span></div>
+    </div>
+  </div>
+
+  <p class="fine">Designed by HamzaEditz. Use only with your own verification links.</p>
+</main>
+<script>
         feather.replace();
 
         // Helper function for delay
@@ -326,7 +246,5 @@
         `;
         document.head.appendChild(styleSheet);
     </script>
-
 </body>
-  </html>
-  
+</html>
