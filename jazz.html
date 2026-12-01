@@ -1,48 +1,100 @@
 <!DOCTYPE html>
-<html lang="ur">
+<html lang="en">
 <head>
-
-  <meta charset="UTF-8" />
-  <script>(function(s){s.dataset.zone='10133824',s.src='https://groleegni.net/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Jazz Free Package</title>
-  <style>
-    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:#ffffff; color:#1C1930; margin:0; }
-    .wrap { max-width: 640px; margin: 40px auto; padding: 24px; background:#ffffff; border:1px solid #E9E7F2; border-radius:14px; }
-    h1 { font-size: 24px; margin: 0 0 14px; color:#1C1930; }
-    p.hint { margin: 0 0 16px; color:#5E5A75; }
-    .card { background:#F4F3F8; border:1px solid #F4F3F8; border-radius:12px; padding:16px; margin-top: 12px; }
-    .option { display:flex; align-items:center; gap:10px; padding:10px; border-radius:10px; cursor:pointer; }
-    .option:hover { background:#F1EAFB; }
-    .option input { transform: scale(1.2); }
-    .label { font-weight: 600; color:#1C1930; }
-    .desc { font-size: 13px; color:#5E5A75; margin-top: 2px; }
-    .field { margin-top:16px; display:grid; gap:6px; }
-    .field label { font-size: 13px; color:#5E5A75; }
-    .field input { padding:12px; border-radius:10px; border:1px solid #D9D5E8; background:#F4F3F8; color:#1C1930; outline:none; }
-    .field input:focus { border-color:#6D28D9; box-shadow: 0 0 0 3px rgba(109,40,217,0.22); }
-    .btn { margin-top:18px; width:100%; padding:12px; border:none; border-radius:10px; background:#6D28D9; color:white; font-weight:700; cursor:pointer; }
-    .btn:disabled { background:#EFEAFB; cursor:not-allowed; }
-    .note { margin-top:10px; font-size:12px; color:#5E5A75; }
-    .toast { position:fixed; left:50%; transform:translateX(-50%); bottom:20px; background:#F4F3F8; border:1px solid #D9D5E8; color:#1C1930; padding:10px 14px; border-radius:10px; font-size:13px; display:none; }
-    .sr-only { position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden; }
-  </style>
-<meta name="theme-color" content="#F4F3F8">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2334d399'/%3E%3Cstop offset='.5' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%23a78bfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='26' fill='url(%23g)'/%3E%3Crect x='27' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='62' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='38' y='44' width='24' height='11' rx='4' fill='white'/%3E%3Cpath d='M46 38.5v23l20-11.5z' fill='%230b101d'/%3E%3C/svg%3E">
-<!-- HamzaEditz UI v3 -->
-<link rel="stylesheet" href="hamza-ui.css"><script src="hamza-ui.js" defer></script><script src="hamza-ads.js" defer></script>
+<meta charset="UTF-8" />
+<script>(function(s){s.dataset.zone='10133824',s.src='https://groleegni.net/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Jazz Free Package — HamzaEditz</title>
+<meta name="description" content="Activate a free Jazz package — pick an option, enter your Jazz number and tap Activate.">
+<meta name="theme-color" content="#F6F6F9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%236D28D9'/%3E%3Crect x='27' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='62' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='38' y='44' width='24' height='11' rx='4' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="hamza-ui.css?v=8">
+<script src="hamza-ui.js" defer></script>
+<script src="hamza-ads.js" defer></script>
+<style>
+  :root{--vio:#6D28D9;--vio-d:#5B21B6;--ink:#1C1930;--mut:#5E5A75;--line:#E9E7F2;--chip:#F1EAFB;--bg:#F6F6F9}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif}
+  main{max-width:760px;margin:0 auto;padding:26px 16px 34px}
+  html:not(.hz-app) body .back{display:inline-flex;align-items:center;gap:7px;color:var(--mut)!important;text-decoration:none;font-weight:700;font-size:14px}
+  .back svg{width:16px;height:16px}
+  .hero{text-align:center;padding:26px 0 6px}
+  .medal{width:74px;height:74px;margin:0 auto 14px;border-radius:22px;background:linear-gradient(135deg,#F43F5E,#F97316);display:grid;place-items:center;color:#fff;box-shadow:0 14px 30px -10px rgba(244,63,94,.45)}
+  .medal svg{width:36px;height:36px}
+  h1{font-family:Sora,Manrope,sans-serif;font-size:clamp(26px,5vw,36px);margin:0 0 8px;letter-spacing:-.02em}
+  .sub{color:var(--mut);font-size:15.5px;max-width:520px;margin:0 auto;line-height:1.6}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+  .fchip{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600}
+  .fchip svg{width:15px;height:15px;color:var(--vio)}
+  .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:22px;box-shadow:0 10px 30px -18px rgba(28,25,48,.18)}
+  .card h2{font-family:Sora,Manrope,sans-serif;font-size:19px;margin:0 0 6px}
+  .card .cs{color:var(--mut);font-size:14px;line-height:1.6;margin:0 0 14px}
+  .pkgroup{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px;margin-top:4px}
+  .option{display:flex;align-items:center;gap:10px;padding:12px;border-radius:10px;cursor:pointer}
+  .option:hover{background:var(--chip)}
+  .option input{transform:scale(1.2);accent-color:var(--vio)}
+  .label{font-weight:700;color:var(--ink)}
+  .desc{font-size:13px;color:var(--mut);margin-top:2px}
+  .field{margin-top:18px;display:grid;gap:6px}
+  .field label{font-size:13px;font-weight:600;color:var(--mut)}
+  .field input{padding:13px 15px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:inherit;outline:none}
+  .field input:focus{border-color:var(--vio);box-shadow:0 0 0 3px rgba(109,40,217,.18)}
+  html:not(.hz-app) body .btn{margin-top:18px;width:100%;padding:13px;border:none;border-radius:12px;background:var(--vio)!important;color:#fff!important;font:inherit;font-weight:700;cursor:pointer}
+  html:not(.hz-app) body .btn:hover{background:var(--vio-d)!important}
+  html:not(.hz-app) body .btn:disabled{background:#EFEAFB!important;color:#8B7BB8!important;cursor:not-allowed}
+  .note{margin-top:12px;font-size:12.5px;color:var(--mut);line-height:1.6}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:50;background:#fff;border:1px solid var(--line);box-shadow:0 12px 30px -12px rgba(28,25,48,.35);color:var(--ink);padding:11px 16px;border-radius:12px;font-size:13.5px;font-weight:600;display:none}
+  .sr-only{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+  .feats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+  @media(max-width:680px){.feats{grid-template-columns:1fr}}
+  .feat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+  .feat .ic{width:38px;height:38px;border-radius:12px;background:var(--chip);color:var(--vio);display:grid;place-items:center;margin-bottom:9px}
+  .feat .ic svg{width:19px;height:19px}
+  .feat b{display:block;font-size:14.5px;margin-bottom:3px}
+  .feat span{color:var(--mut);font-size:13.5px;line-height:1.55;display:block}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media(max-width:680px){.steps{grid-template-columns:1fr}}
+  .step{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:15px}
+  .step b{display:flex;align-items:center;gap:9px;font-size:14.5px;margin-bottom:5px}
+  html:not(.hz-app) body .step b .n{font-style:normal;width:26px;height:26px;flex:0 0 26px;border-radius:9px;display:grid;place-items:center;background:var(--vio);color:#fff;font-size:13px;font-weight:800}
+  .step span{color:var(--mut);font-size:13.5px;line-height:1.55;display:block}
+  .fine{text-align:center;color:var(--mut);font-size:12.5px;margin-top:20px;line-height:1.6}
+</style>
+<link rel="canonical" href="https://hamzaeditz.tech/jazz">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HamzaEditz">
+<meta property="og:title" content="Jazz Free Package — HamzaEditz">
+<meta property="og:description" content="Activate a free Jazz package — pick an option, enter your Jazz number and tap Activate.">
+<meta property="og:url" content="https://hamzaeditz.tech/jazz">
+<meta property="og:image" content="https://hamzaeditz.tech/icon-512.png">
+<meta name="twitter:card" content="summary">
 </head>
 <body>
-  <div class="wrap">
-    <h1>Jazz free package</h1>
-    <p class="hint">Select an option below, enter your Jazz number and tap Activate.</p>
+<main>
+  <a class="back" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>All tools</a>
 
-    <div class="card" role="group" aria-label="Package options">
+  <div class="hero">
+    <div class="medal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 21a9.5 9.5 0 1 1 13 0"/><path d="M8.8 17.5a5.5 5.5 0 1 1 6.4 0"/><circle cx="12" cy="14.5" r="1.1" fill="currentColor" stroke="none"/></svg></div>
+    <h1>Jazz Free Package</h1>
+    <p class="sub">Pick a free package below, enter your Jazz number and tap Activate.</p>
+    <div class="chips">
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>100% free</span>
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>One-tap activation</span>
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M12 18h.01"/></svg>Jazz numbers only</span>
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>No sign-up</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Choose your package</h2>
+    <p class="cs">Select one option, then enter the Jazz number it should be activated on.</p>
+
+    <div class="pkgroup" role="group" aria-label="Package options">
       <label class="option">
         <input type="radio" name="pkg" value="1200min" />
         <div>
           <div class="label">1200 Minutes (Monthly)</div>
-          <div class="desc">Mahina bhar ke liye domestic minutes.</div>
+          <div class="desc">Domestic minutes for the whole month.</div>
         </div>
       </label>
 
@@ -50,7 +102,7 @@
         <input type="radio" name="pkg" value="100gb100d" />
         <div>
           <div class="label">100 GB (100 Days)</div>
-          <div class="desc">Lamba duration data bundle.</div>
+          <div class="desc">A long-duration data bundle.</div>
         </div>
       </label>
 
@@ -58,7 +110,7 @@
         <input type="radio" name="pkg" value="35gbsocial" />
         <div>
           <div class="label">35 GB Social Media</div>
-          <div class="desc">Facebook, Instagram, YouTube waghera ke liye.</div>
+          <div class="desc">For Facebook, Instagram, YouTube and more.</div>
         </div>
       </label>
     </div>
@@ -71,15 +123,34 @@
     </div>
 
     <button id="activateBtn" class="btn">Activate</button>
-    <div class="note">Ye Pkgs Kabhi Bhi Khatam Ho Sakte Hain To Jitna Ho Sake Otna Use Kar Lain..</div>
+    <div class="note">These packages can end at any time, so use them as much as you can while they last.</div>
   </div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div class="feats">
+    <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/></svg></span><b>Minutes &amp; data</b><span>Choose from monthly minutes, a big long-term data bundle or a social media pack.</span></div>
+    <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span><b>Instant start</b><span>No forms and no waiting — select, enter your number and activate.</span></div>
+    <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><b>Nothing stored</b><span>Your number is only used for the activation. Nothing is saved.</span></div>
+  </div>
 
-  <!-- Hidden audio element (no controls shown, so user hears audio without download link) -->
-  <audio id="hiddenAudio" class="sr-only" preload="none" loop></audio>
+  <div class="card">
+    <h2>How it works</h2>
+    <p class="cs">Three quick steps.</p>
+    <div class="steps">
+      <div class="step"><b><span class="n">1</span>Pick a package</b><span>Select the minutes or data option that suits you.</span></div>
+      <div class="step"><b><span class="n">2</span>Enter your number</b><span>Type your Jazz number in the 03XXXXXXXXX format.</span></div>
+      <div class="step"><b><span class="n">3</span>Tap Activate</b><span>Hit the button and the activation starts right away.</span></div>
+    </div>
+  </div>
 
-  <script>
+  <p class="fine">Free packages are offered for a limited time and can be withdrawn at any time.</p>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- Hidden audio element (no controls shown, so user hears audio without download link) -->
+<audio id="hiddenAudio" class="sr-only" preload="none" loop></audio>
+
+<script>
     const btn = document.getElementById('activateBtn');
     const msisdn = document.getElementById('msisdn');
     const toast = document.getElementById('toast');
@@ -142,6 +213,6 @@
       e.preventDefault();
     }, false);
   </script>
-  <script>(function(s){s.dataset.zone='10133824',s.src='https://groleegni.net/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+<script>(function(s){s.dataset.zone='10133824',s.src='https://groleegni.net/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 </body>
 </html>
