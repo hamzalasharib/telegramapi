@@ -3,218 +3,140 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HamzaEditz 2.0 - Insta Downloader</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <title>Instagram Downloader | HamzaEditz</title>
+  <meta name="description" content="Download Instagram videos and save thumbnails — paste a link, tap fetch, done. Free, no sign-up.">
+  <meta name="theme-color" content="#F6F6F9">
   <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
 
   <style>
-    :root {
-      --primary-gradient: #6D28D9;
-      --primary-color: #6D28D9;
-      --bg-dark: #0f0f12;
-      --bg-light: #1f1f1f;
-      --bg-lighter: #2a2a2a;
-      --border-color: #333;
-      --error-color: #DC2626;
-      --success-color: #15803D;
-    }
+    :root{--vio:#6D28D9;--vio-d:#5B21B6;--ink:#1C1930;--mut:#5E5A75;--line:#E9E7F2;--chip:#F1EAFB;--bg:#F6F6F9;--error-color:#DC2626;--success-color:#15803D}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif}
+    main{max-width:680px;margin:0 auto;padding:26px 16px 34px}
+    .back{display:inline-flex;align-items:center;gap:7px;color:var(--mut);text-decoration:none;font-weight:700;font-size:14px}
+    .back svg{width:16px;height:16px}
+    .hero{text-align:center;padding:26px 0 6px}
+    .medal{width:74px;height:74px;margin:0 auto 14px;border-radius:22px;background:linear-gradient(135deg,#F59E0B,#EC4899 55%,#6D28D9);display:grid;place-items:center;color:#fff;box-shadow:0 14px 30px -10px rgba(236,72,153,.45)}
+    .medal svg{width:36px;height:36px}
+    h1{font-family:Sora,Manrope,sans-serif;font-size:clamp(26px,5vw,34px);margin:0 0 8px;letter-spacing:-.02em}
+    .sub{color:var(--mut);font-size:15.5px;max-width:520px;margin:0 auto;line-height:1.6}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+    .fchip{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600;color:var(--ink)}
+    .fchip svg{width:15px;height:15px;color:var(--vio)}
+    .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:22px;box-shadow:0 10px 30px -18px rgba(28,25,48,.18)}
+    .card h2{font-family:Sora,Manrope,sans-serif;font-size:19px;margin:0 0 6px}
+    .card .cs{color:var(--mut);font-size:14px;line-height:1.6;margin:0 0 14px}
 
-    * { box-sizing: border-box; }
-    html, body {
-      height: 100%;
-      margin: 0;
-      font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg-dark);
-      color: #f0f0f0;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-    }
-    
-    .container {
-      width: 100%;
-      max-width: 500px;
-    }
+    form{display:flex;flex-direction:column;gap:15px}
+    .input-group{position:relative;display:flex;gap:10px}
+    input[type="url"]{background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:13px 15px;font:inherit;font-size:15px;width:100%;transition:border-color .3s,box-shadow .3s;flex-grow:1}
+    input[type="url"]:focus{outline:none;border-color:var(--vio);box-shadow:0 0 0 4px rgba(109,40,217,.15)}
+    html:not(.hz-app) body .btn{background:var(--vio)!important;color:#fff!important;border:none;padding:13px 20px;border-radius:12px;cursor:pointer;font:inherit;font-weight:700;font-size:15px;transition:transform .2s,opacity .2s,background .2s;position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+    html:not(.hz-app) body .btn:hover{background:var(--vio-d)!important;opacity:.95;transform:scale(1.02)}
+    html:not(.hz-app) body .btn:disabled{background:#B9B4CC!important;cursor:not-allowed;opacity:.7;transform:none}
+    .btn .ripple{position:absolute;border-radius:50%;background-color:rgba(255,255,255,.6);transform:scale(0);animation:ripple-effect .6s linear}
+    @keyframes ripple-effect{to{transform:scale(4);opacity:0}}
+    @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+    .spinning{animation:spin 1s linear infinite}
 
-    .card {
-      background: var(--bg-light);
-      border-radius: 12px;
-      padding: 25px 30px;
-      border: 1px solid var(--border-color);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-    }
-    
-    h1 {
-      font-size: 1.75rem; 
-      margin: 0 0 20px 0;
-      font-weight: 700;
-      text-align: center;
-      color: #1C1930;
-    }
-    
-    form {
-      display: flex;
-      flex-direction: column;
-      gap: 15px;
-    }
+    #messageBox{display:none;padding:12px 14px;margin-top:16px;border-radius:12px;font-size:14px;font-weight:600;text-align:center}
+    #messageBox.success{background:#F0FDF4;color:var(--success-color);border:1px solid #BBF7D0}
+    #messageBox.error{background:#FDF0F0;color:var(--error-color);border:1px solid #F3C2C2}
 
-    .input-group {
-      position: relative;
-      display: flex;
-      gap: 10px;
-    }
+    #resultsContainer{display:none;margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
+    #thumbnailImage{width:100%;max-height:400px;object-fit:cover;border-radius:14px;border:1px solid var(--line);margin-bottom:15px}
+    .download-links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+    .download-links .btn{flex-grow:1}
 
-    input[type="url"] {
-      background: var(--bg-lighter);
-      color: white;
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      padding: 12px 14px;
-      font-family: "Poppins", sans-serif;
-      font-size: 1rem;
-      width: 100%;
-      transition: border-color 0.3s, box-shadow 0.3s;
-      flex-grow: 1;
-    }
-
-    input[type="url"]:focus {
-      outline: none;
-      border-color: var(--primary-color);
-      box-shadow: 0 0 10px rgba(142, 45, 226, 0.5);
-    }
-    
-    /* Button Styles (Ripple Effect) */
-    .btn {
-      background: var(--primary-gradient);
-      border: none;
-      color: white;
-      padding: 12px 20px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 1rem;
-      transition: transform 0.2s, opacity 0.2s;
-      position: relative;
-      overflow: hidden;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      text-decoration: none; /* For <a> tags */
-    }
-    .btn:hover { 
-      opacity: 0.9;
-      transform: scale(1.02);
-    }
-    .btn:disabled {
-      background: #555;
-      cursor: not-allowed;
-      opacity: 0.7;
-    }
-    .btn .ripple {
-      position: absolute;
-      border-radius: 50%;
-      background-color: rgba(255, 255, 255, 0.6);
-      transform: scale(0);
-      animation: ripple-effect 0.6s linear;
-    }
-    @keyframes ripple-effect {
-      to {
-        transform: scale(4);
-        opacity: 0;
-      }
-    }
-    @keyframes spin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    .spinning {
-      animation: spin 1s linear infinite;
-    }
-
-    /* Message Box */
-    #messageBox {
-      display: none;
-      padding: 12px;
-      margin-top: 20px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      text-align: center;
-    }
-    #messageBox.success {
-      background: rgba(46, 213, 115, 0.1);
-      color: var(--success-color);
-      border: 1px solid var(--success-color);
-    }
-    #messageBox.error {
-      background: rgba(255, 71, 87, 0.1);
-      color: var(--error-color);
-      border: 1px solid var(--error-color);
-    }
-    
-    /* Results */
-    #resultsContainer {
-      display: none;
-      margin-top: 20px;
-      padding-top: 20px;
-      border-top: 1px solid var(--border-color);
-    }
-    #thumbnailImage {
-      width: 100%;
-      max-height: 400px;
-      object-fit: cover;
-      border-radius: 8px;
-      margin-bottom: 15px;
-    }
-    .download-links {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-    }
-    .download-links .btn {
-      flex-grow: 1;
-    }
+    .feats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+    @media(max-width:680px){.feats{grid-template-columns:1fr}}
+    .feat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+    .feat .ic{width:38px;height:38px;border-radius:12px;background:var(--chip);color:var(--vio);display:grid;place-items:center;margin-bottom:9px}
+    .feat .ic svg{width:19px;height:19px}
+    .feat b{display:block;font-size:14.5px;margin-bottom:3px}
+    .feat span{color:var(--mut);font-size:13.5px;line-height:1.55;display:block}
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+    @media(max-width:680px){.steps{grid-template-columns:1fr}}
+    .step{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:15px}
+    .step b{display:flex;align-items:center;gap:9px;font-size:14.5px;margin-bottom:5px}
+    html:not(.hz-app) body .step b .n{font-style:normal;width:26px;height:26px;flex:0 0 26px;border-radius:9px;display:grid;place-items:center;background:var(--vio);color:#fff;font-size:13px;font-weight:800;position:relative;z-index:1}
+    .step span{color:var(--mut);font-size:13.5px;line-height:1.55;display:block}
+    .fine{text-align:center;color:var(--mut);font-size:12.5px;margin-top:20px;line-height:1.6}
   </style>
-<meta name="theme-color" content="#070a12">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2334d399'/%3E%3Cstop offset='.5' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%23a78bfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='26' fill='url(%23g)'/%3E%3Crect x='27' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='62' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='38' y='44' width='24' height='11' rx='4' fill='white'/%3E%3Cpath d='M46 38.5v23l20-11.5z' fill='%230b101d'/%3E%3C/svg%3E">
-<!-- HamzaEditz UI v3 -->
 <link rel="stylesheet" href="hamza-ui.css"><script src="hamza-ui.js" defer></script><script src="hamza-ads.js" defer></script>
+<link rel="canonical" href="https://hamzaeditz.tech/instagram">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HamzaEditz">
+<meta property="og:title" content="Instagram Downloader | HamzaEditz">
+<meta property="og:description" content="Download Instagram videos and save thumbnails — paste a link, tap fetch, done.">
+<meta property="og:url" content="https://hamzaeditz.tech/instagram">
+<meta property="og:image" content="https://hamzaeditz.tech/icon-512.png">
+<meta name="twitter:card" content="summary">
 </head>
 <body>
-  
-  <div class="container">
-    <div class="card">
-      <h1>Insta Downloader</h1>
-      
-      <form id="downloadForm">
-        <div class="input-group">
-          <input type="url" id="urlInput" placeholder="Paste Instagram URL here..." required>
-          <button type="submit" class="btn" id="searchButton">
-            <i data-feather="download"></i>
-          </button>
-        </div>
-      </form>
-      
-      <!-- Message Area -->
-      <div id="messageBox"></div>
+<main>
+  <a class="back" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>All tools</a>
 
-      <!-- Results Area -->
-      <div id="resultsContainer">
-        <img id="thumbnailImage" src="" alt="Video Thumbnail">
-        <div class="download-links">
-          <a href="#" id="downloadVideoBtn" class="btn" download>
-            <i data-feather="video"></i> Download Video
-          </a>
-          <a href="#" id="downloadThumbBtn" class="btn" download>
-            <i data-feather="image"></i> Download Image
-          </a>
-        </div>
+  <div class="hero">
+    <div class="medal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none"/></svg></div>
+    <h1>Instagram Downloader</h1>
+    <p class="sub">Paste any public Instagram video or reel link and save it to your device in seconds.</p>
+    <div class="chips">
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>Reels &amp; videos</span>
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>Thumbnail save</span>
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>Fast &amp; free</span>
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>No sign-up</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Download a video</h2>
+    <p class="cs">Works with public posts and reels. Private accounts can't be fetched.</p>
+    <form id="downloadForm">
+      <div class="input-group">
+        <input type="url" id="urlInput" placeholder="Paste Instagram URL here..." required>
+        <button type="submit" class="btn" id="searchButton">
+          <i data-feather="download"></i>
+        </button>
+      </div>
+    </form>
+
+    <!-- Message Area -->
+    <div id="messageBox"></div>
+
+    <!-- Results Area -->
+    <div id="resultsContainer">
+      <img id="thumbnailImage" src="" alt="Video Thumbnail">
+      <div class="download-links">
+        <a href="#" id="downloadVideoBtn" class="btn" download>
+          <i data-feather="video"></i> Download Video
+        </a>
+        <a href="#" id="downloadThumbBtn" class="btn" download>
+          <i data-feather="image"></i> Download Image
+        </a>
       </div>
     </div>
   </div>
+
+  <div class="feats">
+    <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg></span><b>Original quality</b><span>The video is saved exactly as posted — no compression added.</span></div>
+    <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg></span><b>Cover image too</b><span>Grab the post's thumbnail as a full image with one tap.</span></div>
+    <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><b>Nothing stored</b><span>Your link is only used to fetch the video. Nothing is kept.</span></div>
+  </div>
+
+  <div class="card">
+    <h2>How it works</h2>
+    <p class="cs">Three quick steps.</p>
+    <div class="steps">
+      <div class="step"><b><span class="n">1</span>Copy the link</b><span>Open the post in Instagram and copy its link from the share menu.</span></div>
+      <div class="step"><b><span class="n">2</span>Paste &amp; fetch</b><span>Paste the link above and tap the download button.</span></div>
+      <div class="step"><b><span class="n">3</span>Save it</b><span>Tap Download Video — or Download Image for the thumbnail.</span></div>
+    </div>
+  </div>
+
+  <p class="fine">For personal use only. Please respect the creators' rights.</p>
+</main>
 
   <script>
     document.addEventListener("DOMContentLoaded", () => {
@@ -339,4 +261,3 @@
   </script>
 </body>
 </html>
-
