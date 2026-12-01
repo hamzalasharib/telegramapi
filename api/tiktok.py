@@ -70,11 +70,17 @@ def _hz_blocked(h):
 
 class handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        if _hz_blocked(self): return
         qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
         mode = (qs.get("mode") or [""])[0].strip().lower()
         if mode == "media":
+            # Media relay links are capability URLs (they embed a signed
+            # CDN URL) and are opened by download buttons whose taps may
+            # carry no Referer at all (rel="noreferrer", download
+            # managers, in-app webviews) — the origin lock must not block
+            # them or the user just sees "Forbidden". The data endpoint
+            # below stays locked.
             return self._mode_media(qs)
+        if _hz_blocked(self): return
         url = (qs.get("url") or [""])[0].strip()
         if not url:
             return self._send({"code": -1, "msg": "Missing url parameter"})
@@ -110,11 +116,28 @@ class handler(BaseHTTPRequestHandler):
             return self._send({"code": -1, "msg": "Media unavailable"}, 502)
         with resp:
             self.send_response(resp.status)
+            ctype = ""
             for name in ("Content-Type", "Content-Length", "Content-Range",
                          "Accept-Ranges", "ETag", "Last-Modified"):
                 v = resp.headers.get(name)
                 if v:
                     self.send_header(name, v)
+                    if name == "Content-Type":
+                        ctype = v
+            if (qs.get("dl") or [""])[0] == "1":
+                # Download on the same page: force a file download
+                # instead of opening the media in a new tab.
+                raw = (qs.get("name") or [""])[0]
+                fname = "".join(c for c in raw
+                                if c.isalnum() or c in "._-")[:80]
+                if not fname:
+                    ext = ("mp3" if ctype.startswith("audio")
+                           else "jpg" if ctype.startswith("image")
+                           else "mp4")
+                    fname = "tiktok-download." + ext
+                self.send_header(
+                    "Content-Disposition",
+                    'attachment; filename="' + fname + '"')
             self.send_header("Access-Control-Allow-Origin", "*")
             self.end_headers()
             while True:

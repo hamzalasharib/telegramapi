@@ -484,10 +484,10 @@
       </div>
 
       <div class="action-stack">
-        <a href="#" id="dl-video" class="dl-btn btn-vid" target="_blank" rel="noopener noreferrer">
+        <a href="#" id="dl-video" class="dl-btn btn-vid" target="_blank" rel="noopener">
           <i data-lucide="video" style="width: 18px; height: 18px;"></i> Download MP4 (No Watermark)
         </a>
-        <a href="#" id="dl-audio" class="dl-btn btn-aud" target="_blank" rel="noopener noreferrer">
+        <a href="#" id="dl-audio" class="dl-btn btn-aud" target="_blank" rel="noopener">
           <i data-lucide="music-2" style="width: 18px; height: 18px;"></i> Download Audio (MP3)
         </a>
         <button onclick="downloadProfile()" class="dl-btn btn-profile">
@@ -550,8 +550,8 @@
 
           player.src({ type: 'video/mp4', src: data.play });
 
-          document.getElementById('dl-video').href = data.play;
-          document.getElementById('dl-audio').href = data.music;
+          document.getElementById('dl-video').href = data.play + '&dl=1&name=' + encodeURIComponent('tiktok-' + (data.id || 'video') + '.mp4');
+          document.getElementById('dl-audio').href = data.music + '&dl=1&name=' + encodeURIComponent('tiktok-' + (data.id || 'audio') + '.mp3');
 
           resultCard.style.display = 'block';
           lucide.createIcons();

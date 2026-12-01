@@ -509,10 +509,10 @@
         </div>
 
         <div class="download-options">
-          <a href="#" id="dlNoWm" class="btn-download btn-primary-dl" target="_blank" rel="noopener noreferrer">
+          <a href="#" id="dlNoWm" class="btn-download btn-primary-dl" target="_blank" rel="noopener">
             <i data-lucide="download" style="width: 16px; height: 16px;"></i> Download MP4 (No Watermark)
           </a>
-          <a href="#" id="dlMusic" class="btn-download" target="_blank" rel="noopener noreferrer">
+          <a href="#" id="dlMusic" class="btn-download" target="_blank" rel="noopener">
             <i data-lucide="music-2" style="width: 16px; height: 16px;"></i> Download Audio (MP3)
           </a>
         </div>
@@ -582,8 +582,8 @@
           document.getElementById('viewCount').innerText = formatNumber(vidData.play_count);
           document.getElementById('region').innerText = vidData.region || "Global";
 
-          document.getElementById('dlNoWm').href = vidData.play;
-          document.getElementById('dlMusic').href = vidData.music;
+          document.getElementById('dlNoWm').href = vidData.play + '&dl=1&name=' + encodeURIComponent('tiktok-' + (vidData.id || 'video') + '.mp4');
+          document.getElementById('dlMusic').href = vidData.music + '&dl=1&name=' + encodeURIComponent('tiktok-' + (vidData.id || 'audio') + '.mp3');
 
           loader.style.display = 'none';
           resultArea.style.display = 'block';

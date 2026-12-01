@@ -10,14 +10,18 @@ options out of the preview page it returns. snapyt is a third-party site
 and drops connections fairly often, so each run retries the whole chain
 a few times and the preview page read tolerates a cut-off response.
 """
+import base64
 import http.client
 import json
 import re
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
+
+CHUNK = 65536
 
 AJAX_URL = "https://www.snapyt.app/wp-admin/admin-ajax.php"
 SITE = "https://www.snapyt.app/"
@@ -81,6 +85,35 @@ def _parse_formats(html):
         seen.add(f["fmt"])
         out.append(f)
     return out
+
+
+def _video_id(video_url):
+    m = re.search(r"(?:v=|youtu\.be/|shorts/|embed/)([A-Za-z0-9_-]{6,})",
+                  video_url or "")
+    return m.group(1) if m else "video"
+
+
+def _dl_url(force_url, fname):
+    b = base64.urlsafe_b64encode(force_url.encode()).decode().rstrip("=")
+    return ("/api/youtube?mode=dl&u=" + b + "&name="
+            + urllib.parse.quote(fname))
+
+
+def _relay_name(video_url, fmt):
+    label = fmt.get("label") or "video"
+    up = label.upper()
+    ext = ("webm" if "WEBM" in up else "mp3" if "MP3" in up
+           else "m4a" if "M4A" in up else "mp4")
+    slug = re.sub(r"[^A-Za-z0-9]+", "-", label).strip("-") or "video"
+    return "%s-%s.%s" % (_video_id(video_url), slug, ext)
+
+
+def _rewrite_downloads(video_url, formats):
+    for f in formats:
+        if f.get("download"):
+            f["download"] = _dl_url(f["download"],
+                                    _relay_name(video_url, f))
+    return formats
 
 
 def fetch_formats(video_url):
@@ -147,9 +180,64 @@ class handler(BaseHTTPRequestHandler):
     def do_OPTIONS(self):
         self._send({}, 204)
 
+    def _mode_dl(self, qs):
+        """Relay one snapyt force-download URL back as a same-page file
+        download. The URL is a short-lived signed capability link, and
+        download taps may carry no Referer (download managers,
+        webviews), so this mode is exempt from the origin lock — the
+        formats endpoint below stays locked."""
+        u64 = (qs.get("u", [""])[0] or "").strip()
+        try:
+            pad = "=" * (-len(u64) % 4)
+            u = base64.urlsafe_b64decode((u64 + pad).encode()).decode()
+        except Exception:
+            return self._send({"success": False, "error": "Bad request"}, 400)
+        p = urlparse(u)
+        if (p.scheme != "https" or p.hostname != "www.snapyt.app"
+                or p.path != "/wp-admin/admin-ajax.php"
+                or "action=snapyt_force_download" not in p.query):
+            return self._send({"success": False, "error": "Bad request"}, 400)
+        raw = (qs.get("name", [""])[0] or "").strip()
+        fname = "".join(c for c in raw if c.isalnum() or c in "._-")[:90] \
+            or "youtube-video.mp4"
+        headers = {"User-Agent": UA, "Referer": SITE, "Accept": "*/*"}
+        rng = self.headers.get("Range")
+        if rng:
+            headers["Range"] = rng
+        try:
+            resp = urllib.request.urlopen(
+                urllib.request.Request(u, headers=headers), timeout=30)
+        except urllib.error.HTTPError as e:
+            return self._send(
+                {"success": False, "error": "Download unavailable"}, e.code)
+        except Exception:
+            return self._send(
+                {"success": False, "error": "Download unavailable"}, 502)
+        with resp:
+            self.send_response(resp.status)
+            for name in ("Content-Type", "Content-Length", "Content-Range",
+                         "Accept-Ranges"):
+                v = resp.headers.get(name)
+                if v:
+                    self.send_header(name, v)
+            self.send_header("Content-Disposition",
+                             'attachment; filename="' + fname + '"')
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            while True:
+                chunk = resp.read(CHUNK)
+                if not chunk:
+                    break
+                try:
+                    self.wfile.write(chunk)
+                except (BrokenPipeError, ConnectionResetError):
+                    break
+
     def do_GET(self):
-        if _hz_blocked(self): return
         qs = parse_qs(urlparse(self.path).query)
+        if (qs.get("mode", [""])[0] or "").strip().lower() == "dl":
+            return self._mode_dl(qs)
+        if _hz_blocked(self): return
         video_url = (qs.get("url", [""])[0] or "").strip()
         if not video_url:
             return self._send(
@@ -160,7 +248,7 @@ class handler(BaseHTTPRequestHandler):
                 {"success": False, "error": "Please paste a YouTube link."}, 400
             )
         try:
-            formats = fetch_formats(video_url)
+            formats = _rewrite_downloads(video_url, fetch_formats(video_url))
             self._send({"success": True, "formats": formats})
         except Exception as e:
             self._send(
