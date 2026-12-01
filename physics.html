@@ -4,234 +4,63 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PHY101 Notes - HamzaEditz 2.0</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%236D28D9'/%3E%3Crect x='27' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='62' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='38' y='44' width='24' height='11' rx='4' fill='white'/%3E%3C/svg%3E">
     <script src="https://unpkg.com/feather-icons"></script>
     <style>
-        /* HamzaEditz 2.0 Variables */
-        :root {
-            --bg-color: #0f0f12;
-            --card-bg: #1f1f1f;
-            --text-color: #e0e0e0;
-            --text-muted: #a0a0a0;
-            --accent-gradient: #6D28D9;
-            --border-color: #333;
-            --success-color: #15803D;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: 'Poppins', sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            line-height: 1.6;
-            padding: 20px;
-        }
-
-        /* Container */
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-        }
-
-        /* Animated Title (Gemini Style) */
-        .main-title {
-            font-size: 2.5rem;
-            text-align: center;
-            font-weight: 700;
-            margin-bottom: 10px;
-            color: #1C1930;
-        }
-
-        @keyframes gradient-anim {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-
-        .subtitle {
-            text-align: center;
-            color: var(--text-muted);
-            margin-bottom: 30px;
-        }
-
-        /* Search Bar */
-        .search-container {
-            position: relative;
-            margin-bottom: 30px;
-        }
-
-        .search-input {
-            width: 100%;
-            padding: 15px 20px;
-            padding-left: 50px;
-            border-radius: 12px;
-            border: 1px solid var(--border-color);
-            background-color: var(--card-bg);
-            color: white;
-            font-family: 'Poppins', sans-serif;
-            font-size: 1rem;
-            transition: all 0.3s ease;
-        }
-
-        .search-input:focus {
-            outline: none;
-            border-color: #6D28D9;
-            box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.22);
-        }
-
-        .search-icon {
-            position: absolute;
-            left: 15px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--text-muted);
-        }
-
-        /* Lecture Cards */
-        .lecture-card {
-            background-color: var(--card-bg);
-            border-radius: 16px;
-            padding: 25px;
-            margin-bottom: 25px;
-            border: 1px solid var(--border-color);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .lecture-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 4px;
-            height: 100%;
-            background: var(--accent-gradient);
-        }
-
-        .lecture-header {
-            display: flex;
-            align-items: center;
-            margin-bottom: 20px;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 10px;
-        }
-
-        .lecture-title {
-            font-size: 1.5rem;
-            font-weight: 600;
-            color: #1C1930;
-        }
-
-        /* Questions Section */
-        .section-label {
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #6D28D9;
-            margin-top: 15px;
-            margin-bottom: 10px;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .mcq-item, .short-q-item {
-            background: #F4F3F8;
-            border-radius: 8px;
-            padding: 15px;
-            margin-bottom: 10px;
-            transition: transform 0.2s;
-        }
-
-        .mcq-item:hover, .short-q-item:hover {
-            transform: translateX(5px);
-            background: #F1EAFB;
-        }
-
-        .question-text {
-            font-weight: 500;
-            margin-bottom: 8px;
-            color: #1C1930;
-        }
-
-        .options-list {
-            list-style: none;
-            margin-left: 10px;
-            margin-bottom: 10px;
-            color: var(--text-muted);
-            font-size: 0.95rem;
-        }
-
-        .answer-box {
-            background: rgba(0, 184, 148, 0.15);
-            color: var(--success-color);
-            padding: 5px 10px;
-            border-radius: 6px;
-            font-size: 0.9rem;
-            font-weight: 600;
-            display: inline-block;
-        }
-
-        .short-answer {
-            color: var(--text-muted);
-            margin-top: 5px;
-            padding-left: 10px;
-            border-left: 2px solid #6D28D9;
-        }
-
-        /* Formula Card */
-        .formula-card {
-            background: #F1EAFB;
-            border: 1px solid #6D28D9;
-        }
-
-        .formula-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-        }
-
-        .formula-item {
-            background: #ffffff;
-            padding: 10px;
-            border-radius: 8px;
-            text-align: center;
-        }
-
-        .formula-item strong {
-            display: block;
-            color: #6D28D9;
-            margin-bottom: 5px;
-        }
-
-        /* Footer */
-        footer {
-            text-align: center;
-            margin-top: 50px;
-            padding: 20px;
-            color: var(--text-muted);
-            border-top: 1px solid var(--border-color);
-        }
-
-        /* Responsive */
-        @media (max-width: 600px) {
-            .main-title { font-size: 1.8rem; }
-            .lecture-title { font-size: 1.2rem; }
-        }
-    </style>
-<meta name="theme-color" content="#070a12">
+:root{
+  --vio:#6D28D9; --vio-d:#5B21B6; --ink:#1C1930; --mut:#5E5A75; --mut2:#8A86A3;
+  --line:#E9E7F2; --chip:#F1EAFB; --bg:#F6F6F9; --green:#15803D;
+  --shadow:0 1px 2px rgba(23,16,45,.04),0 12px 32px rgba(23,16,45,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;padding:24px 16px 44px}
+html:not(.hz-app) body .back{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:.88rem;color:var(--ink);text-decoration:none;background:#fff;border:1px solid var(--line);padding:7px 14px;border-radius:999px}
+html:not(.hz-app) body .back:hover{border-color:var(--vio);color:var(--vio)}
+.back svg{width:16px;height:16px}
+.topwrap{max-width:920px;margin:0 auto}
+.notes-hero{display:flex;align-items:center;gap:16px;margin:22px 0 20px}
+.medal{width:64px;height:64px;flex:none;border-radius:18px;background:linear-gradient(135deg,#7C3AED,#6D28D9);display:grid;place-items:center;box-shadow:0 10px 24px -8px rgba(109,40,217,.5)}
+.medal svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nh-code{font-family:Sora,Manrope,sans-serif;font-size:1.5rem;font-weight:800;letter-spacing:-.01em;line-height:1.15;color:var(--ink)}
+.nh-name{color:var(--mut);font-size:.95rem;font-weight:600}
+.nh-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.fchip{display:inline-flex;align-items:center;background:var(--chip);color:var(--vio-d);border:1px solid #E4DBFA;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700}
+@media(max-width:560px){.notes-hero{gap:12px}.medal{width:54px;height:54px;border-radius:15px}.medal svg{width:27px;height:27px}.nh-code{font-size:1.28rem}}
+.container{max-width:920px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:32px 32px 12px}
+@media(max-width:640px){.container{padding:24px 17px 8px}}
+.main-title{font-family:Sora,Manrope,sans-serif;font-size:2.3rem;text-align:center;font-weight:800;letter-spacing:-.02em;margin-bottom:8px;color:var(--ink);line-height:1.2}
+.subtitle{text-align:center;color:var(--mut);margin-bottom:28px;font-size:.98rem}
+.search-container{position:relative;margin-bottom:28px}
+html:not(.hz-app) body .search-input{width:100%;padding:14px 20px 14px 50px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:.95rem}
+.search-input:focus{border-color:var(--vio)!important;box-shadow:0 0 0 3px rgba(109,40,217,.18)!important;outline:none}
+.search-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--mut);width:18px;height:18px;pointer-events:none}
+.lecture-card{background:#FBFAFD;border-radius:16px;padding:24px;margin-bottom:22px;border:1px solid var(--line);position:relative;overflow:hidden}
+.lecture-card::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;background:var(--vio)}
+.lecture-header{display:flex;align-items:center;margin-bottom:18px;border-bottom:1px solid var(--line);padding-bottom:11px}
+.lecture-title{font-family:Sora,Manrope,sans-serif;font-size:1.12rem;font-weight:700;color:var(--ink)}
+.section-label{font-size:.82rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--vio);margin:16px 0 10px;display:flex;align-items:center;gap:7px}
+.section-label svg{width:15px;height:15px}
+.mcq-item,.short-q-item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-bottom:10px;transition:border-color .2s ease}
+.mcq-item:hover,.short-q-item:hover{border-color:#C9B8F5}
+.question-text{font-weight:600;color:var(--ink);margin-bottom:6px}
+.options-list{list-style:none;margin-left:10px;margin-bottom:10px;color:var(--mut);font-size:.95rem}
+.answer-box{background:#EAF7EE;color:var(--green);padding:6px 11px;border-radius:8px;font-size:.92rem;font-weight:600;display:inline-block}
+.short-answer{color:var(--mut);margin-top:5px;padding-left:10px;border-left:2px solid var(--vio)}
+.formula-card{background:var(--chip);border:1px solid #E4DBFA;border-radius:16px;padding:22px;margin-bottom:22px}
+.formula-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.formula-item{background:#ffffff;padding:12px 10px;border:1px solid var(--line);border-radius:10px;text-align:center;color:var(--ink)}
+.formula-item strong{color:var(--vio-d)}
+footer{text-align:center;margin-top:44px;padding:20px;color:var(--mut2);font-size:.86rem;border-top:1px solid var(--line)}
+@media (max-width: 600px){.main-title{font-size:1.75rem}.lecture-card{padding:18px 16px}}
+</style>
+<meta name="theme-color" content="#F6F6F9">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2334d399'/%3E%3Cstop offset='.5' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%23a78bfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='26' fill='url(%23g)'/%3E%3Crect x='27' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='62' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='38' y='44' width='24' height='11' rx='4' fill='white'/%3E%3Cpath d='M46 38.5v23l20-11.5z' fill='%230b101d'/%3E%3C/svg%3E">
 <!-- HamzaEditz UI v3 -->
-<link rel="stylesheet" href="hamza-ui.css"><script src="hamza-ui.js" defer></script><script src="hamza-ads.js" defer></script>
+<link rel="stylesheet" href="hamza-ui.css?v=8"><script src="hamza-ui.js" defer></script><script src="hamza-ads.js" defer></script>
 </head>
 <body>
 
+<div class="topwrap"><a class="back" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>All tools</a><div class="notes-hero"><div class="medal"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.4"/><ellipse cx="12" cy="12" rx="10" ry="4.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(120 12 12)"/></svg></div><div class="nh-txt"><div class="nh-code">PHY101</div><div class="nh-name">Physics</div><div class="nh-chips"><span class="fchip">Lectures 1–21</span><span class="fchip">MCQs &amp; Short Questions</span><span class="fchip">Formulas</span></div></div></div></div>
 <div class="container">
     <h1 class="main-title">PHY101 - MCQs & Questions</h1>
     <p class="subtitle">Solved Lectures 1-21 | HamzaEditz 2.0 Style</p>
