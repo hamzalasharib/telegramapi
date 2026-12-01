@@ -5,25 +5,55 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>YouTube Downloader — HamzaEditz</title>
 <meta name="description" content="Download YouTube videos in any quality — pick a format and save.">
-<link rel="stylesheet" href="hamza-ui.css?v=7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%236D28D9'/%3E%3Crect x='27' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='62' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='38' y='44' width='24' height='11' rx='4' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="hamza-ui.css?v=8">
 <style>
-  :root{--green:#6D28D9;--green-d:#5B21B6;--ink:#1C1930;--mut:#5E5A75;--line:#E9E7F2;--chip:#F1EAFB}
-  .card{max-width:640px;margin:22px auto;padding:0 20px}
-  .fld{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
-  .fld input{flex:1;min-width:220px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit}
-  .fld input:focus{outline:2px solid var(--green);outline-offset:1px;border-color:transparent}
-  .btn{padding:12px 22px;border:0;border-radius:10px;background:var(--green);color:#fff;font:inherit;font-weight:600;cursor:pointer}
-  .btn:hover{background:var(--green-d)}
+  :root{--vio:#6D28D9;--vio-d:#5B21B6;--ink:#1C1930;--mut:#5E5A75;--line:#E9E7F2;--chip:#F1EAFB;--bg:#F6F6F9;--red:#FF0033}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif}
+  main{max-width:760px;margin:0 auto;padding:26px 16px 34px}
+  .back{display:inline-flex;align-items:center;gap:7px;color:var(--mut);text-decoration:none;font-weight:700;font-size:14px}
+  .back svg{width:16px;height:16px}
+  .hero{text-align:center;padding:26px 0 6px}
+  .medal{width:74px;height:74px;margin:0 auto 14px;border-radius:22px;background:linear-gradient(135deg,#FF0033,#B91C1C);display:grid;place-items:center;color:#fff;box-shadow:0 14px 30px -10px rgba(255,0,51,.45)}
+  .medal svg{width:36px;height:36px}
+  h1{font-family:Sora,Manrope,sans-serif;font-size:clamp(26px,5vw,36px);margin:0 0 8px;letter-spacing:-.02em}
+  .sub{color:var(--mut);font-size:15.5px;max-width:520px;margin:0 auto;line-height:1.6}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+  .fchip{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600}
+  .fchip svg{width:15px;height:15px;color:var(--vio)}
+  .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:22px;box-shadow:0 10px 30px -18px rgba(28,25,48,.18)}
+  .card h2{font-family:Sora,Manrope,sans-serif;font-size:19px;margin:0 0 6px}
+  .card .cs{color:var(--mut);font-size:14px;line-height:1.6;margin:0 0 14px}
+  .fld{display:flex;gap:10px;flex-wrap:wrap}
+  .fld input{flex:1;min-width:220px;padding:13px 15px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:15px}
+  .fld input:focus{outline:2px solid var(--vio);outline-offset:1px;border-color:transparent}
+  html:not(.hz-app) body .btn{padding:13px 22px;border:0;border-radius:12px;background:var(--vio)!important;color:#fff!important;font:inherit;font-weight:700;cursor:pointer}
+  html:not(.hz-app) body .btn:hover{background:var(--vio-d)!important}
   .btn:disabled{opacity:.55;cursor:wait}
-  .note{color:var(--mut);font-size:14px}
-  .err{display:none;margin:14px 0;padding:12px 14px;border:1px solid #f3c2c2;background:#fdf0f0;border-radius:10px;color:#8c1d1d;font-size:14px}
+  .err{display:none;margin:14px 0 0;padding:12px 14px;border:1px solid #f3c2c2;background:#fdf0f0;border-radius:12px;color:#8c1d1d;font-size:14px}
   .fmt{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid var(--line)}
-  .fmt .q{font-weight:600}
+  .fmt .q{font-weight:700}
   .fmt .meta{color:var(--mut);font-size:13px}
   .fmt .sp{flex:1}
-  .dl{padding:9px 16px;border-radius:999px;background:var(--green);color:#fff;text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
-  .dl:hover{background:var(--green-d)}
-  .kind{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--chip);color:var(--mut);border-radius:6px;padding:3px 7px;white-space:nowrap}
+  html:not(.hz-app) body .dl{padding:9px 16px;border-radius:999px;background:var(--vio)!important;color:#fff!important;text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap}
+  html:not(.hz-app) body .dl:hover{background:var(--vio-d)!important}
+  .kind{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--chip);color:var(--vio-d);border-radius:6px;padding:3px 7px;white-space:nowrap}
+  .note{color:var(--mut);font-size:13.5px;line-height:1.6;margin:14px 0 0}
+  .feats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+  @media(max-width:680px){.feats{grid-template-columns:1fr}}
+  .feat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+  .feat .ic{width:38px;height:38px;border-radius:12px;background:var(--chip);color:var(--vio);display:grid;place-items:center;margin-bottom:9px}
+  .feat .ic svg{width:19px;height:19px}
+  .feat b{display:block;font-size:14.5px;margin-bottom:3px}
+  .feat span{color:var(--mut);font-size:13.5px;line-height:1.55;display:block}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media(max-width:680px){.steps{grid-template-columns:1fr}}
+  .step{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:15px}
+  .step b{display:flex;align-items:center;gap:9px;font-size:14.5px;margin-bottom:5px}
+  html:not(.hz-app) body .step b .n{font-style:normal;width:26px;height:26px;flex:0 0 26px;border-radius:9px;display:grid;place-items:center;background:var(--vio);color:#fff;font-size:13px;font-weight:800}
+  .step span{color:var(--mut);font-size:13.5px;line-height:1.55;display:block}
+  .fine{text-align:center;color:var(--mut);font-size:12.5px;margin-top:20px;line-height:1.6}
 </style>
 <link rel="canonical" href="https://hamzaeditz.tech/youtube">
 <meta property="og:type" content="website">
@@ -33,22 +63,55 @@
 <meta property="og:url" content="https://hamzaeditz.tech/youtube">
 <meta property="og:image" content="https://hamzaeditz.tech/icon-512.png">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="YouTube Downloader — HamzaEditz">
-<meta name="twitter:description" content="Download YouTube videos in any quality — pick a format and save.">
 </head>
 <body>
-<main class="card">
-  <h1 style="font-size:26px;margin:6px 0 4px">YouTube Downloader</h1>
-  <p class="note" style="margin:0">Paste a YouTube link, pick a quality, download.</p>
-  <div class="fld">
-    <input id="u" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off">
-    <button class="btn" id="go">Get Links</button>
+<main>
+  <a class="back" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>All tools</a>
+
+  <div class="hero">
+    <div class="medal"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l11-6.86a1.02 1.02 0 0 0 0-1.76l-11-6.86A1.02 1.02 0 0 0 8 5.14Z"/><path d="M21.58 7.19a2.5 2.5 0 0 0-1.76-1.77C18.25 5 12 5 12 5s-6.25 0-7.82.42A2.5 2.5 0 0 0 2.42 7.2 26.1 26.1 0 0 0 2 12a26.1 26.1 0 0 0 .42 4.81 2.5 2.5 0 0 0 1.76 1.77C5.75 19 12 19 12 19s6.25 0 7.82-.42a2.5 2.5 0 0 0 1.76-1.77A26.1 26.1 0 0 0 22 12a26.1 26.1 0 0 0-.42-4.81Z" fill-opacity=".35"/></svg></div>
+    <h1>YouTube Downloader</h1>
+    <p class="sub">Paste any YouTube link, pick the quality you want, and save the video straight to your device.</p>
+    <div class="chips">
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>All qualities</span>
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>Fast links</span>
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>100% free</span>
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>No sign-up</span>
+    </div>
   </div>
-  <div class="err" id="err"></div>
-  <div id="out"></div>
-  <p class="note">If it fails, wait a few seconds and try again — the source site is sometimes busy.</p>
+
+  <div class="card">
+    <h2>Download a video</h2>
+    <p class="cs">Works with normal videos and Shorts links.</p>
+    <div class="fld">
+      <input id="u" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off">
+      <button class="btn" id="go">Get Links</button>
+    </div>
+    <div class="err" id="err"></div>
+    <div id="out"></div>
+    <p class="note">If it fails, wait a few seconds and try again — the source is sometimes busy.</p>
+  </div>
+
+  <div class="feats">
+    <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></span><b>Every quality</b><span>From small sizes for saving data up to full HD, plus audio-only options when available.</span></div>
+    <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span><b>One-tap links</b><span>Formats appear instantly — just tap Download next to the one you want.</span></div>
+    <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><b>Private</b><span>Your link is only used to fetch the formats. Nothing is stored.</span></div>
+  </div>
+
+  <div class="card">
+    <h2>How it works</h2>
+    <p class="cs">Three quick steps.</p>
+    <div class="steps">
+      <div class="step"><b><span class="n">1</span>Copy the link</b><span>Open YouTube, tap Share on the video and copy its link.</span></div>
+      <div class="step"><b><span class="n">2</span>Paste &amp; get links</b><span>Paste the link above and tap Get Links to see every available format.</span></div>
+      <div class="step"><b><span class="n">3</span>Download</b><span>Tap Download next to your quality and the file saves to your device.</span></div>
+    </div>
+  </div>
+
+  <p class="fine">For personal use only. Please respect the creators' rights.</p>
 </main>
 <script>
+
 const u=document.getElementById('u'),go=document.getElementById('go'),out=document.getElementById('out'),err=document.getElementById('err');
 function esc(s){const d=document.createElement('div');d.textContent=s==null?'':String(s);return d.innerHTML}
 async function run(){
@@ -72,6 +135,7 @@ async function run(){
 }
 go.addEventListener('click',run);
 u.addEventListener('keydown',function(e){if(e.key==='Enter')run()});
+
 </script>
 <script src="hamza-ui.js?v=7"></script>
 <script src="hamza-ads.js?v=3"></script>
