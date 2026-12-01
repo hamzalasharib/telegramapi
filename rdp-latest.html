@@ -3,75 +3,117 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>New RDP — Latest Method | HamzaEditz 2.0</title>
+<title>Free RDP — Latest Method | HamzaEditz</title>
 <meta name="description" content="The newest free RDP method — Windows + Tailscale. Watch the full video guide, then copy the ready-made workflow code.">
-<meta name="theme-color" content="#070a12">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2334d399'/%3E%3Cstop offset='.5' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%23a78bfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='26' fill='url(%23g)'/%3E%3Crect x='27' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='62' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='38' y='44' width='24' height='11' rx='4' fill='white'/%3E%3Cpath d='M46 38.5v23l20-11.5z' fill='%230b101d'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="hamza-ui.css"><script src="hamza-ui.js" defer></script><script src="hamza-ads.js" defer></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%236D28D9'/%3E%3Crect x='27' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='62' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='38' y='44' width='24' height='11' rx='4' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="hamza-ui.css?v=8">
 <style>
-.hz-wrap{max-width:980px;margin:0 auto;padding:10px 22px 20px}
-.hz-sec{background:var(--hz-card);border:1px solid var(--hz-line);border-radius:20px;padding:24px;margin-top:26px;box-shadow:var(--hz-shadow)}
-.hz-sec h2{margin:0 0 8px;font-size:1.25rem}
-.hz-sec p{color:var(--hz-muted);line-height:1.65;margin:0 0 6px}
-.hz-vid{display:block;position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--hz-line);text-decoration:none;margin-top:14px}
-.hz-vid img{width:100%;display:block;border-radius:0;aspect-ratio:16/9;object-fit:cover}
-.hz-vid .hz-play{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,transparent 40%,rgba(4,6,12,.55))}
-.hz-vid .hz-pbtn{width:76px;height:76px;border-radius:50%;background:#ff0033;display:grid;place-items:center;box-shadow:0 18px 40px -8px rgba(255,0,51,.65);animation:hzPulse 1.8s ease-in-out infinite}
-.hz-vid .hz-pbtn svg{width:30px;height:30px;fill:#fff;margin-left:4px}
-.hz-vid .hz-vtitle{position:absolute;left:0;right:0;bottom:0;padding:38px 18px 14px;color:#fff;font-weight:700;font-size:.98rem;line-height:1.4;background:linear-gradient(transparent,rgba(4,6,12,.82))}
-.hz-vid .hz-yt{position:absolute;top:12px;right:12px;background:rgba(4,6,12,.75);color:#fff;font-size:.72rem;font-weight:800;letter-spacing:.06em;padding:6px 11px;border-radius:99px;border:1px solid rgba(255,255,255,.25)}
-.hz-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
-.hz-step{background:var(--hz-card);border:1px solid var(--hz-line);border-radius:16px;padding:16px}
-.hz-step b{display:flex;align-items:center;gap:9px;margin-bottom:6px;font-size:.95rem}
-.hz-step b i{font-style:normal;width:26px;height:26px;flex:none;border-radius:9px;display:grid;place-items:center;background:var(--hz-grad);color:#fff;font-size:.8rem}
-.hz-step span{color:var(--hz-muted);font-size:.88rem;line-height:1.55;display:block}
-@media(max-width:680px){.hz-steps{grid-template-columns:1fr}}
-.hz-codebar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.hz-codebar .hz-fname{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;color:var(--hz-fg2);word-break:break-all}
-.hz-copy{padding:11px 20px;font-size:.9rem}
-.hz-codebox{max-height:520px;overflow:auto;border-radius:14px;border:1px solid var(--hz-line)}
-.hz-codebox pre{margin:0;border:0;border-radius:0;background:#F4F3F8!important;padding:18px;font-size:.8rem;line-height:1.6}
-.hz-codebox code{background:none!important;border:0;padding:0;color:var(--hz-fg2);white-space:pre;font-family:ui-monospace,Menlo,Consolas,monospace}
-.hz-note{margin-top:14px;font-size:.86rem;color:var(--hz-muted)}
-.hz-copied{font-size:.85rem;color:var(--hz-accent);font-weight:700;opacity:0;transition:.3s}
-.hz-copied.on{opacity:1}
+  :root{--vio:#6D28D9;--vio-d:#5B21B6;--ink:#1C1930;--mut:#5E5A75;--line:#E9E7F2;--chip:#F1EAFB;--bg:#F6F6F9;--red:#FF0033}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif}
+  main{max-width:880px;margin:0 auto;padding:26px 16px 34px}
+  .back{display:inline-flex;align-items:center;gap:7px;color:var(--mut);text-decoration:none;font-weight:700;font-size:14px}
+  .back svg{width:16px;height:16px}
+  .hero{text-align:center;padding:26px 0 6px}
+  .medal{width:74px;height:74px;margin:0 auto 14px;border-radius:22px;background:linear-gradient(135deg,#0EA5E9,#6D28D9);display:grid;place-items:center;color:#fff;box-shadow:0 14px 30px -10px rgba(109,40,217,.45)}
+  .medal svg{width:36px;height:36px}
+  h1{font-family:Sora,Manrope,sans-serif;font-size:clamp(26px,5vw,36px);margin:0 0 8px;letter-spacing:-.02em}
+  .sub{color:var(--mut);font-size:15.5px;max-width:560px;margin:0 auto;line-height:1.6}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+  .fchip{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600;color:var(--ink)}
+  .fchip svg{width:15px;height:15px;color:var(--vio)}
+  .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:22px;box-shadow:0 10px 30px -18px rgba(28,25,48,.18)}
+  .card h2{font-family:Sora,Manrope,sans-serif;font-size:19px;margin:0 0 6px}
+  .card .cs{color:var(--mut);font-size:14px;line-height:1.6;margin:0 0 14px}
+  .vid{display:block;position:relative;border-radius:16px;overflow:hidden;text-decoration:none;border:1px solid var(--line)}
+  .vid img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}
+  .vid .shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 42%,rgba(4,6,12,.6))}
+  .vid .pbtn{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:72px;height:72px;border-radius:50%;background:var(--red);display:grid;place-items:center;box-shadow:0 18px 40px -8px rgba(255,0,51,.6);animation:pl 1.8s ease-in-out infinite}
+  .vid .pbtn svg{width:28px;height:28px;fill:#fff;margin-left:4px}
+  @keyframes pl{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.07)}}
+  .vid .vtitle{position:absolute;left:0;right:0;bottom:0;padding:36px 16px 13px;color:#fff;font-weight:700;font-size:14.5px;line-height:1.45;background:linear-gradient(transparent,rgba(4,6,12,.85))}
+  .vid .yt{position:absolute;top:12px;right:12px;background:rgba(4,6,12,.78);color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;padding:6px 11px;border-radius:99px;border:1px solid rgba(255,255,255,.25)}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+  @media(max-width:680px){.steps{grid-template-columns:1fr}}
+  .step{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:15px}
+  .step b{display:flex;align-items:center;gap:9px;font-size:14.5px;margin-bottom:5px}
+  .step b i{font-style:normal;width:26px;height:26px;flex:none;border-radius:9px;display:grid;place-items:center;background:var(--vio);color:#fff;font-size:13px;font-weight:800}
+  .step span{color:var(--mut);font-size:13.5px;line-height:1.55;display:block}
+  .codebar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .fname{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--mut);word-break:break-all;background:var(--chip);padding:7px 11px;border-radius:9px}
+  .copywrap{display:flex;align-items:center;gap:11px}
+  .copied{font-size:13.5px;color:var(--vio-d);font-weight:800;opacity:0;transition:.3s}
+  .copied.on{opacity:1}
+  html:not(.hz-app) body .copybtn{background:var(--vio)!important;color:#fff!important;border:0;border-radius:12px;padding:11px 20px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+  html:not(.hz-app) body .copybtn:hover{background:var(--vio-d)!important}
+  .copybtn svg{width:16px;height:16px}
+  .codebox{max-height:520px;overflow:auto;border-radius:14px;border:1px solid var(--line);background:#17142B}
+  .codebox pre{margin:0;padding:18px;font-size:12.8px;line-height:1.65}
+  .codebox code{color:#D9D4F5;white-space:pre;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .note{margin-top:13px;font-size:13.5px;color:var(--mut);line-height:1.6}
+  .specs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+  @media(max-width:680px){.specs{grid-template-columns:1fr}}
+  .spec{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center}
+  .spec b{display:block;font-family:Sora,Manrope,sans-serif;font-size:19px;color:var(--vio-d)}
+  .spec span{color:var(--mut);font-size:13px;font-weight:600}
+  .fine{text-align:center;color:var(--mut);font-size:12.5px;margin-top:20px;line-height:1.6}
 </style>
 <link rel="canonical" href="https://hamzaeditz.tech/rdp-latest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="HamzaEditz">
-<meta property="og:title" content="New RDP — Latest Method | HamzaEditz 2.0">
+<meta property="og:title" content="Free RDP — Latest Method | HamzaEditz">
 <meta property="og:description" content="The newest free RDP method — Windows + Tailscale. Watch the full video guide, then copy the ready-made workflow code.">
 <meta property="og:url" content="https://hamzaeditz.tech/rdp-latest">
 <meta property="og:image" content="https://hamzaeditz.tech/icon-512.png">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="New RDP — Latest Method | HamzaEditz 2.0">
-<meta name="twitter:description" content="The newest free RDP method — Windows + Tailscale. Watch the full video guide, then copy the ready-made workflow code.">
 </head>
 <body>
-<div class="hz-wrap">
+<main>
+  <a class="back" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>All tools</a>
 
-<section class="hz-sec">
-<h2>Watch the full method — step by step</h2>
-<p>Tap the video and it opens in the <strong>YouTube app</strong> (not inside the browser), so you can follow along properly. The complete workflow code is right below the video.</p>
-<a class="hz-vid" href="https://www.youtube.com/watch?v=XNv-2O7kLDE" target="_blank" rel="noopener" aria-label="Watch on YouTube">
-<img src="https://i.ytimg.com/vi/XNv-2O7kLDE/hqdefault.jpg" alt="Free GitHub RDP Cloud PC video thumbnail" loading="lazy">
-<span class="hz-yt">WATCH ON YOUTUBE</span>
-<span class="hz-play"><span class="hz-pbtn"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span></span>
-<span class="hz-vtitle">Free GitHub RDP Cloud PC For Unlimited Days | 16GB RAM and 200GB+ Storage Cloud PC</span>
-</a>
-<div class="hz-steps">
-<div class="hz-step"><b><i>1</i>Watch the video</b><span>See the complete method first — repo setup, workflow run and Tailscale connection, exactly as shown.</span></div>
-<div class="hz-step"><b><i>2</i>Copy the code</b><span>Use the Copy Code button below. The code is the exact, complete workflow file — nothing removed.</span></div>
-<div class="hz-step"><b><i>3</i>Run it on GitHub</b><span>Paste it as your workflow file, run the workflow, and connect to your RDP with the Tailscale IP from the run.</span></div>
-</div>
-</section>
+  <div class="hero">
+    <div class="medal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2.5"/><path d="M8 21h8"/><path d="M12 17v4"/></svg></div>
+    <h1>Free RDP — Latest Method</h1>
+    <p class="sub">The newest working way to get a free Windows RDP with Tailscale. Watch the full video guide first, then copy the ready-made workflow code below.</p>
+    <div class="chips">
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>Latest method</span>
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Secure with Tailscale</span>
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>100% free</span>
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Ready-made code</span>
+    </div>
+  </div>
 
-<section class="hz-sec">
-<div class="hz-codebar">
-<span class="hz-fname">win + tailscale + Download.bat script.yml</span>
-<span style="display:flex;align-items:center;gap:12px"><span class="hz-copied" id="hzCopied">Copied</span><button type="button" class="hz-copy" onclick="hzCopyCode(this)">Copy Code</button></span>
-</div>
-<div class="hz-codebox"><pre><code id="rdpCode">name: win 11 + tailscale + Download.bat script 
+  <div class="specs">
+    <div class="spec"><b>16 GB</b><span>RAM</span></div>
+    <div class="spec"><b>200 GB+</b><span>Storage</span></div>
+    <div class="spec"><b>Windows 11</b><span>Operating system</span></div>
+  </div>
+
+  <div class="card">
+    <h2>Watch the full method — step by step</h2>
+    <p class="cs">Tap the video and it opens in the YouTube app, so you can follow along properly. The complete workflow code is right below the video.</p>
+    <a class="vid" href="https://www.youtube.com/watch?v=XNv-2O7kLDE" target="_blank" rel="noopener" aria-label="Watch on YouTube">
+      <img src="https://i.ytimg.com/vi/XNv-2O7kLDE/hqdefault.jpg" alt="Free GitHub RDP Cloud PC video thumbnail" loading="lazy">
+      <span class="yt">WATCH ON YOUTUBE</span>
+      <span class="shade"></span>
+      <span class="pbtn"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+      <span class="vtitle">Free GitHub RDP Cloud PC For Unlimited Days | 16GB RAM and 200GB+ Storage Cloud PC</span>
+    </a>
+    <div class="steps">
+      <div class="step"><b><i>1</i>Watch the video</b><span>See the complete method first — repo setup, workflow run and Tailscale connection, exactly as shown.</span></div>
+      <div class="step"><b><i>2</i>Copy the code</b><span>Use the Copy Code button below. The code is the exact, complete workflow file — nothing removed.</span></div>
+      <div class="step"><b><i>3</i>Run it on GitHub</b><span>Paste it as your workflow file, run the workflow, and connect to your RDP with the Tailscale IP from the run.</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Workflow code</h2>
+    <p class="cs">One tap copies the complete file, ready to paste.</p>
+    <div class="codebar">
+      <span class="fname">win + tailscale + Download.bat script.yml</span>
+      <span class="copywrap"><span class="copied" id="hzCopied">Copied</span><button type="button" class="copybtn" onclick="hzCopyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy Code</button></span>
+    </div>
+    <div class="codebox"><pre><code id="rdpCode">name: win 11 + tailscale + Download.bat script 
 
 on:
   workflow_dispatch:
@@ -204,10 +246,13 @@ jobs:
               Write-Host &quot;[$(Get-Date)] RDP Active - Use Ctrl+C in workflow to terminate&quot;
               Start-Sleep -Seconds 300
           }</code></pre></div>
-<p class="hz-note">This is the exact code from the method file, shown in full. Paste it exactly as it is — do not edit lines unless the video tells you to.</p>
-</section>
+    <p class="note">This is the exact code from the method file, shown in full. Paste it exactly as it is — do not edit lines unless the video tells you to.</p>
+  </div>
 
-</div>
+  <p class="fine">For learning and personal use. Follow the video guide for the complete setup.</p>
+</main>
+<script src="hamza-ui.js?v=7"></script>
+<script src="hamza-ads.js" defer></script>
 <script>
 function hzCopyCode(btn){
   if (window.hzOnCopyAction) { try { window.hzOnCopyAction(); } catch(e){} }
