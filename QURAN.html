@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Quran Flow | Search & Play</title>
+<title>Quran — Read &amp; Listen | HamzaEditz</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
@@ -59,8 +59,14 @@ body { background: #F6F6F9; font-family: 'Poppins', sans-serif; color: #1C1930; 
 ::-webkit-scrollbar { width: 5px; }
 ::-webkit-scrollbar-thumb { background: #6D28D9; border-radius: 10px; }
 #surah-grid .arabic-font { color: #6D28D9 !important; }
+.qmedal{width:74px;height:74px;margin:0 auto 14px;border-radius:22px;background:linear-gradient(135deg,#059669,#6D28D9);display:grid;place-items:center;color:#fff;box-shadow:0 14px 30px -10px rgba(5,150,105,.45)}
+.qmedal svg{width:36px;height:36px}
+.qsub{color:#5E5A75;font-size:15.5px;max-width:520px;margin:0 auto;line-height:1.6;font-family:Manrope,'Poppins',sans-serif}
+.qchips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px;font-family:Manrope,'Poppins',sans-serif}
+.qfchip{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid #E9E7F2;border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600;color:#1C1930}
+.qfchip svg{width:15px;height:15px;color:#059669}
 </style>
-<meta name="theme-color" content="#070a12">
+<meta name="theme-color" content="#F6F6F9">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2334d399'/%3E%3Cstop offset='.5' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%23a78bfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='26' fill='url(%23g)'/%3E%3Crect x='27' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='62' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='38' y='44' width='24' height='11' rx='4' fill='white'/%3E%3Cpath d='M46 38.5v23l20-11.5z' fill='%230b101d'/%3E%3C/svg%3E">
 <!-- HamzaEditz UI v3 -->
 <link rel="stylesheet" href="hamza-ui.css"><script src="hamza-ui.js" defer></script><script src="hamza-ads.js" defer></script>
@@ -73,7 +79,15 @@ body { background: #F6F6F9; font-family: 'Poppins', sans-serif; color: #1C1930; 
 
 <div id="home-view" class="max-w-4xl mx-auto p-6">
   <header class="text-center py-10">
+    <div class="qmedal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg></div>
     <h1 class="arabic-font text-5xl mb-6" style="color:#6D28D9;">القرآن الكريم</h1>
+    <p class="qsub">Read and listen to the complete Quran — all 114 Surahs with English translation and audio recitation.</p>
+    <div class="qchips">
+      <span class="qfchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>114 Surahs</span>
+      <span class="qfchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>Audio recitation</span>
+      <span class="qfchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5h16v2"/><path d="M12 5v14"/><path d="M9 19h6"/></svg>English translation</span>
+      <span class="qfchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Instant search</span>
+    </div>
     <div class="relative max-w-md mx-auto mb-8">
       <input type="text" id="searchBox" oninput="filterSurahs()" placeholder="Search Surah (e.g. Al-Fatiha)..."
         class="w-full bg-white border rounded-2xl py-4 px-6 focus:outline-none transition-all placeholder:text-slate-400"
