@@ -37,7 +37,7 @@
   @media(max-width:680px){.steps{grid-template-columns:1fr}}
   .step{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:15px}
   .step b{display:flex;align-items:center;gap:9px;font-size:14.5px;margin-bottom:5px}
-  .step b i{font-style:normal;width:26px;height:26px;flex:none;border-radius:9px;display:grid;place-items:center;background:var(--vio);color:#fff;font-size:13px;font-weight:800}
+  html:not(.hz-app) body .step b .n{font-style:normal;width:26px;height:26px;flex:0 0 26px;border-radius:9px;display:grid;place-items:center;background:var(--vio);color:#fff;font-size:13px;font-weight:800;position:relative;z-index:1}
   .step span{color:var(--mut);font-size:13.5px;line-height:1.55;display:block}
   .codebar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
   .fname{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--mut);word-break:break-all;background:var(--chip);padding:7px 11px;border-radius:9px}
@@ -47,9 +47,9 @@
   html:not(.hz-app) body .copybtn{background:var(--vio)!important;color:#fff!important;border:0;border-radius:12px;padding:11px 20px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
   html:not(.hz-app) body .copybtn:hover{background:var(--vio-d)!important}
   .copybtn svg{width:16px;height:16px}
-  .codebox{max-height:520px;overflow:auto;border-radius:14px;border:1px solid var(--line);background:#17142B}
-  .codebox pre{margin:0;padding:18px;font-size:12.8px;line-height:1.65}
-  .codebox code{color:#D9D4F5;white-space:pre;font-family:ui-monospace,Menlo,Consolas,monospace}
+  html:not(.hz-app) body .codebox{max-height:520px;overflow:auto!important;border-radius:14px;border:1px solid #2A2450;background:#17142B!important}
+  html:not(.hz-app) body .codebox pre{margin:0;padding:18px;font-size:12.8px;line-height:1.65;background:transparent!important;border:0!important;border-radius:0!important}
+  html:not(.hz-app) body .codebox code{color:#D9D4F5!important;background:none!important;border:0!important;padding:0!important;white-space:pre!important;font-family:ui-monospace,Menlo,Consolas,monospace}
   .note{margin-top:13px;font-size:13.5px;color:var(--mut);line-height:1.6}
   .specs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
   @media(max-width:680px){.specs{grid-template-columns:1fr}}
@@ -100,9 +100,9 @@
       <span class="vtitle">Free GitHub RDP Cloud PC For Unlimited Days | 16GB RAM and 200GB+ Storage Cloud PC</span>
     </a>
     <div class="steps">
-      <div class="step"><b><i>1</i>Watch the video</b><span>See the complete method first — repo setup, workflow run and Tailscale connection, exactly as shown.</span></div>
-      <div class="step"><b><i>2</i>Copy the code</b><span>Use the Copy Code button below. The code is the exact, complete workflow file — nothing removed.</span></div>
-      <div class="step"><b><i>3</i>Run it on GitHub</b><span>Paste it as your workflow file, run the workflow, and connect to your RDP with the Tailscale IP from the run.</span></div>
+      <div class="step"><b><span class="n">1</span>Watch the video</b><span>See the complete method first — repo setup, workflow run and Tailscale connection, exactly as shown.</span></div>
+      <div class="step"><b><span class="n">2</span>Copy the code</b><span>Use the Copy Code button below. The code is the exact, complete workflow file — nothing removed.</span></div>
+      <div class="step"><b><span class="n">3</span>Run it on GitHub</b><span>Paste it as your workflow file, run the workflow, and connect to your RDP with the Tailscale IP from the run.</span></div>
     </div>
   </div>
 
