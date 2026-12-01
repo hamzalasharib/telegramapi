@@ -169,7 +169,7 @@ class handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def _relay(self, url):
+    def _relay(self, url, dl_name=None):
         headers = {"User-Agent": UA, "Accept": "*/*"}
         rng = self.headers.get("Range")
         if rng:
@@ -187,6 +187,9 @@ class handler(BaseHTTPRequestHandler):
                 v = resp.headers.get(name)
                 if v:
                     self.send_header(name, v)
+            if dl_name:
+                self.send_header("Content-Disposition",
+                                 'attachment; filename="' + dl_name + '"')
             self.send_header("Access-Control-Allow-Origin", "*")
             self.end_headers()
             while True:
@@ -214,10 +217,16 @@ class handler(BaseHTTPRequestHandler):
 
     # ---------- GET ----------
     def do_GET(self):
-        if _hz_blocked(self) or _hz_rate(self): return
         qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
         mode = (qs.get("mode") or [""])[0].strip().lower()
         action = (qs.get("action") or [""])[0].strip().lower()
+        # dlfile is a download relay: taps on it may carry no Referer
+        # (download managers, webviews), so it skips the origin lock —
+        # the per-IP rate limit still applies. All other actions and
+        # modes stay locked.
+        if action == "dlfile":
+            if _hz_rate(self): return
+        elif _hz_blocked(self) or _hz_rate(self): return
         try:
             if mode == "media":
                 return self._mode_media(qs)
@@ -503,7 +512,12 @@ class handler(BaseHTTPRequestHandler):
         upstream = (RAMZAN_API + "/downloader/download-file?url=" +
                     urllib.parse.quote(url, safe="") +
                     "&format=" + fmt + "&ext=" + ext)
-        return self._relay(upstream)
+        raw = (qs.get("name") or [""])[0]
+        dl_name = re.sub(r"[^A-Za-z0-9._-]", "_", raw)[:90].strip("._") \
+            or ("download." + ext)
+        if "." not in dl_name:
+            dl_name += "." + ext
+        return self._relay(upstream, dl_name=dl_name)
 
     def _action_style(self, qs):
         text = (qs.get("text") or [""])[0].strip()[:60]
