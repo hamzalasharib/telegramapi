@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="color-scheme" content="light dark">
-  <title>TikTok Profile Inspector | HamzaEditz 2.0</title>
+  <title>TikTok Profile Inspector — HamzaEditz</title>
 
   <!-- Typography: Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,13 +30,6 @@
       --shadow-sm: 0 1px 2px rgba(23, 16, 45, 0.04), 0 4px 14px rgba(23, 16, 45, 0.05);
       --shadow-md: 0 1px 2px rgba(23, 16, 45, 0.04), 0 12px 32px rgba(23, 16, 45, 0.07);
 
-      /* Gemini Fluid & Conic Stroke Palette */
-      --gemini-c1: #4285F4;
-      --gemini-c2: #9b51e0;
-      --gemini-c3: #00d2ff;
-      --gemini-c4: #ff5277;
-      --gemini-opacity: 0.35;
-      --gemini-blur: 70px;
     }
 
     
@@ -57,69 +50,6 @@
       min-height: 100vh;
       overflow-x: hidden;
       position: relative;
-    }
-
-    /* Living Fluid Background */
-    .gemini-container {
-      display: none;
-      position: fixed;
-      inset: 0;
-      overflow: hidden;
-      z-index: 0;
-      pointer-events: none;
-      opacity: var(--gemini-opacity);
-      filter: blur(var(--gemini-blur));
-      transform: translate3d(0, 0, 0);
-    }
-    .gemini-mesh {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 140vw;
-      height: 140vh;
-      transform: translate(-50%, -50%);
-    }
-    .fluid-blob {
-      position: absolute;
-      border-radius: 50%;
-      will-change: transform, border-radius;
-    }
-    .blob-1 {
-      top: 15%; left: 15%; width: clamp(280px, 45vw, 650px); height: clamp(280px, 45vw, 650px);
-      background: radial-gradient(circle, var(--gemini-c1) 0%, transparent 75%);
-      animation: morphG1 18s ease-in-out infinite alternate;
-    }
-    .blob-2 {
-      top: 10%; right: 10%; width: clamp(300px, 50vw, 700px); height: clamp(300px, 50vw, 700px);
-      background: radial-gradient(circle, var(--gemini-c2) 0%, transparent 75%);
-      animation: morphG2 22s ease-in-out infinite alternate;
-    }
-    .blob-3 {
-      bottom: 10%; left: 20%; width: clamp(260px, 42vw, 600px); height: clamp(260px, 42vw, 600px);
-      background: radial-gradient(circle, var(--gemini-c3) 0%, transparent 75%);
-      animation: morphG3 20s ease-in-out infinite alternate;
-    }
-    .blob-4 {
-      bottom: 20%; right: 20%; width: clamp(240px, 38vw, 550px); height: clamp(240px, 38vw, 550px);
-      background: radial-gradient(circle, var(--gemini-c4) 0%, transparent 75%);
-      animation: morphG4 25s ease-in-out infinite alternate;
-    }
-
-    @keyframes morphG1 {
-      0% { border-radius: 42% 58% 70% 30% / 45% 45% 55% 55%; transform: translate(0, 0) rotate(0deg); }
-      100% { border-radius: 35% 65% 60% 40% / 55% 35% 65% 45%; transform: translate(4vw, 10vh) rotate(180deg); }
-    }
-    @keyframes morphG2 {
-      0% { border-radius: 50% 50% 35% 65% / 60% 40% 60% 40%; transform: translate(0, 0) rotate(0deg); }
-      100% { border-radius: 65% 35% 42% 58% / 38% 62% 38% 62%; transform: translate(-6vw, -6vh) rotate(-180deg); }
-    }
-    @keyframes morphG3 {
-      0% { border-radius: 60% 40% 55% 45% / 40% 50% 50% 60%; transform: translate(0, 0); }
-      100% { border-radius: 40% 60% 38% 62% / 62% 38% 62% 38%; transform: translate(6vw, -8vh); }
-    }
-    @keyframes morphG4 {
-      0% { border-radius: 45% 55% 40% 60% / 50% 40% 60% 50%; transform: translate(0, 0); }
-      100% { border-radius: 60% 40% 65% 35% / 40% 60% 40% 60%; transform: translate(-5vw, -6vh); }
     }
 
     .wrap {
@@ -197,7 +127,7 @@
       margin-top: 6px;
     }
 
-    /* Gemini Stroke Input Card */
+    /* Search Card */
     .gemini-card {
       position: relative;
       border-radius: 20px;
@@ -210,40 +140,15 @@
       transition: transform 0.25s ease, box-shadow 0.25s ease;
     }
 
-    .gemini-card::before {
-      display: none;
-      content: "";
-      position: absolute;
-      inset: -50%;
-      width: 200%;
-      height: 200%;
-      background: conic-gradient(
-        from 0deg,
-        var(--gemini-c1),
-        var(--gemini-c2),
-        var(--gemini-c4),
-        var(--gemini-c3),
-        var(--gemini-c1)
-      );
-      opacity: 0.65;
-      animation: rotateStroke 4s linear infinite;
-      z-index: 1;
-      transition: opacity 0.3s ease;
-    }
 
-    .gemini-card:focus-within::before,
     .gemini-card:hover::before {
       opacity: 1;
     }
 
     .gemini-card:focus-within {
-      box-shadow: 0 12px 32px -8px rgba(66, 133, 244, 0.3), var(--shadow-md);
+      box-shadow: 0 12px 32px -8px rgba(109, 40, 217, 0.3), var(--shadow-md);
     }
 
-    @keyframes rotateStroke {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
 
     .card-body {
       position: relative;
@@ -252,6 +157,14 @@
       border-radius: 18px;
       padding: 22px;
     }
+
+    .medal{width:74px;height:74px;margin:0 auto 14px;border-radius:22px;background:linear-gradient(135deg,#FE2C55,#6D28D9);display:grid;place-items:center;color:#fff;box-shadow:0 14px 30px -10px rgba(109,40,217,.45)}
+    .medal svg{width:36px;height:36px}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+    .fchip{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600;color:var(--fg)}
+    .fchip svg{width:15px;height:15px;color:var(--accent)}
+    html:not(.hz-app) body .btn-tiktok{color:#fff!important}
+    html:not(.hz-app) body .btn-avatar{color:var(--fg)!important}
 
     /* Input & Search Form */
     .input-box {
@@ -520,32 +433,22 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .fluid-blob, .gemini-card::before {
-      display: none; animation: none !important; }
+      * { transition: none !important; animation: none !important; }
       * { transition: none !important; }
     }
   </style>
-<meta name="theme-color" content="#070a12">
+<meta name="theme-color" content="#F6F6F9">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2334d399'/%3E%3Cstop offset='.5' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%23a78bfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='26' fill='url(%23g)'/%3E%3Crect x='27' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='62' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='38' y='44' width='24' height='11' rx='4' fill='white'/%3E%3Cpath d='M46 38.5v23l20-11.5z' fill='%230b101d'/%3E%3C/svg%3E">
 <!-- HamzaEditz UI v3 -->
 <link rel="stylesheet" href="hamza-ui.css"><script src="hamza-ui.js" defer></script><script src="hamza-ads.js" defer></script>
 </head>
 <body>
 
-  <!-- Gemini Living Fluid Background -->
-  <div class="gemini-container" aria-hidden="true">
-    <div class="gemini-mesh">
-      <div class="fluid-blob blob-1"></div>
-      <div class="fluid-blob blob-2"></div>
-      <div class="fluid-blob blob-3"></div>
-      <div class="fluid-blob blob-4"></div>
-    </div>
-  </div>
 
   <!-- Header -->
   <header class="hdr">
     <div class="hdr-wrap">
-      <a href="home.html" class="brand">HamzaEditz <span class="brand-tag">2.0</span></a>
+      <a href="home.html" class="brand">HamzaEditz</a>
       <span style="font-size: 13px; font-weight: 600; color: var(--muted);">TikTok Tool</span>
     </div>
   </header>
@@ -553,11 +456,18 @@
   <main class="wrap">
     <!-- Intro -->
     <div class="hero">
+      <div class="medal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>
       <div class="badge">
         <i data-lucide="sparkles" style="width: 14px; height: 14px;"></i> Live Profile Intelligence
       </div>
       <h1>TikTok Profile Info</h1>
       <p class="sub">Check full profile details, account creation timestamp, followers, and original HD avatar.</p>
+      <div class="chips">
+        <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Followers &amp; stats</span>
+        <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>HD avatar</span>
+        <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Join date</span>
+        <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>Instant</span>
+      </div>
     </div>
 
     <!-- URL / Username Search Card -->
