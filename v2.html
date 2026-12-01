@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>HamzaEditz 2.0 - TikTok Downloader Engine 1</title>
+  <title>TikTok Downloader — HamzaEditz</title>
 
   <!-- Typography: Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -170,6 +170,15 @@
       margin-bottom: 24px;
       width: 100%;
     }
+    .medal{width:74px;height:74px;border-radius:22px;background:linear-gradient(135deg,#FE2C55,#6D28D9);display:grid;place-items:center;margin:0 auto 16px;color:#fff;box-shadow:0 14px 30px -10px rgba(109,40,217,.45)}
+    .medal svg{width:38px;height:38px}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+    .fchip{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600;color:var(--fg)}
+    .fchip svg{width:15px;height:15px;color:var(--accent)}
+    html:not(.hz-app) body .btn-primary-dl{color:#fff!important}
+    html:not(.hz-app) body .btn-download{color:var(--fg)!important}
+    html:not(.hz-app) body .btn-primary-dl{color:#fff!important}
+
     .badge {
       display: inline-flex;
       align-items: center;
@@ -416,7 +425,7 @@
       background: var(--accent);
     }
   </style>
-<meta name="theme-color" content="#070a12">
+<meta name="theme-color" content="#F6F6F9">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2334d399'/%3E%3Cstop offset='.5' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%23a78bfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='26' fill='url(%23g)'/%3E%3Crect x='27' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='62' y='25' width='11' height='50' rx='4' fill='white'/%3E%3Crect x='38' y='44' width='24' height='11' rx='4' fill='white'/%3E%3Cpath d='M46 38.5v23l20-11.5z' fill='%230b101d'/%3E%3C/svg%3E">
 <!-- HamzaEditz UI v3 -->
 <link rel="stylesheet" href="hamza-ui.css"><script src="hamza-ui.js" defer></script><script src="hamza-ads.js" defer></script>
@@ -438,11 +447,18 @@
 
   <main class="main-wrap">
     <div class="header-section">
+      <div class="medal"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.28-.02.56.02.83.11V9.37a6.34 6.34 0 0 0-5.21 10.33A6.34 6.34 0 0 0 15.77 22a6.34 6.34 0 0 0 6.33-6.34V8.75a8.18 8.18 0 0 0 4.76 1.52V6.83a4.85 4.85 0 0 1-2.27-.14z"/></svg></div>
       <div class="badge">
         <span class="badge-dot"></span> Fast &amp; Clean Fetch
       </div>
       <h1>TikTok Downloader</h1>
       <p class="subtitle">Download clean watermark-free video or high-quality audio.</p>
+      <div class="chips">
+        <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>No watermark</span>
+        <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>HD video</span>
+        <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>MP3 audio</span>
+        <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>Fast &amp; free</span>
+      </div>
     </div>
 
     <div class="card">
