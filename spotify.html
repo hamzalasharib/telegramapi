@@ -348,6 +348,47 @@
     @media (prefers-reduced-motion: reduce) {
       * { transition: none !important; animation: none !important; }
     }
+    /* ---------- Spotify-style player ---------- */
+    .hz-player{display:none;margin-top:18px;background:#121212;border-radius:16px;padding:14px 16px 12px;color:#fff;box-shadow:0 10px 26px rgba(10,6,25,.28)}
+    .hz-player.on{display:block}
+    .hz-p-row{display:flex;align-items:center;gap:12px}
+    .hz-p-img{width:46px;height:46px;border-radius:8px;object-fit:cover;background:#282828;flex:none}
+    .hz-p-meta{min-width:0;flex:1}
+    .hz-p-title{font-weight:700;font-size:.95rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .hz-p-artist{font-size:.8rem;color:#b3b3b3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .hz-p-ctl{display:flex;align-items:center;gap:6px;flex:none}
+    .hz-p-skip{background:none;border:none;color:#b3b3b3;cursor:pointer;padding:6px;display:inline-flex;border-radius:50%}
+    .hz-p-skip:hover{color:#fff}
+    .hz-p-skip svg{width:20px;height:20px}
+    .hz-p-play{width:46px;height:46px;border-radius:50%;border:none;background:#1DB954;color:#000;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none;box-shadow:0 4px 14px rgba(29,185,84,.35)}
+    .hz-p-play:hover{background:#1ed760}
+    .hz-p-play svg{width:20px;height:20px}
+    .hz-p-prog{display:flex;align-items:center;gap:10px;margin-top:12px}
+    .hz-p-time{font-size:.72rem;color:#b3b3b3;min-width:32px;font-variant-numeric:tabular-nums}
+    .hz-p-time:last-child{text-align:right}
+    .hz-p-bar{flex:1;height:5px;border-radius:99px;background:#4d4d4d;cursor:pointer;position:relative;touch-action:none}
+    .hz-p-fill{height:100%;width:0%;border-radius:99px;background:#1DB954;position:relative}
+    .hz-p-fill::after{content:"";position:absolute;right:-6px;top:50%;transform:translateY(-50%);width:12px;height:12px;border-radius:50%;background:#fff;opacity:0;transition:opacity .15s}
+    .hz-p-bar:hover .hz-p-fill::after{opacity:1}
+    .hz-p-err{display:none;margin-top:8px;font-size:.78rem;color:#f5a3a3}
+
+    /* ---------- History ---------- */
+    .hz-history{display:none;margin-top:22px}
+    .hz-history.on{display:block}
+    .hz-h-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+    .hz-h-title{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:1.02rem;letter-spacing:-.01em}
+    .hz-h-title svg{width:18px;height:18px;color:var(--accent)}
+    .hz-h-clear{display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 12px;font:600 .78rem var(--font);cursor:pointer}
+    .hz-h-clear:hover{color:#dc2626;border-color:#dc2626}
+    .hz-h-clear svg{width:14px;height:14px}
+    .hz-h-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer;font-family:var(--font);box-shadow:var(--shadow-sm)}
+    .hz-h-item:hover{border-color:var(--accent)}
+    .hz-h-item img{width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--line-subtle);flex:none}
+    .hz-h-meta{min-width:0;flex:1}
+    .hz-h-name{font-weight:700;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+    .hz-h-sub{font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .hz-h-play{width:34px;height:34px;border-radius:50%;background:#1DB954;color:#000;display:inline-flex;align-items:center;justify-content:center;flex:none}
+    .hz-h-play svg{width:15px;height:15px}
   </style>
 <meta name="theme-color" content="#F6F6F9">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -443,6 +484,31 @@
             </div>
           </div>
 
+          <!-- Spotify-style Player -->
+          <div class="hz-player" id="hz-player">
+            <div class="hz-p-row">
+              <img id="hz-p-img" class="hz-p-img" src="" alt="">
+              <div class="hz-p-meta">
+                <div class="hz-p-title" id="hz-p-title">—</div>
+                <div class="hz-p-artist" id="hz-p-artist">—</div>
+              </div>
+              <div class="hz-p-ctl">
+                <button type="button" class="hz-p-skip" id="hz-back10" aria-label="Back 10 seconds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
+                <button type="button" class="hz-p-play" id="hz-play-btn" aria-label="Play">
+                  <svg id="hz-icon-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>
+                  <svg id="hz-icon-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+                </button>
+                <button type="button" class="hz-p-skip" id="hz-fwd10" aria-label="Forward 10 seconds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button>
+              </div>
+            </div>
+            <div class="hz-p-prog">
+              <span class="hz-p-time" id="hz-cur">0:00</span>
+              <div class="hz-p-bar" id="hz-bar"><div class="hz-p-fill" id="hz-fill"></div></div>
+              <span class="hz-p-time" id="hz-dur">0:00</span>
+            </div>
+            <div class="hz-p-err" id="hz-p-err"></div>
+          </div>
+
           <!-- Action Buttons -->
           <div class="action-grid">
             <a href="#" id="dl-audio-btn" class="btn-dl btn-mp3" target="_blank" rel="noopener">
@@ -456,6 +522,14 @@
           </div>
         </div>
       </div>
+    </div>
+    <!-- History -->
+    <div class="hz-history" id="hz-history">
+      <div class="hz-h-head">
+        <span class="hz-h-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>Recent tracks</span>
+        <button type="button" class="hz-h-clear" id="hz-h-clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Clear</button>
+      </div>
+      <div id="hz-h-list"></div>
     </div>
   </main>
 
@@ -501,6 +575,7 @@
       statusMsg.textContent = "Step 1/3: Reading Spotify metadata...";
       statusMsg.style.display = "block";
       resultBox.style.display = "none";
+      stopPlayer();
       btn.disabled = true;
       btnText.textContent = "Processing...";
 
@@ -575,6 +650,10 @@
         dlBtn.href = finalDlUrl;
         dlBtn.setAttribute('download', `${title} - ${artist}.mp3`);
 
+        // Player + history
+        setupPlayer(finalDlUrl, title, artist, thumbnail, item.duration || 0);
+        addToHistory({ title, artist, thumbnail, url: rawUrl });
+
         // Reveal card
         statusMsg.style.display = "none";
         resultBox.style.display = "block";
@@ -588,6 +667,134 @@
         btnText.textContent = "Get Track";
       }
     }
+  </script>
+
+  <script>
+    /* ================= Player (Spotify-style) ================= */
+    const hzAudio = new Audio();
+    hzAudio.preload = "auto";
+    let hzDirectUrl = "", hzRelayTried = false, hzMetaDur = 0;
+
+    const hzEl = (id) => document.getElementById(id);
+
+    function hzFmt(s) {
+      if (!isFinite(s) || s == null) s = hzMetaDur || 0;
+      s = Math.max(0, Math.floor(s));
+      return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    }
+    function hzSetIcon(playing) {
+      hzEl('hz-icon-play').style.display = playing ? "none" : "block";
+      hzEl('hz-icon-pause').style.display = playing ? "block" : "none";
+    }
+    function setupPlayer(directUrl, title, artist, thumbnail, metaDur) {
+      hzDirectUrl = directUrl; hzRelayTried = false; hzMetaDur = metaDur || 0;
+      hzEl('hz-p-title').textContent = title;
+      hzEl('hz-p-artist').textContent = artist;
+      hzEl('hz-p-img').src = thumbnail || "";
+      hzEl('hz-p-err').style.display = "none";
+      hzEl('hz-cur').textContent = "0:00";
+      hzEl('hz-dur').textContent = hzFmt(hzMetaDur);
+      hzEl('hz-fill').style.width = "0%";
+      hzSetIcon(false);
+      hzAudio.src = "/api/spot?mode=media&u=" + encodeURIComponent(directUrl);
+      hzAudio.load();
+      hzEl('hz-player').classList.add('on');
+      if ('mediaSession' in navigator) {
+        try {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title, artist, album: "",
+            artwork: thumbnail ? [{ src: thumbnail, sizes: "512x512", type: "image/jpeg" }] : []
+          });
+          navigator.mediaSession.setActionHandler('seekbackward', () => { hzAudio.currentTime = Math.max(0, hzAudio.currentTime - 10); });
+          navigator.mediaSession.setActionHandler('seekforward', () => { hzAudio.currentTime = Math.min(hzAudio.duration || 0, hzAudio.currentTime + 10); });
+        } catch (e) {}
+      }
+    }
+    function stopPlayer() {
+      try { hzAudio.pause(); hzAudio.removeAttribute('src'); hzAudio.load(); } catch (e) {}
+      hzEl('hz-player').classList.remove('on');
+      hzSetIcon(false);
+      if ('mediaSession' in navigator) { try { navigator.mediaSession.metadata = null; } catch (e) {} }
+    }
+    hzEl('hz-play-btn').addEventListener('click', () => {
+      if (hzAudio.paused) { hzAudio.play().catch(() => {}); } else { hzAudio.pause(); }
+    });
+    hzEl('hz-back10').addEventListener('click', () => { hzAudio.currentTime = Math.max(0, hzAudio.currentTime - 10); });
+    hzEl('hz-fwd10').addEventListener('click', () => { const d = isFinite(hzAudio.duration) ? hzAudio.duration : hzMetaDur; hzAudio.currentTime = Math.min(d || 0, hzAudio.currentTime + 10); });
+    hzAudio.addEventListener('play', () => hzSetIcon(true));
+    hzAudio.addEventListener('pause', () => hzSetIcon(false));
+    hzAudio.addEventListener('ended', () => { hzSetIcon(false); hzEl('hz-fill').style.width = "0%"; hzEl('hz-cur').textContent = "0:00"; });
+    hzAudio.addEventListener('loadedmetadata', () => { if (isFinite(hzAudio.duration)) hzEl('hz-dur').textContent = hzFmt(hzAudio.duration); });
+    hzAudio.addEventListener('timeupdate', () => {
+      const d = isFinite(hzAudio.duration) ? hzAudio.duration : hzMetaDur;
+      if (d > 0) hzEl('hz-fill').style.width = (hzAudio.currentTime / d * 100) + "%";
+      hzEl('hz-cur').textContent = hzFmt(hzAudio.currentTime);
+    });
+    hzAudio.addEventListener('error', () => {
+      if (!hzDirectUrl) return;
+      if (!hzRelayTried) { /* relay failed -> try the direct stream once */
+        hzRelayTried = true;
+        hzAudio.src = hzDirectUrl;
+        hzAudio.load();
+        return;
+      }
+      const e = hzEl('hz-p-err');
+      e.textContent = "Streaming is not available for this track right now — the Download MP3 button still works.";
+      e.style.display = "block";
+      hzSetIcon(false);
+    });
+    hzEl('hz-bar').addEventListener('click', (ev) => {
+      const r = hzEl('hz-bar').getBoundingClientRect();
+      const d = isFinite(hzAudio.duration) ? hzAudio.duration : hzMetaDur;
+      if (d > 0) hzAudio.currentTime = ((ev.clientX - r.left) / r.width) * d;
+    });
+
+    /* ================= History (this device only) ================= */
+    const HZ_HKEY = "hzSpotHistory";
+    function hzLoadHistory() {
+      try { return JSON.parse(localStorage.getItem(HZ_HKEY) || "[]"); } catch (e) { return []; }
+    }
+    function hzSaveHistory(list) {
+      try { localStorage.setItem(HZ_HKEY, JSON.stringify(list)); } catch (e) {}
+    }
+    function addToHistory(it) {
+      let list = hzLoadHistory().filter(x => x.url !== it.url);
+      list.unshift({ title: it.title, artist: it.artist, thumbnail: it.thumbnail || "", url: it.url, ts: Date.now() });
+      list = list.slice(0, 20);
+      hzSaveHistory(list);
+      renderHistory();
+    }
+    function hzAgo(ts) {
+      try { return new Date(ts).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ""; }
+    }
+    function renderHistory() {
+      const list = hzLoadHistory();
+      const box = hzEl('hz-history'), wrap = hzEl('hz-h-list');
+      if (!list.length) { box.classList.remove('on'); wrap.innerHTML = ""; return; }
+      wrap.innerHTML = "";
+      list.forEach((it) => {
+        const b = document.createElement('button');
+        b.type = "button"; b.className = "hz-h-item";
+        const img = document.createElement('img'); img.src = it.thumbnail || ""; img.alt = "";
+        const meta = document.createElement('div'); meta.className = "hz-h-meta";
+        const n = document.createElement('div'); n.className = "hz-h-name"; n.textContent = it.title;
+        const s = document.createElement('div'); s.className = "hz-h-sub"; s.textContent = it.artist + " · " + hzAgo(it.ts);
+        meta.appendChild(n); meta.appendChild(s);
+        const play = document.createElement('span'); play.className = "hz-h-play";
+        play.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>';
+        b.appendChild(img); b.appendChild(meta); b.appendChild(play);
+        b.addEventListener('click', () => {
+          const input = document.getElementById('spotify-url');
+          input.value = it.url;
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          document.getElementById('spotify-form').requestSubmit();
+        });
+        wrap.appendChild(b);
+      });
+      box.classList.add('on');
+    }
+    hzEl('hz-h-clear').addEventListener('click', () => { hzSaveHistory([]); renderHistory(); });
+    renderHistory();
   </script>
 </body>
 </html>

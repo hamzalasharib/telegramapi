@@ -7,6 +7,31 @@ from http.server import BaseHTTPRequestHandler
 
 API = "https://spotsaver.net/api/"
 
+_MEDIA_CACHE = {}  # url -> (content_type, bytes); warm-instance only, last 2
+
+def _fetch_media(u):
+    """Fetch a track file once (the tunnel URLs are short-lived) and
+    buffer it so the browser player gets proper Range support."""
+    if u in _MEDIA_CACHE:
+        return _MEDIA_CACHE[u]
+    r = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (HamzaEditz)"})
+    with urllib.request.urlopen(r, timeout=60) as resp:
+        ctype = resp.headers.get_content_type() or ""
+        if not (ctype.startswith("audio/") or ctype == "application/octet-stream"):
+            raise ValueError("not audio: " + ctype)
+        buf = bytearray()
+        while True:
+            chunk = resp.read(262144)
+            if not chunk:
+                break
+            buf += chunk
+            if len(buf) > 25 * 1024 * 1024:
+                raise ValueError("file too large")
+    data = (ctype, bytes(buf))
+    _MEDIA_CACHE.clear()
+    _MEDIA_CACHE[u] = data
+    return data
+
 def call(method, path, payload=None, params=None):
     url = API + path
     if params:
@@ -79,7 +104,44 @@ class handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if _hz_blocked(self): return
-        return self._send(405, {"error": "POST only"})
+        q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+        if q.get("mode", [""])[0] != "media":
+            return self._send(405, {"error": "POST only"})
+        u = (q.get("u", [""]) or [""])[0]
+        host = urllib.parse.urlparse(u).netloc.lower().split(":")[0]
+        if not (host == "dlsrv.online" or host.endswith(".dlsrv.online")):
+            return self._send(400, {"error": "Bad media host"})
+        try:
+            ctype, data = _fetch_media(u)
+        except Exception as e:
+            return self._send(502, {"error": f"Media unavailable: {str(e)[:60]}"})
+        total = len(data)
+        start, end, code = 0, total - 1, 200
+        rng = self.headers.get("Range", "")
+        if rng.startswith("bytes="):
+            try:
+                a, _, b = rng[6:].split(",")[0].partition("-")
+                if a:
+                    start = int(a)
+                    end = int(b) if b else total - 1
+                else:
+                    start = max(0, total - int(b))
+                end = min(end, total - 1)
+                if start <= end:
+                    code = 206
+                else:
+                    start, end = 0, total - 1
+            except Exception:
+                start, end, code = 0, total - 1, 200
+        body = data[start:end + 1]
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Accept-Ranges", "bytes")
+        if code == 206:
+            self.send_header("Content-Range", f"bytes {start}-{end}/{total}")
+        self.end_headers()
+        self.wfile.write(body)
 
     def log_message(self, *args):
         pass
