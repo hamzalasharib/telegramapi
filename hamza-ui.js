@@ -26,22 +26,38 @@
     document.head.appendChild(p1); document.head.appendChild(p2); document.head.appendChild(f);
   }
 
+  const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>';
+
+  function addBack() {
+    if (document.querySelector('.hz-backbtn')) return;
+    const b = document.createElement('a');
+    b.className = 'hz-backbtn'; b.href = '/';
+    b.innerHTML = ARROW + '<span>Back</span>';
+    b.addEventListener('click', (e) => {
+      if (window.history.length > 1) { e.preventDefault(); window.history.back(); }
+    });
+    document.body.appendChild(b);
+    /* hide the page's own legacy "All tools" nav link so only one back shows */
+    document.querySelectorAll('a.back').forEach((a) => {
+      try {
+        const p = new URL(a.href).pathname;
+        if (p === '/' || p.endsWith('/midterm-notes-091')) a.style.display = 'none';
+      } catch (err) {}
+    });
+  }
+
   function build() {
     if (!document.body) return;
     const file = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
     if (APP_PAGES.indexOf(file) > -1) {
       root.classList.add('hz-app');
-      if (!document.querySelector('.hz-backlink')) {
-        const back = document.createElement('a');
-        back.className = 'hz-backlink'; back.href = '/';
-        back.textContent = '\u2190 HamzaEditz Home';
-        document.body.appendChild(back);
-      }
+      addBack();
       return;
     }
     fonts();
-    if (file === 'index.html' || file === '') return; /* root serves the home page directly; its manifest is already in the head */
+    if (file === 'index.html' || file === 'index' || file === '') return; /* root serves the home page directly; its manifest is already in the head */
     manifestLink();
+    addBack();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
 })();
