@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audio Merger — HamzaEditz</title>
+<meta name="description" content="Merge two or more audio files into one MP3 — MP3, WAV, M4A and OGG. Free, right in your browser, no upload.">
+<link rel="stylesheet" href="hamza-ui.css?v=7">
+<style>
+  :root{--vio:#6D28D9;--vio-d:#5B21B6;--acc:#6366f1;--ink:#1C1930;--mut:#5E5A75;--line:#E9E7F2;--chip:#F1EAFB;--bg:#F6F6F9}
+  .wrap{max-width:680px;margin:0 auto;padding:0 20px}
+  .hero{text-align:center;padding:30px 0 4px}
+  .medal{width:74px;height:74px;margin:0 auto;border-radius:22px;background:var(--acc);display:grid;place-items:center;box-shadow:0 12px 26px rgba(99,102,241,.30)}
+  .medal svg{width:36px;height:36px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .hero h1{font-size:1.75rem;margin:14px 0 5px}
+  .hero p{color:var(--mut);font-size:.98rem;margin:0 auto;max-width:480px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+  .fchip{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600;color:var(--ink)}
+  .fchip svg{width:15px;height:15px;color:var(--vio)}
+  .card{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 1px 2px rgba(23,16,45,.04),0 12px 32px rgba(23,16,45,.07);padding:20px;margin-top:22px}
+  .card label{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:9px}
+  .drop{border:2px dashed #D9D5E8;border-radius:16px;padding:28px 16px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
+  .drop:hover,.drop.over{border-color:var(--acc);background:#F5F5FF}
+  .drop svg{width:34px;height:34px;color:var(--acc);margin-bottom:8px}
+  .drop b{display:block;font-size:15.5px;color:var(--ink)}
+  .drop span{font-size:13px;color:var(--mut)}
+  .drop input{display:none}
+  .list{margin-top:16px;display:flex;flex-direction:column;gap:9px}
+  .row{display:flex;align-items:center;gap:11px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff}
+  .row.drag{opacity:.45}
+  .row .grip{flex:none;color:#B9B4D0;cursor:grab;display:grid;place-items:center}
+  .row .grip svg{width:17px;height:17px}
+  .row .nm{flex:1;min-width:0}
+  .row .nm b{display:block;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .nm span{font-size:12px;color:var(--mut);font-weight:600}
+  html:not(.hz-app) body .row .acts button{width:32px;height:32px;border-radius:9px;border:1px solid var(--line)!important;background:#fff!important;color:var(--ink)!important;box-shadow:none!important;cursor:pointer;display:grid;place-items:center;font:inherit;padding:0}
+  .row .acts{display:flex;gap:6px;flex:none}
+  .row .acts svg{width:15px;height:15px}
+  .row .acts button:hover{border-color:var(--acc)!important;color:var(--acc)!important}
+  .meta{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:13px;color:var(--mut);font-weight:600}
+  html:not(.hz-app) body .addbtn{border:1px solid var(--line)!important;background:#fff!important;color:var(--vio)!important;box-shadow:none!important;font:inherit;font-size:13px;font-weight:700;border-radius:999px!important;padding:8px 14px;cursor:pointer}
+  .addbtn:hover{background:var(--chip)!important}
+  .go{width:100%;margin-top:16px;padding:15px;border:0;border-radius:14px!important;background:var(--vio)!important;color:#fff!important;font:inherit;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 6px 16px rgba(109,40,217,.25)!important}
+  .go svg{width:19px;height:19px}
+  .go:hover{background:var(--vio-d)!important}
+  .go:disabled{opacity:.55;cursor:not-allowed}
+  .bar{display:none;margin-top:16px;height:10px;border-radius:99px;background:var(--chip);overflow:hidden}
+  .bar.on{display:block}
+  .bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px;transition:width .25s}
+  .status{display:none;margin-top:9px;font-size:13px;color:var(--mut);font-weight:600;text-align:center}
+  .status.on{display:block}
+  .err{display:none;margin-top:14px;padding:12px 14px;border:1px solid #f3c2c2;background:#fdf0f0;border-radius:12px;color:#8c1d1d;font-size:14px}
+  .out{display:none;margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+  .out.show{display:block}
+  .out .oh{display:flex;align-items:center;gap:9px;font-weight:700;color:var(--ink);margin-bottom:11px}
+  .out .oh .wv{display:flex;gap:3px;align-items:flex-end;height:18px}
+  .out .oh .wv i{width:3.5px;background:var(--acc);border-radius:2px;animation:wv 1s ease-in-out infinite}
+  .out .oh .wv i:nth-child(2){animation-delay:.15s}.out .oh .wv i:nth-child(3){animation-delay:.3s}.out .oh .wv i:nth-child(4){animation-delay:.45s}
+  @keyframes wv{0%,100%{height:6px}50%{height:17px}}
+  audio{width:100%}
+  .dl{display:inline-flex;align-items:center;gap:8px;margin-top:13px;padding:11px 20px;border-radius:999px;background:var(--vio);color:#fff!important;text-decoration:none!important;font-weight:700;font-size:14px}
+  .dl svg{width:15px;height:15px}
+  .dl:hover{background:var(--vio-d);color:#fff!important}
+  .feats{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:18px}
+  .feat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px 13px;text-align:center}
+  .feat .ic{width:38px;height:38px;margin:0 auto 8px;border-radius:12px;background:var(--chip);color:var(--vio);display:grid;place-items:center}
+  .feat .ic svg{width:19px;height:19px}
+  .feat b{display:block;font-size:14px;color:var(--ink)}
+  .feat span{font-size:12px;color:var(--mut);line-height:1.4;display:block;margin-top:2px}
+  .steps{margin-top:26px}
+  .steps h2{font-size:1.18rem;margin:0 0 4px}
+  .steps .sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+  .step{display:flex;gap:13px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .step:last-child{border-bottom:0}
+  .step .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--vio);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center}
+  .step b{color:var(--ink);font-size:15px}
+  .step p{margin:2px 0 0;color:var(--mut);font-size:13.5px}
+  .fine{color:var(--mut);font-size:12.5px;text-align:center;margin:24px 0 6px}
+  @media(max-width:560px){.feats{gap:8px}.feat{padding:12px 8px}.feat span{display:none}.hero h1{font-size:1.5rem}}
+</style>
+<link rel="canonical" href="https://hamzaeditz.tech/audiomerger">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HamzaEditz">
+<meta property="og:title" content="Audio Merger — HamzaEditz">
+<meta property="og:description" content="Merge two or more audio files into one MP3, free in your browser.">
+<meta property="og:url" content="https://hamzaeditz.tech/audiomerger">
+<meta property="og:image" content="https://hamzaeditz.tech/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Audio Merger — HamzaEditz">
+<meta name="twitter:description" content="Merge two or more audio files into one MP3, free in your browser.">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"></head>
+<body>
+<main class="wrap">
+  <div class="hero">
+    <div class="medal"><svg viewBox="0 0 24 24"><path d="m8 6 4-4 4 4"/><path d="M12 2v10.3a4 4 0 0 1-1.2 2.9L4 22"/><path d="m20 22-5-5"/></svg></div>
+    <h1>Audio Merger</h1>
+    <p>Join two or more songs, clips or recordings into a single MP3 — in the order you choose.</p>
+    <div class="chips">
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>MP3, WAV, M4A, OGG</span>
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>No upload — files stay on your device</span>
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>One MP3 download</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <label>Add audio files</label>
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Add audio files">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      <b>Tap to pick audio files</b>
+      <span>or drop them here — pick at least two</span>
+      <input type="file" id="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.oga,.opus,.flac,.aac" multiple>
+    </div>
+    <div class="list" id="list"></div>
+    <div class="meta"><span id="meta">No files yet</span><button class="addbtn" id="addMore" type="button" style="display:none">+ Add more</button></div>
+    <button class="go" id="go" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6 4-4 4 4"/><path d="M12 2v10.3a4 4 0 0 1-1.2 2.9L4 22"/><path d="m20 22-5-5"/></svg>Merge into one MP3</button>
+    <div class="bar" id="bar"><i id="barFill"></i></div>
+    <p class="status" id="status"></p>
+    <div class="err" id="err"></div>
+    <div class="out" id="out">
+      <div class="oh"><span class="wv"><i></i><i></i><i></i><i></i></span>Your merged audio is ready</div>
+      <audio id="au" controls></audio>
+      <a class="dl" id="dl" href="#" download="hamzaeditz-merged.mp3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Download MP3</a>
+    </div>
+  </div>
+
+  <div class="feats">
+    <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg></span><b>Your Order</b><span>Drag files into the order you want</span></div>
+    <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span><b>Fast</b><span>Merging happens on your own device</span></div>
+    <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span><b>Private</b><span>Nothing is uploaded to a server</span></div>
+  </div>
+
+  <div class="steps">
+    <h2>How it works</h2>
+    <p class="sub">Three simple steps</p>
+    <div class="step"><span class="n">1</span><span><b>Add your files</b><p>Pick two or more audio files — songs, voice notes, any clips.</p></span></div>
+    <div class="step"><span class="n">2</span><span><b>Set the order</b><p>Drag them, or use the arrows, so they play in the right sequence.</p></span></div>
+    <div class="step"><span class="n">3</span><span><b>Merge and download</b><p>One tap joins them into a single MP3 you can save.</p></span></div>
+  </div>
+
+  <p class="fine">Very long recordings can take a while on older phones. MP3 and WAV work in every browser; a few formats (like OGG on iPhone) depend on your browser.</p>
+</main>
+
+<script src="hamza-ui.js?v=7"></script>
+<script src="hamza-ads.js" defer></script>
+<script src="lame.min.js"></script>
+<script>
+const drop=document.getElementById('drop'),fileIn=document.getElementById('file'),listEl=document.getElementById('list'),
+meta=document.getElementById('meta'),addMore=document.getElementById('addMore'),go=document.getElementById('go'),
+bar=document.getElementById('bar'),barFill=document.getElementById('barFill'),status=document.getElementById('status'),
+err=document.getElementById('err'),out=document.getElementById('out'),au=document.getElementById('au'),dl=document.getElementById('dl');
+let items=[],curUrl=null,dragIdx=null;
+const AC=window.AudioContext||window.webkitAudioContext;
+function fmt(s){if(!isFinite(s))return'–';s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function fmtSize(b){return b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB'}
+drop.addEventListener('click',()=>fileIn.click());
+drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fileIn.click()}});
+addMore.addEventListener('click',()=>fileIn.click());
+['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+fileIn.addEventListener('change',()=>{addFiles(fileIn.files);fileIn.value=''});
+function probeDur(it){
+  const u=URL.createObjectURL(it.file),a=new Audio();
+  a.preload='metadata';
+  a.onloadedmetadata=()=>{it.dur=a.duration;URL.revokeObjectURL(u);renderMeta()};
+  a.onerror=()=>URL.revokeObjectURL(u);
+  a.src=u;
+}
+function addFiles(fl){
+  err.style.display='none';
+  [...fl].forEach(f=>{
+    if(!/^audio\//.test(f.type)&&!/\.(mp3|wav|m4a|ogg|oga|opus|flac|aac)$/i.test(f.name))return;
+    const it={file:f,dur:NaN};items.push(it);probeDur(it);
+  });
+  render();
+}
+function render(){
+  listEl.innerHTML='';
+  items.forEach((it,i)=>{
+    const r=document.createElement('div');r.className='row';r.draggable=true;r.dataset.i=i;
+    r.innerHTML='<span class="grip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg></span><span class="nm"><b></b><span></span></span><span class="acts"><button type="button" data-a="up" aria-label="Move up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg></button><button type="button" data-a="dn" aria-label="Move down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><button type="button" data-a="rm" aria-label="Remove"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></span>';
+    r.querySelector('.nm b').textContent=it.file.name;
+    r.querySelector('.nm span').textContent=fmtSize(it.file.size)+(isFinite(it.dur)?' · '+fmt(it.dur):'');
+    r.querySelector('[data-a=up]').onclick=()=>{if(i>0){[items[i-1],items[i]]=[items[i],items[i-1]];render()}};
+    r.querySelector('[data-a=dn]').onclick=()=>{if(i<items.length-1){[items[i+1],items[i]]=[items[i],items[i+1]];render()}};
+    r.querySelector('[data-a=rm]').onclick=()=>{items.splice(i,1);render()};
+    r.addEventListener('dragstart',()=>{dragIdx=i;r.classList.add('drag')});
+    r.addEventListener('dragend',()=>{dragIdx=null;r.classList.remove('drag')});
+    r.addEventListener('dragover',e=>{e.preventDefault();if(dragIdx!==null&&dragIdx!==i){const m=items.splice(dragIdx,1)[0];items.splice(i,0,m);dragIdx=i;render()}});
+    listEl.appendChild(r);
+  });
+  renderMeta();
+}
+function renderMeta(){
+  const tot=items.reduce((s,it)=>s+(isFinite(it.dur)?it.dur:0),0);
+  meta.textContent=items.length?items.length+(items.length===1?' file':' files')+(tot?' · about '+fmt(tot)+' total':''):'No files yet';
+  addMore.style.display=items.length?'':'none';
+  go.disabled=items.length<2;
+}
+function setProgress(pct,text){bar.classList.add('on');barFill.style.width=pct+'%';status.classList.add('on');status.textContent=text}
+async function merge(){
+  err.style.display='none';out.classList.remove('show');
+  if(items.length<2)return;
+  if(typeof lamejs==='undefined'){err.textContent='The MP3 encoder could not load. Check your connection and try again.';err.style.display='block';return}
+  go.disabled=true;
+  const SR=44100;
+  try{
+    const ctx=new AC();
+    const buffers=[];
+    let total=0;
+    for(let i=0;i<items.length;i++){
+      setProgress(Math.round(i/items.length*45),'Reading file '+(i+1)+' of '+items.length+'…');
+      const ab=await items[i].file.arrayBuffer();
+      let buf;
+      try{buf=await ctx.decodeAudioData(ab)}catch(e){ctx.close&&ctx.close();throw new Error('decode')}
+      buffers.push(buf);total+=buf.duration;
+    }
+    ctx.close&&ctx.close();
+    setProgress(50,'Joining audio…');
+    const off=new OfflineAudioContext(2,Math.ceil(total*SR),SR);
+    let at=0;
+    buffers.forEach(b=>{const s=off.createBufferSource();s.buffer=b;s.connect(off.destination);s.start(at);at+=b.duration});
+    const rendered=await off.startRendering();
+    setProgress(62,'Encoding MP3…');
+    const L=rendered.getChannelData(0),R=rendered.numberOfChannels>1?rendered.getChannelData(1):L;
+    const enc=new lamejs.Mp3Encoder(2,SR,192);
+    const parts=[];const BLOCK=1152;
+    const to16=f=>{const o=new Int16Array(f.length);for(let i=0;i<f.length;i++){const v=Math.max(-1,Math.min(1,f[i]));o[i]=v<0?v*32768:v*32767}return o};
+    for(let i=0;i<L.length;i+=BLOCK){
+      const d=enc.encodeBuffer(to16(L.subarray(i,i+BLOCK)),to16(R.subarray(i,i+BLOCK)));
+      if(d.length)parts.push(new Int8Array(d));
+      if(i%(BLOCK*220)<BLOCK)setProgress(62+Math.round(i/L.length*36),'Encoding MP3… '+Math.round(i/L.length*100)+'%');
+      if(i%(BLOCK*900)===0)await new Promise(r=>setTimeout(r,0));
+    }
+    const end=enc.flush();if(end.length)parts.push(new Int8Array(end));
+    const blob=new Blob(parts,{type:'audio/mpeg'});
+    if(curUrl)URL.revokeObjectURL(curUrl);
+    curUrl=URL.createObjectURL(blob);
+    au.src=curUrl;dl.href=curUrl;
+    setProgress(100,'Done — your merged MP3 is ready.');
+    out.classList.add('show');
+  }catch(e){
+    bar.classList.remove('on');status.classList.remove('on');
+    err.textContent=e.message==='decode'?'One of the files could not be read by your browser. Try MP3 or WAV files instead.':'Something went wrong while merging. Try fewer or smaller files.';
+    err.style.display='block';
+  }finally{go.disabled=items.length<2}
+}
+go.addEventListener('click',merge);
+</script>
+</body>
+</html>
