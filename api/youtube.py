@@ -9,6 +9,13 @@ ask snapyt.app for a nonce, submit the video URL, then parse the format
 options out of the preview page it returns. snapyt is a third-party site
 and drops connections fairly often, so each run retries the whole chain
 a few times and the preview page read tolerates a cut-off response.
+
+Fallback (added 2026-12-02, user's order): when the snapyt chain fails,
+ask ytultra's API instead. Its 1080p+ links are locked and its 720p/480p
+streams are video-only (silent), so the fallback only offers what plays
+properly as a single file: the muxed 360p MP4 (itag 18/22, when the
+video has one) plus the M4A audio track. "?src=ytultra" forces the
+fallback for testing; it stays behind the same origin lock.
 """
 import base64
 import http.client
@@ -143,6 +150,87 @@ def fetch_formats(video_url):
     raise RuntimeError(str(last) if last else "snapyt did not respond")
 
 
+YTULTRA_URL = "https://api.ytultra.com/ikool/youtube/download"
+YTULTRA_HDR = {
+    "Content-Type": "application/json",
+    "Accept": "*/*",
+    "Origin": "https://www.ytultra.com",
+    "Referer": "https://www.ytultra.com/",
+    "User-Agent": "Mozilla/5.0 (Linux; Android 15; CPH2577 Build/AP3A.240617.008) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.33 Mobile Safari/537.36",
+    "lang": "en",
+    "x-app-id": "2",
+    "nonce": "2f832e44806d96effe8c913ee425f3b2",
+    "sign": "ea67662ebbf526662a67d3d7f8ea0e793c05d99bd7b50947ca5e200dd8edee1a",
+}
+
+
+def _itag_of(u):
+    m = re.search(r"[?&]itag=(\d+)", u or "")
+    return int(m.group(1)) if m else 0
+
+
+def fetch_formats_ytultra(video_url):
+    """Backup source. Only single-file formats that play with sound:
+    muxed MP4 (itag 18/22) and the M4A audio track (itag 140). Locked
+    entries (no URL) and silent video-only streams are dropped."""
+    last = None
+    for _ in range(4):
+        try:
+            hdr = dict(YTULTRA_HDR)
+            hdr["timestamp"] = str(int(time.time() * 1000))
+            hdr["Connection"] = "close"
+            req = urllib.request.Request(
+                YTULTRA_URL,
+                data=json.dumps({"url": video_url}).encode(),
+                headers=hdr,
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=15) as r:
+                    raw = r.read()
+            except http.client.IncompleteRead as e:
+                # ytultra closes the stream without a clean finish;
+                # the JSON body is complete in the partial read.
+                raw = e.partial
+            j = json.loads(raw.decode("utf-8", "ignore"))
+            if str(j.get("code")) != "0000":
+                raise RuntimeError("ytultra code " + str(j.get("code")))
+            medias = (j.get("data") or {}).get("medias") or []
+            videos, audios, seen = [], [], set()
+            for m in medias:
+                u = m.get("url")
+                if not u:
+                    continue  # locked quality, no link at all
+                itag = _itag_of(u)
+                if itag in seen:
+                    continue
+                if itag in (18, 22):
+                    seen.add(itag)
+                    videos.append({
+                        "fmt": itag,
+                        "label": (m.get("quality") or "360p") + " MP4",
+                        "size": m.get("sizeStr") or "",
+                        "kind": "video+audio",
+                        "download": u,
+                    })
+                elif itag == 140:
+                    seen.add(itag)
+                    audios.append({
+                        "fmt": itag,
+                        "label": "Audio M4A",
+                        "size": m.get("sizeStr") or "",
+                        "kind": "audio",
+                        "download": u,
+                    })
+            out = videos + audios
+            if not out:
+                raise RuntimeError("ytultra returned no playable formats")
+            return out
+        except Exception as e:
+            last = e
+            time.sleep(1.5)
+    raise RuntimeError(str(last) if last else "ytultra did not respond")
+
+
 def _hz_blocked(h):
     """Origin lock (added 2026-12-01): only pages on Hamza's own
     domains may call this API. Direct scripts and other websites
@@ -193,9 +281,13 @@ class handler(BaseHTTPRequestHandler):
         except Exception:
             return self._send({"success": False, "error": "Bad request"}, 400)
         p = urlparse(u)
-        if (p.scheme != "https" or p.hostname != "www.snapyt.app"
-                or p.path != "/wp-admin/admin-ajax.php"
-                or "action=snapyt_force_download" not in p.query):
+        is_snapyt = (p.scheme == "https" and p.hostname == "www.snapyt.app"
+                     and p.path == "/wp-admin/admin-ajax.php"
+                     and "action=snapyt_force_download" in p.query)
+        is_gvideo = (p.scheme == "https"
+                     and (p.hostname or "").endswith(".googlevideo.com")
+                     and p.path == "/videoplayback")
+        if not (is_snapyt or is_gvideo):
             return self._send({"success": False, "error": "Bad request"}, 400)
         raw = (qs.get("name", [""])[0] or "").strip()
         fname = "".join(c for c in raw if c.isalnum() or c in "._-")[:90] \
@@ -248,7 +340,14 @@ class handler(BaseHTTPRequestHandler):
                 {"success": False, "error": "Please paste a YouTube link."}, 400
             )
         try:
-            formats = _rewrite_downloads(video_url, fetch_formats(video_url))
+            if (qs.get("src", [""])[0] or "").strip().lower() == "ytultra":
+                formats = fetch_formats_ytultra(video_url)
+            else:
+                try:
+                    formats = fetch_formats(video_url)
+                except Exception:
+                    formats = fetch_formats_ytultra(video_url)
+            formats = _rewrite_downloads(video_url, formats)
             self._send({"success": True, "formats": formats})
         except Exception as e:
             self._send(
