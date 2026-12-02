@@ -102,6 +102,8 @@ html:not(.hz-app) h1,html:not(.hz-app) h2,html:not(.hz-app) h3{
 .hz-backbtn{position:fixed;top:12px;left:12px;z-index:9999;display:inline-flex;align-items:center;gap:7px;background:#ffffff;border:1px solid var(--hz-line2);color:var(--hz-fg);border-radius:999px;padding:8px 15px 8px 11px;font:600 .85rem "Manrope",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(23,16,45,.10)}
 .hz-backbtn svg{width:16px;height:16px;flex:none}
 .hz-backbtn:hover{color:var(--hz-accent);border-color:var(--hz-accent)}
+.hz-backrow{padding:14px 16px 0;position:relative;z-index:60}
+.hz-backrow .hz-backbtn{position:static}
 
 /* ---------- Content skin (content pages only) ---------- */
 html:not(.hz-app) .container,html:not(.hz-app) .card,html:not(.hz-app) .box,html:not(.hz-app) .content,html:not(.hz-app) .panel,html:not(.hz-app) .wrapper{

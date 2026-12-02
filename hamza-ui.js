@@ -36,7 +36,16 @@
     b.addEventListener('click', (e) => {
       if (window.history.length > 1) { e.preventDefault(); window.history.back(); }
     });
-    document.body.appendChild(b);
+    if (root.classList.contains('hz-app')) {
+      document.body.appendChild(b); /* full-screen app pages: floating pill */
+    } else {
+      /* content pages: an in-flow row at the very top, so the button
+         never overlaps a page header or title */
+      const row = document.createElement('div');
+      row.className = 'hz-backrow';
+      row.appendChild(b);
+      document.body.insertBefore(row, document.body.firstChild);
+    }
     /* hide the page's own legacy "All tools" nav link so only one back shows */
     document.querySelectorAll('a.back').forEach((a) => {
       try {
