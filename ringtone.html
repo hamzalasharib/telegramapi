@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ringtone Maker — HamzaEditz</title>
+<meta name="description" content="Cut any song or audio into a ringtone — pick the best part, add fades and download an MP3 ringtone. Free, right in your browser, no upload.">
+<link rel="stylesheet" href="hamza-ui.css?v=7">
+<style>
+  :root{--vio:#6D28D9;--vio-d:#5B21B6;--acc:#f59e0b;--acc-d:#d97706;--ink:#1C1930;--mut:#5E5A75;--line:#E9E7F2;--chip:#F1EAFB;--bg:#F6F6F9}
+  .wrap{max-width:680px;margin:0 auto;padding:0 20px}
+  .hero{text-align:center;padding:30px 0 4px}
+  .medal{width:74px;height:74px;margin:0 auto;border-radius:22px;background:var(--acc);display:grid;place-items:center;box-shadow:0 12px 26px rgba(245,158,11,.30)}
+  .medal svg{width:36px;height:36px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .hero h1{font-size:1.75rem;margin:14px 0 5px}
+  .hero p{color:var(--mut);font-size:.98rem;margin:0 auto;max-width:480px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+  .fchip{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600;color:var(--ink)}
+  .fchip svg{width:15px;height:15px;color:var(--vio)}
+  .card{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 1px 2px rgba(23,16,45,.04),0 12px 32px rgba(23,16,45,.07);padding:20px;margin-top:22px}
+  .card label{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:9px}
+  .drop{border:2px dashed #D9D5E8;border-radius:16px;padding:28px 16px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
+  .drop:hover,.drop.over{border-color:var(--acc);background:#FFFBEB}
+  .drop svg{width:34px;height:34px;color:var(--acc);margin-bottom:8px}
+  .drop b{display:block;font-size:15.5px;color:var(--ink)}
+  .drop span{font-size:13px;color:var(--mut)}
+  .drop input{display:none}
+  .editor{display:none;margin-top:18px}
+  .editor.on{display:block}
+  .fname{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700;color:var(--ink);min-width:0}
+  .fname svg{width:17px;height:17px;color:var(--acc-d);flex:none}
+  .fname b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fname span{margin-left:auto;flex:none;font-size:12.5px;color:var(--mut);font-weight:600}
+  .wavebox{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:#FFFBEB;background:linear-gradient(180deg,#FFFDF5,#FFFBEB);padding:10px 8px 6px}
+  canvas#wave{width:100%;height:110px;display:block;touch-action:none;cursor:crosshair}
+  .wavetimes{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut);font-weight:600;padding:2px 2px 0}
+  .selinfo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+  .selpill{display:inline-flex;align-items:center;gap:6px;background:var(--chip);color:var(--vio);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700}
+  .selpill.len{background:#FEF3C7;color:#92400E}
+  .lenbtns{display:flex;gap:6px;margin-left:auto}
+  .lenbtns button{border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;border-radius:999px;padding:7px 12px;cursor:pointer}
+  .lenbtns button:hover{border-color:var(--acc);color:var(--acc-d)}
+  .sliders{margin-top:16px;display:grid;gap:13px}
+  .srow{display:grid;grid-template-columns:86px 1fr 52px;align-items:center;gap:11px}
+  .srow label{margin:0;font-size:12px}
+  .srow output{font-size:13px;font-weight:700;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;background:var(--line);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--vio);border:3px solid #fff;box-shadow:0 2px 8px rgba(23,16,45,.25);cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--vio);border:3px solid #fff;box-shadow:0 2px 8px rgba(23,16,45,.25);cursor:pointer}
+  .pvrow{display:flex;align-items:center;gap:11px;margin-top:18px}
+  .pvbtn{width:50px;height:50px;flex:none;border-radius:50%;border:0;background:var(--acc);color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 16px rgba(245,158,11,.35)}
+  .pvbtn:hover{background:var(--acc-d)}
+  .pvbtn svg{width:21px;height:21px}
+  .loopwrap{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer;user-select:none}
+  .loopwrap input{width:17px;height:17px;accent-color:var(--vio)}
+  .go{width:100%;margin-top:18px;padding:15px;border:0;border-radius:14px!important;background:var(--vio)!important;color:#fff!important;font:inherit;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 6px 16px rgba(109,40,217,.25)!important}
+  .go svg{width:19px;height:19px}
+  .go:hover{background:var(--vio-d)!important}
+  .go:disabled{opacity:.55;cursor:not-allowed}
+  .bar{display:none;margin-top:16px;height:10px;border-radius:99px;background:var(--chip);overflow:hidden}
+  .bar.on{display:block}
+  .bar i{display:block;height:100%;width:0;background:var(--vio);border-radius:99px;transition:width .25s}
+  .status{display:none;margin-top:9px;font-size:13px;color:var(--mut);font-weight:600;text-align:center}
+  .status.on{display:block}
+  .err{display:none;margin-top:14px;padding:12px 14px;border:1px solid #f3c2c2;background:#fdf0f0;border-radius:12px;color:#8c1d1d;font-size:14px}
+  .out{display:none;margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+  .out.show{display:block}
+  .out .oh{display:flex;align-items:center;gap:9px;font-weight:700;color:var(--ink);margin-bottom:11px}
+  .out .oh .wv{display:flex;gap:3px;align-items:flex-end;height:18px}
+  .out .oh .wv i{width:3.5px;background:var(--acc);border-radius:2px;animation:wv 1s ease-in-out infinite}
+  .out .oh .wv i:nth-child(2){animation-delay:.15s}.out .oh .wv i:nth-child(3){animation-delay:.3s}.out .oh .wv i:nth-child(4){animation-delay:.45s}
+  @keyframes wv{0%,100%{height:6px}50%{height:17px}}
+  audio{width:100%}
+  .dl{display:inline-flex;align-items:center;gap:8px;margin-top:13px;padding:11px 20px;border-radius:999px;background:var(--vio);color:#fff!important;text-decoration:none!important;font-weight:700;font-size:14px}
+  .dl svg{width:15px;height:15px}
+  .dl:hover{background:var(--vio-d);color:#fff!important}
+  .feats{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:18px}
+  .feat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px 13px;text-align:center}
+  .feat .ic{width:38px;height:38px;margin:0 auto 8px;border-radius:12px;background:var(--chip);color:var(--vio);display:grid;place-items:center}
+  .feat .ic svg{width:19px;height:19px}
+  .feat b{display:block;font-size:14px;color:var(--ink)}
+  .feat span{font-size:12px;color:var(--mut);line-height:1.4;display:block;margin-top:2px}
+  .steps{margin-top:26px}
+  .steps h2{font-size:1.18rem;margin:0 0 4px}
+  .steps .sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+  .step{display:flex;gap:13px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .step:last-child{border-bottom:0}
+  .step .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--vio);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center}
+  .step b{color:var(--ink);font-size:15px}
+  .step p{margin:2px 0 0;color:var(--mut);font-size:13.5px}
+  .fine{color:var(--mut);font-size:12.5px;text-align:center;margin:24px 0 6px}
+  @media(max-width:560px){.feats{gap:8px}.feat{padding:12px 8px}.feat span{display:none}.hero h1{font-size:1.5rem}.srow{grid-template-columns:74px 1fr 46px}}
+</style>
+<link rel="canonical" href="https://hamzaeditz.tech/ringtone">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HamzaEditz">
+<meta property="og:title" content="Ringtone Maker — HamzaEditz">
+<meta property="og:description" content="Cut any song into a ringtone in your browser — free, no upload.">
+<meta property="og:url" content="https://hamzaeditz.tech/ringtone">
+<meta property="og:image" content="https://hamzaeditz.tech/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Ringtone Maker — HamzaEditz">
+<meta name="twitter:description" content="Cut any song into a ringtone in your browser — free, no upload.">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"></head>
+<body>
+<main class="wrap">
+  <div class="hero">
+    <div class="medal"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
+    <h1>Ringtone Maker</h1>
+    <p>Turn any song into a ringtone — pick the best part, add smooth fades, and save it as an MP3.</p>
+    <div class="chips">
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>MP3, WAV, M4A, OGG</span>
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>No upload — files stay on your device</span>
+      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88"/><path d="M14.47 14.48 20 20"/><path d="M8.12 8.12 12 12"/></svg>Cut + fade in/out</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <label>Add a song or audio file</label>
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Add an audio file">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      <b>Tap to pick an audio file</b>
+      <span>or drop it here</span>
+      <input type="file" id="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.oga,.opus,.flac,.aac">
+    </div>
+
+    <div class="editor" id="editor">
+      <div class="fname"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><b id="fname">—</b><span id="fdur">—</span></div>
+      <div class="wavebox">
+        <canvas id="wave" width="1000" height="220"></canvas>
+        <div class="wavetimes"><span id="tStart">0:00</span><span id="tEnd">0:00</span></div>
+      </div>
+      <div class="selinfo">
+        <span class="selpill"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="selText">0:00 – 0:00</span></span>
+        <span class="selpill len" id="lenText">0 sec</span>
+        <span class="lenbtns">
+          <button type="button" data-len="15">15s</button>
+          <button type="button" data-len="30">30s</button>
+          <button type="button" data-len="45">45s</button>
+          <button type="button" data-len="0">Full</button>
+        </span>
+      </div>
+      <div class="sliders">
+        <div class="srow"><label for="rStart">Start</label><input type="range" id="rStart" min="0" max="100" step="0.05" value="0"><output id="oStart">0:00</output></div>
+        <div class="srow"><label for="rEnd">End</label><input type="range" id="rEnd" min="0" max="100" step="0.05" value="30"><output id="oEnd">0:30</output></div>
+        <div class="srow"><label for="rFi">Fade in</label><input type="range" id="rFi" min="0" max="5" step="0.5" value="1"><output id="oFi">1.0s</output></div>
+        <div class="srow"><label for="rFo">Fade out</label><input type="range" id="rFo" min="0" max="5" step="0.5" value="2"><output id="oFo">2.0s</output></div>
+      </div>
+      <div class="pvrow">
+        <button type="button" class="pvbtn" id="pvBtn" aria-label="Play selection">
+          <svg id="pvPlay" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>
+          <svg id="pvPause" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+        </button>
+        <span style="font-size:13.5px;font-weight:600;color:var(--mut)">Preview your ringtone</span>
+        <label class="loopwrap" style="margin-left:auto"><input type="checkbox" id="loopChk">Loop</label>
+      </div>
+      <audio id="pv" preload="auto" style="display:none"></audio>
+      <button class="go" id="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Make my ringtone</button>
+      <div class="bar" id="bar"><i id="barFill"></i></div>
+      <p class="status" id="status"></p>
+      <div class="err" id="err"></div>
+      <div class="out" id="out">
+        <div class="oh"><span class="wv"><i></i><i></i><i></i><i></i></span>Your ringtone is ready</div>
+        <audio id="au" controls></audio>
+        <a class="dl" id="dl" href="#" download="hamzaeditz-ringtone.mp3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Download ringtone MP3</a>
+        <p style="font-size:12.5px;color:var(--mut);margin-top:11px">On Android, set it via Settings → Sound → Phone ringtone. On iPhone, add the MP3 to the Tones section through iTunes/Finder first.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="feats">
+    <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88"/><path d="M14.47 14.48 20 20"/><path d="M8.12 8.12 12 12"/></svg></span><b>Precise Cut</b><span>Drag on the waveform or use the sliders</span></div>
+    <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6l-5 4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg></span><b>Smooth Fades</b><span>Fade in and out so it never starts abruptly</span></div>
+    <div class="feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span><b>Private</b><span>Nothing is uploaded to a server</span></div>
+  </div>
+
+  <div class="steps">
+    <h2>How it works</h2>
+    <p class="sub">Three simple steps</p>
+    <div class="step"><span class="n">1</span><span><b>Add a song</b><p>Pick any audio file from your phone or computer.</p></span></div>
+    <div class="step"><span class="n">2</span><span><b>Pick the best part</b><p>Drag the ends on the waveform, preview it, and set your fades.</p></span></div>
+    <div class="step"><span class="n">3</span><span><b>Download and set it</b><p>Save the MP3 and set it as your ringtone from sound settings.</p></span></div>
+  </div>
+
+  <p class="fine">Everything runs on your own device — your songs are never uploaded. MP3 and WAV work in every browser; a few formats (like OGG on iPhone) depend on your browser.</p>
+</main>
+
+<script src="hamza-ui.js?v=7"></script>
+<script src="hamza-ads.js" defer></script>
+<script src="lame.min.js"></script>
+<script>
+const drop=document.getElementById('drop'),fileIn=document.getElementById('file'),editor=document.getElementById('editor'),
+fnameEl=document.getElementById('fname'),fdurEl=document.getElementById('fdur'),wave=document.getElementById('wave'),
+wctx=wave.getContext('2d'),rStart=document.getElementById('rStart'),rEnd=document.getElementById('rEnd'),
+rFi=document.getElementById('rFi'),rFo=document.getElementById('rFo'),oStart=document.getElementById('oStart'),
+oEnd=document.getElementById('oEnd'),oFi=document.getElementById('oFi'),oFo=document.getElementById('oFo'),
+selText=document.getElementById('selText'),lenText=document.getElementById('lenText'),tStart=document.getElementById('tStart'),
+tEnd=document.getElementById('tEnd'),pv=document.getElementById('pv'),pvBtn=document.getElementById('pvBtn'),
+pvPlay=document.getElementById('pvPlay'),pvPause=document.getElementById('pvPause'),loopChk=document.getElementById('loopChk'),
+go=document.getElementById('go'),bar=document.getElementById('bar'),barFill=document.getElementById('barFill'),
+status=document.getElementById('status'),err=document.getElementById('err'),out=document.getElementById('out'),
+au=document.getElementById('au'),dl=document.getElementById('dl');
+const AC=window.AudioContext||window.webkitAudioContext;
+let buf=null,dur=0,selS=0,selE=0,peaks=null,fileUrl=null,outUrl=null,actx=null;
+function fmt(s){if(!isFinite(s))return'–';s=Math.max(0,s);const m=Math.floor(s/60),ss=Math.floor(s%60);return m+':'+String(ss).padStart(2,'0')}
+function fmtLen(s){return (Math.round(s*10)/10)+' sec'}
+drop.addEventListener('click',()=>fileIn.click());
+drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fileIn.click()}});
+['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>{if(e.dataTransfer.files.length)loadFile(e.dataTransfer.files[0])});
+fileIn.addEventListener('change',()=>{if(fileIn.files.length)loadFile(fileIn.files[0]);fileIn.value=''});
+async function loadFile(f){
+  err.style.display='none';out.classList.remove('show');pv.pause();
+  if(!/^audio\//.test(f.type)&&!/\.(mp3|wav|m4a|ogg|oga|opus|flac|aac)$/i.test(f.name)){
+    err.textContent='That does not look like an audio file. Pick an MP3, WAV or M4A file.';err.style.display='block';return;
+  }
+  fnameEl.textContent=f.name;fdurEl.textContent='reading…';editor.classList.add('on');
+  try{
+    if(!actx)actx=new AC();
+    const ab=await f.arrayBuffer();
+    buf=await actx.decodeAudioData(ab);
+  }catch(e){
+    editor.classList.remove('on');
+    err.textContent='This file could not be read by your browser. Try an MP3 or WAV file instead.';err.style.display='block';return;
+  }
+  dur=buf.duration;
+  selS=0;selE=Math.min(30,dur);
+  fdurEl.textContent='Length '+fmt(dur);
+  if(fileUrl)URL.revokeObjectURL(fileUrl);
+  fileUrl=URL.createObjectURL(f);pv.src=fileUrl;
+  computePeaks();syncUI();drawWave(-1);
+}
+function computePeaks(){
+  const N=1000,ch=buf.getChannelData(0),step=Math.max(1,Math.floor(ch.length/N));
+  peaks=new Float32Array(N);
+  for(let i=0;i<N;i++){
+    let m=0;const off=i*step;
+    for(let j=0;j<step;j+=Math.max(1,Math.floor(step/40))){const v=Math.abs(ch[off+j]||0);if(v>m)m=v}
+    peaks[i]=m;
+  }
+}
+function drawWave(playT){
+  const W=wave.width,H=wave.height,mid=H/2;
+  wctx.clearRect(0,0,W,H);
+  if(!peaks)return;
+  const sx=selS/dur*W,ex=selE/dur*W;
+  wctx.fillStyle='rgba(245,158,11,.10)';wctx.fillRect(sx,0,ex-sx,H);
+  const n=peaks.length,bw=W/n;
+  for(let i=0;i<n;i++){
+    const x=i*bw,h=Math.max(2,peaks[i]*(H-14));
+    const inside=i/n>=selS/dur&&i/n<=selE/dur;
+    wctx.fillStyle=inside?'#d97706':'#C9C4DE';
+    wctx.fillRect(x,mid-h/2,Math.max(1,bw-0.6),h);
+  }
+  wctx.fillStyle='#6D28D9';
+  wctx.fillRect(sx-1.5,0,3,H);wctx.fillRect(ex-1.5,0,3,H);
+  wctx.fillRect(sx-7,mid-13,14,26);wctx.fillRect(ex-7,mid-13,14,26);
+  if(playT>=0){
+    const px=playT/dur*W;
+    wctx.fillStyle='rgba(28,25,48,.75)';wctx.fillRect(px-1,0,2,H);
+  }
+}
+function syncUI(){
+  rStart.max=dur;rEnd.max=dur;rStart.value=selS;rEnd.value=selE;
+  oStart.textContent=fmt(selS);oEnd.textContent=fmt(selE);
+  tStart.textContent=fmt(selS);tEnd.textContent=fmt(selE);
+  selText.textContent=fmt(selS)+' – '+fmt(selE);
+  lenText.textContent=fmtLen(selE-selS)+' selected';
+  drawWave(pv&&!pv.paused?pv.currentTime:-1);
+}
+function clampSel(){
+  selS=Math.min(Math.max(0,selS),dur-0.2);
+  selE=Math.min(Math.max(selS+0.2,selE),dur);
+}
+rStart.addEventListener('input',()=>{selS=parseFloat(rStart.value);clampSel();syncUI()});
+rEnd.addEventListener('input',()=>{selE=parseFloat(rEnd.value);clampSel();syncUI()});
+rFi.addEventListener('input',()=>{oFi.textContent=(+rFi.value).toFixed(1)+'s'});
+rFo.addEventListener('input',()=>{oFo.textContent=(+rFo.value).toFixed(1)+'s'});
+document.querySelectorAll('[data-len]').forEach(b=>b.addEventListener('click',()=>{
+  const n=parseFloat(b.dataset.len);
+  if(n===0){selS=0;selE=dur}else{selE=Math.min(dur,selS+n);if(selE-selS<n)selS=Math.max(0,selE-n)}
+  clampSel();syncUI();
+}));
+let dragMode=null,dragOff=0;
+function posToTime(e){
+  const r=wave.getBoundingClientRect();
+  return Math.min(Math.max(0,(e.clientX-r.left)/r.width),1)*dur;
+}
+wave.addEventListener('pointerdown',e=>{
+  if(!buf)return;
+  const r=wave.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*dur;
+  const tol=dur*0.025;
+  if(Math.abs(x-selS)<=tol)dragMode='s';
+  else if(Math.abs(x-selE)<=tol)dragMode='e';
+  else if(x>selS&&x<selE){dragMode='m';dragOff=x-selS}
+  else{dragMode='e';selS=x;selE=x}
+  wave.setPointerCapture(e.pointerId);
+  applyDrag(e);
+});
+wave.addEventListener('pointermove',e=>{if(dragMode)applyDrag(e)});
+wave.addEventListener('pointerup',()=>{dragMode=null});
+wave.addEventListener('pointercancel',()=>{dragMode=null});
+function applyDrag(e){
+  const t=posToTime(e),len=selE-selS;
+  if(dragMode==='s')selS=t;
+  else if(dragMode==='e')selE=t;
+  else if(dragMode==='m'){selS=Math.min(Math.max(0,t-dragOff),dur-len);selE=selS+len}
+  clampSel();syncUI();
+}
+pvBtn.addEventListener('click',()=>{
+  if(!buf)return;
+  if(pv.paused){
+    if(pv.currentTime<selS||pv.currentTime>=selE-0.05)pv.currentTime=selS;
+    pv.play().catch(()=>{});
+  }else pv.pause();
+});
+pv.addEventListener('play',()=>{pvPlay.style.display='none';pvPause.style.display='block'});
+pv.addEventListener('pause',()=>{pvPlay.style.display='block';pvPause.style.display='none';drawWave(-1)});
+pv.addEventListener('timeupdate',()=>{
+  if(pv.currentTime>=selE){
+    if(loopChk.checked){pv.currentTime=selS;pv.play().catch(()=>{})}
+    else pv.pause();
+  }
+  drawWave(pv.currentTime);
+});
+pv.addEventListener('ended',()=>drawWave(-1));
+function setProgress(pct,text){bar.classList.add('on');barFill.style.width=pct+'%';status.classList.add('on');status.textContent=text}
+go.addEventListener('click',async()=>{
+  if(!buf)return;
+  err.style.display='none';out.classList.remove('show');pv.pause();
+  if(typeof lamejs==='undefined'){err.textContent='The MP3 encoder could not load. Check your connection and try again.';err.style.display='block';return}
+  go.disabled=true;
+  const SR=44100,len=selE-selS;
+  const fi=Math.min(parseFloat(rFi.value),len/2),fo=Math.min(parseFloat(rFo.value),len/2);
+  try{
+    setProgress(25,'Cutting your ringtone…');
+    const off=new OfflineAudioContext(2,Math.ceil(len*SR),SR);
+    const src=off.createBufferSource();src.buffer=buf;
+    const g=off.createGain();
+    const t0=off.currentTime;
+    if(fi>0){g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(1,t0+fi)}
+    else g.gain.setValueAtTime(1,t0);
+    if(fo>0){g.gain.setValueAtTime(1,t0+Math.max(fi,len-fo));g.gain.linearRampToValueAtTime(0,t0+len)}
+    src.connect(g);g.connect(off.destination);
+    src.start(0,selS,len);
+    const rendered=await off.startRendering();
+    setProgress(55,'Encoding MP3…');
+    const L=rendered.getChannelData(0),R=rendered.numberOfChannels>1?rendered.getChannelData(1):L;
+    const enc=new lamejs.Mp3Encoder(2,SR,192);
+    const parts=[];const BLOCK=1152;
+    const to16=f=>{const o=new Int16Array(f.length);for(let i=0;i<f.length;i++){const v=Math.max(-1,Math.min(1,f[i]));o[i]=v<0?v*32768:v*32767}return o};
+    for(let i=0;i<L.length;i+=BLOCK){
+      const d=enc.encodeBuffer(to16(L.subarray(i,i+BLOCK)),to16(R.subarray(i,i+BLOCK)));
+      if(d.length)parts.push(new Int8Array(d));
+      if(i%(BLOCK*220)<BLOCK)setProgress(55+Math.round(i/L.length*43),'Encoding MP3… '+Math.round(i/L.length*100)+'%');
+      if(i%(BLOCK*900)===0)await new Promise(r=>setTimeout(r,0));
+    }
+    const endb=enc.flush();if(endb.length)parts.push(new Int8Array(endb));
+    const blob=new Blob(parts,{type:'audio/mpeg'});
+    if(outUrl)URL.revokeObjectURL(outUrl);
+    outUrl=URL.createObjectURL(blob);
+    au.src=outUrl;dl.href=outUrl;
+    setProgress(100,'Done — your ringtone is ready ('+fmtLen(len)+').');
+    out.classList.add('show');
+  }catch(e){
+    bar.classList.remove('on');status.classList.remove('on');
+    err.textContent='Something went wrong while making the ringtone. Try a smaller file.';
+    err.style.display='block';
+  }finally{go.disabled=false}
+});
+window.addEventListener('resize',()=>{if(peaks)drawWave(-1)});
+</script>
+</body>
+</html>
