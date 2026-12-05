@@ -71,6 +71,22 @@
   .note{margin-top:34px;text-align:center;color:var(--mut);font-size:13px}
 
 
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0 4px}
+.chip{border:1.5px solid var(--line);background:#fff;padding:7px 15px;border-radius:99px;font-weight:600;cursor:pointer;font-family:inherit;font-size:14px;color:var(--ink)}
+.chip.on{background:var(--vio);color:#fff;border-color:var(--vio)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:13px;margin-top:16px}
+.tool{display:block;background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px 14px;text-decoration:none;color:var(--ink);transition:transform .15s, box-shadow .15s}
+.tool:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(28,25,48,.09)}
+.tool .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;margin-bottom:9px;font-family:Sora,sans-serif}
+.tool h3{margin:0 0 3px;font-size:15.5px}
+.tool p{margin:0;color:var(--mut);font-size:12.5px;line-height:1.45}
+.tool .ct{display:inline-block;margin-top:9px;font-size:11px;font-weight:700;color:var(--vio-d);background:var(--chip);padding:2px 8px;border-radius:99px}
+.search{max-width:520px;margin:14px auto 0}
+.search input{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:99px;padding:12px 18px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+.search input:focus{outline:none;border-color:var(--vio)}
+.none{text-align:center;color:var(--mut);padding:30px 0}
+
+
 .back{display:inline-flex;align-items:center;gap:6px;color:var(--vio);font-weight:600;text-decoration:none;margin:18px 0 2px}
 .back svg{width:16px;height:16px;stroke:var(--vio);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .thead{display:flex;gap:14px;align-items:center;padding:14px 0}
@@ -202,11 +218,6 @@ function renderResult(box, data, ctype){
   }
   box.innerHTML = h || '<div class="txt">Done.</div>';
 }
-const catsEl = document.getElementById('cats');
-const catgrid = document.getElementById('catgrid');
-const catNames = [];
-for (const t of TILES) if (!catNames.includes(t.cat)) catNames.push(t.cat);
-let activeCat = null;
 
 
 const LABELS = {"url": "Link", "query": "Search", "q": "Your question", "text": "Text", "prompt": "Describe it", "name": "Name", "username": "Username", "user": "Username", "author": "Author name", "group": "Group name", "format": "Format", "type": "Type", "pic": "Picture link", "image": "Image link", "amount": "Amount", "from": "From", "to": "To", "word": "Word", "city": "City", "package": "App package name", "expression": "Expression", "anime": "Anime name", "coin": "Coin", "symbol": "Symbol", "surah": "Surah number", "ayah": "Ayah number", "reference": "Reference", "chapter": "Chapter", "verse": "Verse", "limit": "Limit", "id": "ID", "region": "Region", "file": "File link", "title": "Title", "message": "Message", "comment": "Comment", "lang": "Language", "code": "Code", "country": "Country", "category": "Category", "a": "First number", "b": "Second number", "op": "Operation", "page": "Page", "width": "Width", "height": "Height"};
