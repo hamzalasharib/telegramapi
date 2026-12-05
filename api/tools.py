@@ -858,6 +858,8 @@ class handler(BaseHTTPRequestHandler):
                                 "/api/tools?mode=knight&path=/files/")
             text = text.replace('"/files/', '"/api/tools?mode=knight&path=/files/')
             text = text.replace("https://knightbotapi.stream", "")
+            text = text.replace("KnightBot", "HamzaEditz")
+            text = text.replace("knightbot", "hamzaeditz")
             body = text.encode()
         return self._send_text(code, body, ctype)
 
