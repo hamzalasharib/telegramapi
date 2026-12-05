@@ -36,6 +36,9 @@
     },
     "api/youtube.py": {
       "maxDuration": 60
+    },
+    "api/knight.py": {
+      "maxDuration": 60
     }
   },
   "rewrites": [
