@@ -2,6 +2,51 @@
   "app": "Dhunn",
   "changelog": [
     {
+      "version": "2.50.0",
+      "date": "2026-12-06",
+      "changes": [
+        "Playlist import is simpler now: Spotify links, CSV files and pasted tracklists \u2014 songs are matched with the music on your phone",
+        "Removed: YouTube from playlist import"
+      ]
+    },
+    {
+      "version": "2.49.0",
+      "date": "2026-12-05",
+      "changes": [
+        "All Settings screens redesigned \u2014 cleaner grouped cards everywhere",
+        "Fetch lyrics right from the player and pick the source yourself: LRCLIB, NetEase or lyrics.ovh",
+        "Removed: YouTube Music \u2014 Dhunn is now fully focused on your own music",
+        "The changelog now opens with only the latest release expanded \u2014 tap any other to read it"
+      ]
+    },
+    {
+      "version": "2.48.0",
+      "date": "2026-12-05",
+      "changes": [
+        "App language: Dhunn now speaks Urdu, Hindi, Punjabi, Sindhi, Pashto, Arabic, Bengali and more \u2014 change it in Settings, Appearance",
+        "A fresh Updates screen with grouped, easy-to-read release notes"
+      ]
+    },
+    {
+      "version": "2.47.0",
+      "date": "2026-12-05",
+      "changes": [
+        "Appearance upgrades: text size control, card styles, card outlines and a monochrome accent option",
+        "Choose what shows on Home: the greeting, your Music Report and Today's Mix cards"
+      ]
+    },
+    {
+      "version": "2.44.0",
+      "date": "2026-11-29",
+      "changes": [
+        "Ringtone maker: trim any song and set it as your ringtone",
+        "Duplicate finder: spot copies of the same song and free up space",
+        "Share card: send a stylish card of the song you are playing",
+        "Today's Mix: a fresh mix from your library every day",
+        "Fixed: player lag reported on some phones"
+      ]
+    },
+    {
       "version": "2.43.0",
       "date": "2026-11-28",
       "changes": [
@@ -432,11 +477,11 @@
     }
   ],
   "latest": {
-    "versionName": "2.43.0",
-    "versionCode": 52,
-    "apkUrl": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/dhunn/DHUNN-v2.43.0.apk",
+    "versionName": "2.50.0",
+    "versionCode": 60,
+    "apkUrl": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/dhunn/DHUNN-v2.50.0.apk",
     "forceUpdate": false,
-    "notes": "Your Music Report, animated icons, YouTube in the official player, Roman lyrics and more \u2014 a big one."
+    "notes": "A fresh Settings design, app language, lyrics fetch from the player, ringtone maker and more \u2014 YouTube removed, Dhunn is all about your own music now."
   },
   "pcLatest": {
     "versionName": "1.3.0",
