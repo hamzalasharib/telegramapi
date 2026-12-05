@@ -154,7 +154,7 @@ function renderResult(box, data, ctype){
   if (Array.isArray(res) && res.length && res[0] && res[0].title && (res[0].thumbnail || res[0].url)) {
     let h = '';
     for (const it of res.slice(0, 10)) {
-      h += '<div class="ritem">' + (it.thumbnail ? '<img src="' + esc(it.thumbnail) + '" alt="">' : '') + '<div><div class="rt">' + esc(it.title || '') + '</div><div class="rm">' + esc([it.duration, it.views ? it.views + ' views', it.author].filter(Boolean).join(' · ')) + '</div>' + (it.url ? '<a class="dl" href="' + esc(it.url) + '" target="_blank" rel="noopener">Open</a>' : '') + '</div></div>';
+      h += '<div class="ritem">' + (it.thumbnail ? '<img src="' + esc(it.thumbnail) + '" alt="">' : '') + '<div><div class="rt">' + esc(it.title || '') + '</div><div class="rm">' + esc([it.duration, it.views ? (it.views + ' views') : '', it.author].filter(Boolean).join(' · ')) + '</div>' + (it.url ? '<a class="dl" href="' + esc(it.url) + '" target="_blank" rel="noopener">Open</a>' : '') + '</div></div>';
     }
     box.innerHTML = h;
     return;
