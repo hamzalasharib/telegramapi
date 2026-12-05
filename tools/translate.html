@@ -87,6 +87,22 @@
 .none{text-align:center;color:var(--mut);padding:30px 0}
 
 
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0 4px}
+.chip{border:1.5px solid var(--line);background:#fff;padding:7px 15px;border-radius:99px;font-weight:600;cursor:pointer;font-family:inherit;font-size:14px;color:var(--ink)}
+.chip.on{background:var(--vio);color:#fff;border-color:var(--vio)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:13px;margin-top:16px}
+.tool{display:block;background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px 14px;text-decoration:none;color:var(--ink);transition:transform .15s, box-shadow .15s}
+.tool:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(28,25,48,.09)}
+.tool .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;margin-bottom:9px;font-family:Sora,sans-serif}
+.tool h3{margin:0 0 3px;font-size:15.5px}
+.tool p{margin:0;color:var(--mut);font-size:12.5px;line-height:1.45}
+.tool .ct{display:inline-block;margin-top:9px;font-size:11px;font-weight:700;color:var(--vio-d);background:var(--chip);padding:2px 8px;border-radius:99px}
+.search{max-width:520px;margin:14px auto 0}
+.search input{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:99px;padding:12px 18px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+.search input:focus{outline:none;border-color:var(--vio)}
+.none{text-align:center;color:var(--mut);padding:30px 0}
+
+
 .back{display:inline-flex;align-items:center;gap:6px;color:var(--vio);font-weight:600;text-decoration:none;margin:18px 0 2px}
 .back svg{width:16px;height:16px;stroke:var(--vio);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .thead{display:flex;gap:14px;align-items:center;padding:14px 0}
@@ -100,8 +116,8 @@
 .vchip.on{background:var(--vio);border-color:var(--vio);color:#fff}
 .fld{margin-bottom:12px}
 .fld label{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
-.fld input,.fld textarea{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;font-size:15px;font-family:inherit;background:#FBFAFE;color:var(--ink)}
-.fld input:focus,.fld textarea:focus{outline:none;border-color:var(--vio)}
+.fld input,.fld textarea,.fld select{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;font-size:15px;font-family:inherit;background:#FBFAFE;color:var(--ink)}
+.fld input:focus,.fld textarea:focus,.fld select:focus{outline:none;border-color:var(--vio)}
 .runbtn{width:100%;background:var(--vio);color:#fff;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
 .runbtn:disabled{opacity:.6}
 .result{margin-top:16px}
@@ -123,7 +139,7 @@
 <p class="foot">Free tool by <b>HamzaEditz</b> · <a href="../tools-hub.html">Open Tools Hub</a></p>
 </div>
 <script>
-const TOOL = {"name": "Translate", "routes": [{"path": "/api/tools/translate", "params": [["to", "hindi"], ["text", "hello friend"]]}], "vlabels": []};
+const TOOL = {"name": "Translate", "routes": [{"path": "/api/tools/translate", "params": [["to", "hindi"], ["text", "hello friend"]]}], "vlabels": [], "selects": {}};
 function esc(s){return String(s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
 function mediaKind(u){
   const p = String(u).split('?')[0].toLowerCase();
@@ -229,9 +245,20 @@ function drawFields(){
   r.params.forEach(function(pr){
     const d = document.createElement('div'); d.className = 'fld';
     const lab = document.createElement('label'); lab.textContent = flabel(pr[0]); d.appendChild(lab);
-    const inp = document.createElement(pr[0] === 'prompt' ? 'textarea' : 'input');
-    inp.id = 'f_' + pr[0]; inp.value = pr[1] || '';
-    if (inp.tagName === 'TEXTAREA') inp.rows = 3;
+    const opts = (TOOL.selects || {})[pr[0]];
+    let inp;
+    if (opts){
+      inp = document.createElement('select');
+      const vals = opts.slice();
+      if (pr[1] && !vals.includes(pr[1])) vals.unshift(pr[1]);
+      vals.forEach(function(v){ const o = document.createElement('option'); o.value = v; o.textContent = v; inp.appendChild(o); });
+      inp.value = pr[1] || vals[0];
+    } else {
+      inp = document.createElement(pr[0] === 'prompt' ? 'textarea' : 'input');
+      inp.value = pr[1] || '';
+      if (inp.tagName === 'TEXTAREA') inp.rows = 3;
+    }
+    inp.id = 'f_' + pr[0];
     d.appendChild(inp); box.appendChild(d);
   });
 }
