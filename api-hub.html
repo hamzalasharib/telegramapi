@@ -205,7 +205,7 @@ function buildCard(t){
     resBox.className = 'res';
     resBox.innerHTML = '';
     try {
-      const resp = await fetch('/api/knight?' + qs.toString());
+      const resp = await fetch('/api/tools?mode=knight&' + qs.toString());
       const ctype = resp.headers.get('Content-Type') || '';
       if (ctype.startsWith('image/') || ctype.startsWith('audio/') || ctype.startsWith('video/')) {
         renderResult(resBox, await resp.blob(), ctype);
