@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spotify — Tools Hub · HamzaEditz</title>
+<meta name="description" content="Track link to MP3 — free online tool by HamzaEditz.">
+<link rel="stylesheet" href="../hamza-ui.css?v=7">
+<style>
+  :root{--vio:#6D28D9;--vio-d:#5B21B6;--ink:#1C1930;--mut:#5E5A75;--line:#E9E7F2;--chip:#F1EAFB;--bg:#F6F6F9}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 20px 60px}
+  .hero{text-align:center;padding:30px 0 4px}
+  .medal{width:74px;height:74px;margin:0 auto;border-radius:22px;background:var(--vio);display:grid;place-items:center;box-shadow:0 12px 26px rgba(109,40,217,.30)}
+  .medal svg{width:36px;height:36px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .hero h1{font-size:1.75rem;margin:14px 0 5px}
+  .hero p{color:var(--mut);font-size:.98rem;margin:0 auto;max-width:520px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+  .fchip{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600;color:var(--ink)}
+  .fchip svg{width:15px;height:15px;color:var(--vio)}
+  .search{margin:24px auto 0;max-width:520px}
+  html:not(.hz-app) body .search input{width:100%;padding:13px 16px;border:1px solid var(--line)!important;border-radius:14px!important;background:#fff!important;color:var(--ink)!important;font:inherit;box-sizing:border-box}
+  .hint{text-align:center;color:var(--mut);font-size:13.5px;margin:22px 0 12px}
+  .catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .catcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 14px;text-align:center;cursor:pointer;box-shadow:0 1px 2px rgba(23,16,45,.04),0 8px 20px rgba(23,16,45,.05);transition:transform .15s,border-color .15s}
+  .catcard:hover{transform:translateY(-3px)}
+  .catcard.on{border-color:var(--vio);box-shadow:0 0 0 2px var(--chip),0 10px 24px rgba(109,40,217,.12)}
+  .catcard .ic{width:46px;height:46px;margin:0 auto 9px;border-radius:13px;display:grid;place-items:center;color:#fff;background:var(--vio)}
+  .catcard .ic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .catcard .cn{font-weight:700;font-size:15px;color:var(--ink)}
+  .catcard .cc{color:var(--mut);font-size:12.5px;margin-top:2px}
+  .cat{display:none;margin-top:34px}
+  .cat.open{display:block}
+  .cat h2{font-size:1.3rem;margin:0 0 4px}
+  .cat .csub{color:var(--mut);font-size:.92rem;margin:0 0 16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+  .tool{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 2px rgba(23,16,45,.04),0 10px 26px rgba(23,16,45,.06);padding:17px;display:flex;flex-direction:column}
+  .tool .th{display:flex;align-items:center;gap:11px;margin-bottom:6px}
+  .tool .ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff}
+  .tool .ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .tool h3{font-size:16px;margin:0}
+  .tool .ds{color:var(--mut);font-size:13px;margin:0 0 12px}
+  .tool label{display:block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin:9px 0 5px}
+  html:not(.hz-app) body .tool input,html:not(.hz-app) body .tool select{width:100%;padding:10px 12px;border:1px solid var(--line)!important;border-radius:11px!important;background:#fff!important;color:var(--ink)!important;font:inherit;font-size:14px;box-sizing:border-box}
+  .run{margin-top:13px;padding:11px;border:0;border-radius:12px!important;background:var(--vio)!important;color:#fff!important;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+  .run:hover{background:var(--vio-d)!important}
+  .run:disabled{opacity:.6;cursor:wait}
+  .spin{width:16px;height:16px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;flex:none}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .res{display:none;margin-top:13px;border-top:1px solid var(--line);padding-top:12px}
+  .res.show{display:block}
+  .res img{max-width:100%;border-radius:12px;border:1px solid var(--line)}
+  .res audio,.res video{width:100%;border-radius:12px}
+  .res .txt{font-size:14.5px;color:var(--ink);white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 13px}
+  .res .dl{display:inline-flex;margin:8px 6px 2px 0;align-items:center;gap:7px;background:var(--chip);color:var(--vio);font-weight:700;font-size:13.5px;border-radius:10px;padding:9px 13px;text-decoration:none}
+  .res .err{color:#8c1d1d;background:#fdf0f0;border:1px solid #f3c2c2;border-radius:10px;padding:10px 12px;font-size:13.5px}
+  .kv{display:flex;flex-direction:column;gap:0}
+  .kv .row{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .kv .row:last-child{border-bottom:0}
+  .kv .k{flex:none;width:38%;color:var(--mut);font-weight:600;text-transform:capitalize;word-break:break-word}
+  .kv .v{flex:1;color:var(--ink);word-break:break-word;white-space:pre-wrap}
+  .kv .v a{color:var(--vio);font-weight:600}
+  .subbox{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0}
+  .subbox .st{font-weight:700;font-size:13px;color:var(--ink);margin-bottom:4px;text-transform:capitalize}
+  .ritem{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:center}
+  .ritem:last-child{border-bottom:0}
+  .ritem img{width:74px;height:52px;object-fit:cover;border-radius:8px;flex:none}
+  .ritem .rt{font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.35}
+  .ritem .rm{font-size:12px;color:var(--mut)}
+  .chipset{display:flex;flex-wrap:wrap;gap:6px}
+  .chipset span{background:var(--chip);color:var(--vio);font-size:12.5px;font-weight:600;border-radius:999px;padding:5px 10px}
+  .note{margin-top:34px;text-align:center;color:var(--mut);font-size:13px}
+
+
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--vio);font-weight:600;text-decoration:none;margin:18px 0 2px}
+.back svg{width:16px;height:16px;stroke:var(--vio);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.thead{display:flex;gap:14px;align-items:center;padding:14px 0}
+.ticon{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;font-family:Sora,sans-serif;flex:none}
+.thead h1{font-size:26px;margin:0}
+.thead p{margin:2px 0 0;color:var(--mut)}
+.catchip{display:inline-block;margin-top:6px;background:var(--chip);color:var(--vio-d);font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 4px 18px rgba(28,25,48,.05)}
+.vchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.vchip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:7px 14px;font-weight:600;cursor:pointer;font-size:14px;color:var(--ink);font-family:inherit}
+.vchip.on{background:var(--vio);border-color:var(--vio);color:#fff}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+.fld input,.fld textarea{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;font-size:15px;font-family:inherit;background:#FBFAFE;color:var(--ink)}
+.fld input:focus,.fld textarea:focus{outline:none;border-color:var(--vio)}
+.runbtn{width:100%;background:var(--vio);color:#fff;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
+.runbtn:disabled{opacity:.6}
+.result{margin-top:16px}
+.foot{text-align:center;color:var(--mut);font-size:13px;margin-top:22px}
+.foot a{color:var(--vio);font-weight:600;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../tools-hub.html"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>All tools</a>
+<div class="thead"><div class="ticon" style="background:#1DB954">SP</div>
+<div><h1>Spotify</h1><p>Track link to MP3</p><span class="catchip">Downloaders</span></div></div>
+<div class="panel">
+<div class="vchips" id="vchips"></div>
+<div id="fields"></div>
+<button class="runbtn" id="run">Run</button>
+<div class="result" id="result"></div>
+</div>
+<p class="foot">Free tool by <b>HamzaEditz</b> · <a href="../tools-hub.html">Open Tools Hub</a></p>
+</div>
+<script>
+const TOOL = {"name": "Spotify", "routes": [{"path": "/api/spotify", "params": [["url", "https://open.spotify.com/track/67tUdFZHMCS25Ku38hpSJe"]]}], "vlabels": []};
+function esc(s){return String(s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+function mediaKind(u){
+  const p = String(u).split('?')[0].toLowerCase();
+  if (/\.(mp3|m4a|aac|wav|ogg|opus)$/.test(p)) return 'audio';
+  if (/\.(mp4|webm|mkv|mov)$/.test(p)) return 'video';
+  if (/\.(png|jpe?g|gif|webp)$/.test(p)) return 'image';
+  return 'link';
+}
+function findMedia(o, out){
+  if (!o || typeof o !== 'object') return out;
+  for (const k of Object.keys(o)) {
+    const v = o[k];
+    if (typeof v === 'string' && (k === 'download' || k === 'url' || k === 'link') && (v.startsWith('http') || v.startsWith('/api/'))) out.push(v);
+    else if (typeof v === 'object') findMedia(v, out);
+  }
+  return out;
+}
+function valHTML(v, shown){
+  if (v === null || v === undefined) return '<span>—</span>';
+  if (typeof v === 'string') {
+    if (shown.has(v)) return '<span>shown above</span>';
+    if (/^https?:\/\//.test(v) || v.startsWith('/api/')) {
+      const kind = mediaKind(v);
+      if (kind === 'image') return '<img src="' + esc(v) + '" alt="" style="max-width:180px">';
+      return '<a href="' + esc(v) + '" target="_blank" rel="noopener">Open link</a>';
+    }
+    return esc(v);
+  }
+  if (typeof v === 'number' || typeof v === 'boolean') return esc(String(v));
+  if (Array.isArray(v)) {
+    if (!v.length) return '<span>—</span>';
+    if (v.every(x => typeof x !== 'object')) return '<span class="chipset">' + v.map(x => '<span>' + esc(String(x)) + '</span>').join('') + '</span>';
+    return v.slice(0, 6).map(x => '<div class="subbox">' + objHTML(x, shown) + '</div>').join('');
+  }
+  return '<div class="subbox">' + objHTML(v, shown) + '</div>';
+}
+function objHTML(o, shown){
+  if (!o || typeof o !== 'object') return '<div class="txt">' + esc(String(o)) + '</div>';
+  let h = '<div class="kv">';
+  for (const k of Object.keys(o)) {
+    if (k === 'download' || k === 'url' || k === 'link') {
+      const v = o[k];
+      if (typeof v === 'string' && shown.has(v)) continue;
+    }
+    h += '<div class="row"><div class="k">' + esc(k.replace(/_/g, ' ')) + '</div><div class="v">' + valHTML(o[k], shown) + '</div></div>';
+  }
+  return h + '</div>';
+}
+function renderResult(box, data, ctype){
+  box.innerHTML = '';
+  if (ctype && ctype.startsWith('image/')) {
+    const url = URL.createObjectURL(data);
+    box.innerHTML = '<img src="' + url + '" alt="Result"><br><a class="dl" href="' + url + '" download="tools-hub-result.png">Download image</a>';
+    return;
+  }
+  if (ctype && (ctype.startsWith('audio/') || ctype.startsWith('video/'))) {
+    const url = URL.createObjectURL(data);
+    box.innerHTML = (ctype.startsWith('audio/') ? '<audio controls src="' + url + '"></audio>' : '<video controls src="' + url + '"></video>') + '<br><a class="dl" href="' + url + '" download>Download file</a>';
+    return;
+  }
+  let j = data;
+  if (typeof j === 'string') { try { j = JSON.parse(j); } catch (e) { box.innerHTML = '<div class="txt">' + esc(j) + '</div>'; return; } }
+  if (j && j.success === false) {
+    const msg = (j.result && j.result.error) || j.error || 'Request failed. Check the fields and try again.';
+    box.innerHTML = '<div class="err">' + esc(typeof msg === 'string' ? msg : 'Request failed.') + '</div>';
+    return;
+  }
+  const res = (j && 'result' in j) ? j.result : j;
+  if (typeof res === 'string') { box.innerHTML = '<div class="txt">' + esc(res) + '</div>'; return; }
+  if (Array.isArray(res) && res.length && res[0] && res[0].title && (res[0].thumbnail || res[0].url)) {
+    let h = '';
+    for (const it of res.slice(0, 10)) {
+      h += '<div class="ritem">' + (it.thumbnail ? '<img src="' + esc(it.thumbnail) + '" alt="">' : '') + '<div><div class="rt">' + esc(it.title || '') + '</div><div class="rm">' + esc([it.duration, it.views ? (it.views + ' views') : '', it.author].filter(Boolean).join(' · ')) + '</div>' + (it.url ? '<a class="dl" href="' + esc(it.url) + '" target="_blank" rel="noopener">Open</a>' : '') + '</div></div>';
+    }
+    box.innerHTML = h;
+    return;
+  }
+  const shown = new Set();
+  let h = '';
+  for (const u of [...new Set(findMedia(res, []))].slice(0, 3)) {
+    shown.add(u);
+    const kind = mediaKind(u);
+    if (kind === 'image') h += '<img src="' + esc(u) + '" alt="Result"><br>';
+    else if (kind === 'audio') h += '<audio controls src="' + esc(u) + '"></audio>';
+    else if (kind === 'video') h += '<video controls src="' + esc(u) + '"></video>';
+    h += '<a class="dl" href="' + esc(u) + '" target="_blank" rel="noopener" download>Open / Download</a>';
+  }
+  if (Array.isArray(res)) {
+    h += res.slice(0, 8).map(x => (typeof x === 'object' ? '<div class="subbox">' + objHTML(x, shown) + '</div>' : '<div class="txt">' + esc(String(x)) + '</div>')).join('');
+  } else if (res && typeof res === 'object') {
+    h += objHTML(res, shown);
+  }
+  box.innerHTML = h || '<div class="txt">Done.</div>';
+}
+const catsEl = document.getElementById('cats');
+const catgrid = document.getElementById('catgrid');
+const catNames = [];
+for (const t of TILES) if (!catNames.includes(t.cat)) catNames.push(t.cat);
+let activeCat = null;
+
+
+const LABELS = {"url": "Link", "query": "Search", "q": "Your question", "text": "Text", "prompt": "Describe it", "name": "Name", "username": "Username", "user": "Username", "author": "Author name", "group": "Group name", "format": "Format", "type": "Type", "pic": "Picture link", "image": "Image link", "amount": "Amount", "from": "From", "to": "To", "word": "Word", "city": "City", "package": "App package name", "expression": "Expression", "anime": "Anime name", "coin": "Coin", "symbol": "Symbol", "surah": "Surah number", "ayah": "Ayah number", "reference": "Reference", "chapter": "Chapter", "verse": "Verse", "limit": "Limit", "id": "ID", "region": "Region", "file": "File link", "title": "Title", "message": "Message", "comment": "Comment", "lang": "Language", "code": "Code", "country": "Country", "category": "Category", "a": "First number", "b": "Second number", "op": "Operation", "page": "Page", "width": "Width", "height": "Height"};
+let cur = 0;
+function flabel(n){ return LABELS[n] || n.replace(/_/g,' ').replace(/^\w/, function(c){ return c.toUpperCase(); }); }
+function drawFields(){
+  const r = TOOL.routes[cur];
+  const box = document.getElementById('fields'); box.innerHTML = '';
+  r.params.forEach(function(pr){
+    const d = document.createElement('div'); d.className = 'fld';
+    const lab = document.createElement('label'); lab.textContent = flabel(pr[0]); d.appendChild(lab);
+    const inp = document.createElement(pr[0] === 'prompt' ? 'textarea' : 'input');
+    inp.id = 'f_' + pr[0]; inp.value = pr[1] || '';
+    if (inp.tagName === 'TEXTAREA') inp.rows = 3;
+    d.appendChild(inp); box.appendChild(d);
+  });
+}
+function drawChips(){
+  const c = document.getElementById('vchips'); c.innerHTML = '';
+  if (TOOL.routes.length < 2){ c.style.display = 'none'; return; }
+  TOOL.vlabels.forEach(function(lb, i){
+    const b = document.createElement('button'); b.className = 'vchip' + (i === cur ? ' on' : '');
+    b.textContent = lb;
+    b.onclick = function(){ cur = i; drawChips(); drawFields(); document.getElementById('result').innerHTML = ''; };
+    c.appendChild(b);
+  });
+}
+async function runTool(){
+  const btn = document.getElementById('run'); const box = document.getElementById('result');
+  const r = TOOL.routes[cur]; const qs = new URLSearchParams();
+  r.params.forEach(function(pr){
+    const el = document.getElementById('f_' + pr[0]);
+    const v = el ? el.value.trim() : '';
+    if (v) qs.set(pr[0], v);
+  });
+  btn.disabled = true; btn.textContent = 'Running...';
+  box.innerHTML = '<p style="color:var(--mut)">Loading...</p>';
+  try {
+    const res = await fetch('/api/tools?mode=hub&path=' + encodeURIComponent(r.path) + (qs.toString() ? '&' + qs.toString() : ''));
+    const ct = res.headers.get('content-type') || '';
+    if (ct.startsWith('image/')){ renderResult(box, await res.blob(), ct); }
+    else { const t = await res.text(); let d; try { d = JSON.parse(t); } catch(e){ d = t; } renderResult(box, d, ct); }
+  } catch(e){ box.innerHTML = '<p style="color:#c0392b">Request failed. Please try again.</p>'; }
+  btn.disabled = false; btn.textContent = 'Run';
+}
+document.getElementById('run').onclick = runTool;
+drawChips(); drawFields();
+
+</script>
+</body>
+</html>

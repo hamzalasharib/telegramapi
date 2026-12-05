@@ -351,7 +351,7 @@ class handler(BaseHTTPRequestHandler):
                 return self._mode_media(qs)
             if mode == "tts":
                 return self._mode_tts(qs)
-            if mode == "knight":
+            if mode in ("knight", "hub"):
                 return self._mode_knight(qs)
             if action == "vehicle":
                 return self._action_vehicle(qs)
@@ -855,8 +855,8 @@ class handler(BaseHTTPRequestHandler):
         if "json" in ctype or "text" in ctype:
             text = body.decode("utf-8", "ignore")
             text = text.replace("https://knightbotapi.stream/files/",
-                                "/api/tools?mode=knight&path=/files/")
-            text = text.replace('"/files/', '"/api/tools?mode=knight&path=/files/')
+                                "/api/tools?mode=hub&path=/files/")
+            text = text.replace('"/files/', '"/api/tools?mode=hub&path=/files/')
             text = text.replace("https://knightbotapi.stream", "")
             text = text.replace("KnightBot", "HamzaEditz")
             text = text.replace("knightbot", "hamzaeditz")

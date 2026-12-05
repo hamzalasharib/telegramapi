@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tools Hub — HamzaEditz</title>
-<meta name="description" content="112 free tools in one hub — media downloaders, AI chat and image, stalk tools, image cards, effects, games and utilities, organised in categories. Try any tool live, free.">
+<meta name="description" content="112 free tools in one hub — media downloaders, AI chat and image, stalk tools, image cards, effects, games and utilities. Every tool has its own page. Try them live, free.">
 <link rel="stylesheet" href="hamza-ui.css?v=7">
 <style>
   :root{--vio:#6D28D9;--vio-d:#5B21B6;--ink:#1C1930;--mut:#5E5A75;--line:#E9E7F2;--chip:#F1EAFB;--bg:#F6F6F9}
@@ -69,241 +69,66 @@
   .chipset{display:flex;flex-wrap:wrap;gap:6px}
   .chipset span{background:var(--chip);color:var(--vio);font-size:12.5px;font-weight:600;border-radius:999px;padding:5px 10px}
   .note{margin-top:34px;text-align:center;color:var(--mut);font-size:13px}
+
+
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0 4px}
+.chip{border:1.5px solid var(--line);background:#fff;padding:7px 15px;border-radius:99px;font-weight:600;cursor:pointer;font-family:inherit;font-size:14px;color:var(--ink)}
+.chip.on{background:var(--vio);color:#fff;border-color:var(--vio)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:13px;margin-top:16px}
+.tool{display:block;background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px 14px;text-decoration:none;color:var(--ink);transition:transform .15s, box-shadow .15s}
+.tool:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(28,25,48,.09)}
+.tool .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;margin-bottom:9px;font-family:Sora,sans-serif}
+.tool h3{margin:0 0 3px;font-size:15.5px}
+.tool p{margin:0;color:var(--mut);font-size:12.5px;line-height:1.45}
+.tool .ct{display:inline-block;margin-top:9px;font-size:11px;font-weight:700;color:var(--vio-d);background:var(--chip);padding:2px 8px;border-radius:99px}
+.search{max-width:520px;margin:14px auto 0}
+.search input{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:99px;padding:12px 18px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+.search input:focus{outline:none;border-color:var(--vio)}
+.none{text-align:center;color:var(--mut);padding:30px 0}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="hero">
-    <div class="medal"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg></div>
-    <h1>Tools Hub</h1>
-    <p>112 free tools in one hub, sorted into categories. Tap a category, pick a tool, press Run — the result shows right here in a clean view.</p>
-    <div class="chips">
-      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg>112 tools</span>
-      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>8 categories</span>
-      <span class="fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>Live results</span>
-    </div>
-    <div class="search"><input id="q" type="search" placeholder="Search tools — try tiktok, lyrics, weather, qr..."></div>
-  </div>
-  <p class="hint">Tap a category to open its tools</p>
-  <div class="catgrid" id="catgrid"></div>
-  <main id="cats"></main>
-  <p class="note">Downloaded files are hosted for 5 minutes only — save them right away.</p>
+<div class="hero">
+<div class="medal"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg></div>
+<h1>Tools Hub</h1>
+<p>112 free tools in one hub. Every tool has its own page — tap a tool and use it right there.</p>
+<div class="stats"><span><b>112</b> tools</span><span><b>8</b> categories</span><span><b>Live</b> results</span></div>
+<div class="search"><input id="q" type="text" placeholder="Search tools..."></div>
+<div class="chips" id="chips"></div>
 </div>
-<script src="hamza-ads.js" defer></script>
+<div class="grid" id="grid"></div>
+<p class="foot" style="text-align:center;color:var(--mut);font-size:13px;margin-top:26px">Free tools by <b>HamzaEditz</b></p>
+</div>
 <script>
-const TILES = [{"cat": "Downloaders", "name": "Universal", "desc": "Any link \u00b7 SoundCloud, Reddit, Twitch +1000 sites", "color": "#2a5bd7", "routes": [{"path": "/api/download", "params": [["type", "mp3"], ["url", "https://youtu.be/DTbfw8_SMmI?si=YPUgUhtZSSYvdZ27"]]}]}, {"cat": "Downloaders", "name": "YouTube MP3", "desc": "Search or URL to audio", "color": "#ff0000", "routes": [{"path": "/api/download/ytaudio", "params": [["format", "128kbps"], ["url", "https://youtu.be/DTbfw8_SMmI?si=YPUgUhtZSSYvdZ27"]]}, {"path": "/api/ytmp3", "params": [["query", "shape of you"]]}]}, {"cat": "Downloaders", "name": "YouTube MP4", "desc": "Video by query or URL", "color": "#cc0000", "routes": [{"path": "/api/download/ytmp4", "params": [["format", "480p"], ["url", "https://youtu.be/DTbfw8_SMmI?si=YPUgUhtZSSYvdZ27"]]}, {"path": "/api/ytmp4", "params": [["query", "cheap thrills"]]}]}, {"cat": "Downloaders", "name": "Spotify", "desc": "Track link to MP3", "color": "#1DB954", "routes": [{"path": "/api/spotify", "params": [["url", "https://open.spotify.com/track/67tUdFZHMCS25Ku38hpSJe"]]}]}, {"cat": "Downloaders", "name": "TikTok", "desc": "No-watermark video", "color": "#010101", "routes": [{"path": "/api/download/tiktok", "params": [["url", "https://vt.tiktok.com/ZSbF9V9Eh/"]]}]}, {"cat": "Downloaders", "name": "Instagram", "desc": "Reels, posts, stories", "color": "#E1306C", "routes": [{"path": "/api/download/instagram", "params": [["url", "https://www.instagram.com/reel/DdviNYUpmsw/"]]}]}, {"cat": "Downloaders", "name": "Facebook", "desc": "Public reels & videos", "color": "#1877F2", "routes": [{"path": "/api/download/facebook", "params": [["url", "https://www.facebook.com/share/r/19axMcades/"]]}]}, {"cat": "Downloaders", "name": "Twitter / X", "desc": "Video & images", "color": "#111111", "routes": [{"path": "/api/download/twitter", "params": [["url", "https://x.com/WholesomeMeme/status/2107101246687461385"]]}]}, {"cat": "Downloaders", "name": "Pinterest", "desc": "Pin image or video", "color": "#E60023", "routes": [{"path": "/api/download/pinterest", "params": [["url", "https://pin.it/"]]}]}, {"cat": "Stalk", "name": "TikTok Stalk", "desc": "Profile, followers, likes", "color": "#010101", "routes": [{"path": "/api/stalk/tiktok", "params": [["username", "tiktok"]]}]}, {"cat": "Stalk", "name": "Instagram Stalk", "desc": "Profile, followers, posts", "color": "#E1306C", "routes": [{"path": "/api/stalk/instagram", "params": [["username", "instagram"]]}]}, {"cat": "Stalk", "name": "GitHub Stalk", "desc": "Profile + recent repos", "color": "#24292f", "routes": [{"path": "/api/stalk/github", "params": [["username", "torvalds"]]}]}, {"cat": "AI & Tools", "name": "AI Chat", "desc": "chat \u00b7 gpt \u00b7 gemini \u00b7 mistral", "color": "#7c3aed", "routes": [{"path": "/api/ai/chat", "params": [["q", "hello"]]}, {"path": "/api/ai/gpt", "params": [["q", "hello"]]}, {"path": "/api/ai/gemini", "params": [["q", "hello"]]}, {"path": "/api/ai/mistral", "params": [["q", "hello"]]}]}, {"cat": "AI & Tools", "name": "AI Image", "desc": "Text \u2192 image (FLUX, free)", "color": "#db2777", "routes": [{"path": "/api/ai/image", "params": [["prompt", "a cat astronaut, digital art"]]}]}, {"cat": "AI & Tools", "name": "Lyrics", "desc": "Search by song name", "color": "#d97706", "routes": [{"path": "/api/lyrics", "params": [["query", "blinding lights"]]}]}, {"cat": "AI & Tools", "name": "Screenshot", "desc": "Any public webpage", "color": "#0284c7", "routes": [{"path": "/api/ssweb", "params": [["url", "https://hamzaeditz.tech"]]}]}, {"cat": "AI & Tools", "name": "Text to Speech", "desc": "10 languages, 200 chars", "color": "#0d9488", "routes": [{"path": "/api/tts", "params": [["lang", "en"], ["text", "Hello"]]}]}, {"cat": "AI & Tools", "name": "QR Code", "desc": "Generated on-server", "color": "#475569", "routes": [{"path": "/api/qr", "params": [["text", "https://hamzaeditz.tech"]]}]}, {"cat": "AI & Tools", "name": "NSFW Check", "desc": "Image \u2192 clean / nsfw", "color": "#dc2626", "routes": [{"path": "/api/tools/nsfw", "params": [["url", "https://i.pravatar.cc/800?img=12"]]}, {"path": "/api/tools/nsfw/status", "params": []}]}, {"cat": "AI & Tools", "name": "Upload", "desc": "Image / video \u2192 public URL", "color": "#16a34a", "routes": [{"path": "/api/tools/upload", "params": [["url", "https://i.pravatar.cc/800?img=12"]]}]}, {"cat": "AI & Tools", "name": "Image FX", "desc": "blur \u00b7 pixelate \u00b7 meme \u00b7 removebg", "color": "#0ea5e9", "routes": [{"path": "/api/img/blur", "params": [["url", "https://i.pravatar.cc/800?img=12"], ["level", "12"]]}, {"path": "/api/img/pixelate", "params": [["url", "https://i.pravatar.cc/800?img=12"], ["size", "16"]]}, {"path": "/api/img/grayscale", "params": [["url", "https://i.pravatar.cc/800?img=12"]]}, {"path": "/api/img/circle", "params": [["url", "https://i.pravatar.cc/800?img=12"], ["size", "512"]]}, {"path": "/api/img/upscale", "params": [["url", "https://i.pravatar.cc/800?img=12"], ["scale", "2"]]}, {"path": "/api/img/meme", "params": [["url", "https://i.pravatar.cc/800?img=12"], ["top", "WHEN THE API"], ["bottom", "ACTUALLY WORKS"]]}, {"path": "/api/img/ascii", "params": [["url", "https://i.pravatar.cc/800?img=12"], ["width", "80"]]}, {"path": "/api/img/colors", "params": [["url", "https://i.pravatar.cc/800?img=12"], ["count", "6"]]}, {"path": "/api/img/removebg", "params": [["url", "https://i.pravatar.cc/800?img=12"]]}]}, {"cat": "Cards", "name": "Welcome", "desc": "Group join card PNG", "color": "#ff4f1f", "routes": [{"path": "/api/card/welcome", "params": [["name", "Hamza"], ["group", "Squad"], ["count", "128"], ["pic", "https://i.pravatar.cc/400?img=12"], ["theme", "aurora"]]}]}, {"cat": "Cards", "name": "Goodbye", "desc": "Group leave card PNG", "color": "#475569", "routes": [{"path": "/api/card/goodbye", "params": [["name", "Hamza"], ["group", "Squad"], ["count", "128"], ["pic", "https://i.pravatar.cc/400?img=12"], ["theme", "aurora"]]}]}, {"cat": "Cards", "name": "Rank", "desc": "XP progress card", "color": "#7c3aed", "routes": [{"path": "/api/card/rank", "params": [["name", "Hamza"], ["pic", "https://i.pravatar.cc/400?img=12"], ["level", "12"], ["xp", "740"], ["needed", "1000"], ["rank", "3"], ["theme", "dark"]]}]}, {"cat": "Cards", "name": "Quote", "desc": "Quote image, Hindi ok", "color": "#d97706", "routes": [{"path": "/api/card/quote", "params": [["text", "Jitna socha tha usse zyada mil gaya."], ["author", "Hamza"], ["pic", "https://i.pravatar.cc/400?img=12"], ["theme", "dark"]]}]}, {"cat": "Cards", "name": "Wanted", "desc": "Wanted poster + reward", "color": "#9b1b1b", "routes": [{"path": "/api/card/wanted", "params": [["name", "Unknown"], ["pic", "https://i.pravatar.cc/400?img=12"], ["crime", "Too many .endcall jokes"], ["reward", "$10,000"], ["theme", "wanted"]]}]}, {"cat": "Cards", "name": "Jail", "desc": "Mugshot behind bars", "color": "#e2b23a", "routes": [{"path": "/api/card/jail", "params": [["name", "Unknown"], ["pic", "https://i.pravatar.cc/400?img=12"], ["crime", "Too many .endcall jokes"], ["sentence", "30 DAYS"], ["cell", "A-12"], ["theme", "dark"]]}]}, {"cat": "Cards", "name": "YouTube Card", "desc": "Now-playing from URL", "color": "#ff0000", "routes": [{"path": "/api/yt/card", "params": [["url", "https://youtu.be/DTbfw8_SMmI?si=YPUgUhtZSSYvdZ27"]]}]}, {"cat": "Fun", "name": "Fun", "desc": "joke \u00b7 meme \u00b7 roast \u00b7 flirt", "color": "#ca8a04", "routes": [{"path": "/api/fun/joke", "params": []}, {"path": "/api/fun/meme", "params": []}, {"path": "/api/fun/roast", "params": []}, {"path": "/api/fun/insult", "params": []}, {"path": "/api/fun/compliment", "params": []}, {"path": "/api/fun/flirt", "params": []}]}, {"cat": "Fun", "name": "Anime Pics", "desc": "8 SFW image types", "color": "#e11d48", "routes": [{"path": "/api/anime/neko", "params": []}, {"path": "/api/anime/waifu", "params": []}, {"path": "/api/anime/husbando", "params": []}, {"path": "/api/anime/kitsune", "params": []}, {"path": "/api/anime/maid", "params": []}, {"path": "/api/anime/megumin", "params": []}, {"path": "/api/anime/awoo", "params": []}, {"path": "/api/anime/konachan", "params": []}]}, {"cat": "Fun", "name": "Anime Info", "desc": "Random anime details", "color": "#9333ea", "routes": [{"path": "/api/anime/random", "params": []}]}, {"cat": "Fun", "name": "Anime Quotes", "desc": "Random, by character or show", "color": "#0891b2", "routes": [{"path": "/api/anime/quotes", "params": []}, {"path": "/api/anime/char-quotes", "params": [["character", "lelouch"]]}, {"path": "/api/anime/show-quotes", "params": [["show", "naruto"]]}]}, {"cat": "Fun", "name": "Reactions", "desc": "29 anime GIFs", "color": "#db2777", "routes": [{"path": "/api/gif", "params": [["type", "hug"]]}, {"path": "/api/gif/hug", "params": []}, {"path": "/api/gif/slap", "params": []}, {"path": "/api/gif/kiss", "params": []}, {"path": "/api/gif/pat", "params": []}, {"path": "/api/gif/cuddle", "params": []}, {"path": "/api/gif/poke", "params": []}, {"path": "/api/gif/dance", "params": []}, {"path": "/api/gif/cry", "params": []}, {"path": "/api/gif/bite", "params": []}, {"path": "/api/gif/blush", "params": []}, {"path": "/api/gif/bonk", "params": []}, {"path": "/api/gif/wave", "params": []}, {"path": "/api/gif/wink", "params": []}, {"path": "/api/gif/smile", "params": []}, {"path": "/api/gif/smug", "params": []}, {"path": "/api/gif/tickle", "params": []}, {"path": "/api/gif/highfive", "params": []}, {"path": "/api/gif/handhold", "params": []}, {"path": "/api/gif/yeet", "params": []}, {"path": "/api/gif/punch", "params": []}, {"path": "/api/gif/feed", "params": []}, {"path": "/api/gif/happy", "params": []}, {"path": "/api/gif/bored", "params": []}, {"path": "/api/gif/angry", "params": []}, {"path": "/api/gif/confused", "params": []}, {"path": "/api/gif/facepalm", "params": []}, {"path": "/api/gif/shrug", "params": []}, {"path": "/api/gif/sleep", "params": []}, {"path": "/api/gif/laugh", "params": []}]}, {"cat": "Fun", "name": "Fake Tweet", "desc": "Tweet PNG", "color": "#111111", "routes": [{"path": "/api/fake/tweet", "params": [["name", "Hamza"], ["username", "hamzaeditz"], ["text", "API se card ban gaya."], ["pic", "https://i.pravatar.cc/400?img=12"], ["verified", "true"], ["likes", "1200"], ["retweets", "80"], ["replies", "24"], ["time", "2h"], ["theme", "dim"]]}]}, {"cat": "Fun", "name": "YT Comment", "desc": "Comment PNG", "color": "#cc0000", "routes": [{"path": "/api/fake/ytcomment", "params": [["name", "Hamza"], ["text", "Is song ka loop chal raha hai."], ["pic", "https://i.pravatar.cc/400?img=12"], ["likes", "420"], ["time", "1 hour ago"]]}]}, {"cat": "Utilities", "name": "Translate", "desc": "Any language \u2192 any language", "color": "#2563eb", "routes": [{"path": "/api/tools/translate", "params": [["to", "hindi"], ["text", "hello friend"]]}]}, {"cat": "Utilities", "name": "Weather", "desc": "Current weather by city", "color": "#0ea5e9", "routes": [{"path": "/api/tools/weather", "params": [["city", "Delhi"]]}]}, {"cat": "Utilities", "name": "Dictionary", "desc": "English word meanings", "color": "#7c3aed", "routes": [{"path": "/api/tools/define", "params": [["word", "serendipity"]]}]}, {"cat": "Utilities", "name": "Wikipedia", "desc": "Page summary by search", "color": "#475569", "routes": [{"path": "/api/tools/wiki", "params": [["q", "taj mahal"], ["lang", "en"]]}]}, {"cat": "Utilities", "name": "Currency", "desc": "Live ECB exchange rates", "color": "#16a34a", "routes": [{"path": "/api/tools/currency", "params": [["amount", "10"], ["from", "USD"], ["to", "INR,EUR"]]}]}, {"cat": "Utilities", "name": "Short URL", "desc": "Shorten any link", "color": "#ea580c", "routes": [{"path": "/api/tools/shorturl", "params": [["url", "https://hamzaeditz.tech"]]}]}, {"cat": "Utilities", "name": "NPM Search", "desc": "Top 5 packages", "color": "#cb3837", "routes": [{"path": "/api/tools/npm", "params": [["q", "baileys"]]}]}, {"cat": "Utilities", "name": "Country", "desc": "Capital, currency, flag", "color": "#0f766e", "routes": [{"path": "/api/tools/country", "params": [["name", "india"]]}]}, {"cat": "Utilities", "name": "World Time", "desc": "Time in any timezone", "color": "#9333ea", "routes": [{"path": "/api/tools/time", "params": [["tz", "Asia/Kolkata"]]}]}, {"cat": "Utilities", "name": "Calculator", "desc": "Safe math, no eval", "color": "#334155", "routes": [{"path": "/api/tools/calc", "params": [["expr", "(5+5)*2^3"]]}]}, {"cat": "Religion", "name": "Quran", "desc": "Ayah + translation, or random", "color": "#15803d", "routes": [{"path": "/api/religion/quran", "params": [["ayah", "2:255"]]}]}, {"cat": "Religion", "name": "Bible", "desc": "Verse by reference, or random", "color": "#92400e", "routes": [{"path": "/api/religion/bible", "params": [["ref", "john 3:16"]]}]}, {"cat": "Games", "name": "Trivia", "desc": "Multiple-choice quiz", "color": "#db2777", "routes": [{"path": "/api/game/trivia", "params": [["difficulty", "easy"]]}]}, {"cat": "Games", "name": "Truth or Dare", "desc": "truth \u00b7 dare", "color": "#e11d48", "routes": [{"path": "/api/game/truth", "params": []}, {"path": "/api/game/dare", "params": []}]}, {"cat": "Games", "name": "Riddle", "desc": "Riddle + answer", "color": "#ca8a04", "routes": [{"path": "/api/game/riddle", "params": []}]}];
-const CATSUB = {
-  "Downloaders": "Grab video and audio from YouTube, TikTok, Instagram, Facebook, X, Spotify, Pinterest and 1000+ more sites.",
-  "Stalk": "Look up public profile info for TikTok, Instagram and GitHub accounts.",
-  "AI & Tools": "AI chat and images, lyrics, text to speech, QR codes, screenshots and image effects.",
-  "Cards": "Ready-made PNG cards — welcome, goodbye, rank, quote, wanted, jail and more.",
-  "Fun": "Jokes, memes, anime pics and quotes, reaction GIFs and fake social posts.",
-  "Utilities": "Everyday helpers — weather, translate, currency, dictionary, Wikipedia and more.",
-  "Religion": "Random Quran ayah with translation, and Bible verses by reference.",
-  "Games": "Trivia, riddles, truth or dare — for groups and chats."
-};
-const CATCOLOR = {"Downloaders":"#2a5bd7","Stalk":"#0891b2","AI & Tools":"#7c3aed","Cards":"#db2777","Fun":"#ca8a04","Utilities":"#059669","Religion":"#b45309","Games":"#dc2626"};
-const ICONS = {
-  "Downloaders": '<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>',
-  "Stalk": '<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>',
-  "AI & Tools": '<svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>',
-  "Cards": '<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>',
-  "Fun": '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg>',
-  "Utilities": '<svg viewBox="0 0 24 24"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg>',
-  "Religion": '<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
-  "Games": '<svg viewBox="0 0 24 24"><path d="M6 12h4"/><path d="M8 10v4"/><path d="M15 13h.01"/><path d="M18 11h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.98 3.59C2.6 9.42 2 14.46 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.41-1.41A2 2 0 0 1 9.83 16h4.34a2 2 0 0 1 1.42.59L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.54-.6-6.58-.68-7.26A4 4 0 0 0 17.32 5z"/></svg>'
-};
-function esc(s){return String(s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
-function mediaKind(u){
-  const p = String(u).split('?')[0].toLowerCase();
-  if (/\.(mp3|m4a|aac|wav|ogg|opus)$/.test(p)) return 'audio';
-  if (/\.(mp4|webm|mkv|mov)$/.test(p)) return 'video';
-  if (/\.(png|jpe?g|gif|webp)$/.test(p)) return 'image';
-  return 'link';
+
+const TILES = [{"n": "Universal", "d": "Any link \u00b7 SoundCloud, Reddit, Twitch +1000 sites", "c": "Downloaders", "col": "#2a5bd7", "s": "universal", "i": "UN"}, {"n": "YouTube MP3", "d": "Search or URL to audio", "c": "Downloaders", "col": "#ff0000", "s": "youtube-mp3", "i": "YM"}, {"n": "YouTube MP4", "d": "Video by query or URL", "c": "Downloaders", "col": "#cc0000", "s": "youtube-mp4", "i": "YM"}, {"n": "Spotify", "d": "Track link to MP3", "c": "Downloaders", "col": "#1DB954", "s": "spotify", "i": "SP"}, {"n": "TikTok", "d": "No-watermark video", "c": "Downloaders", "col": "#010101", "s": "tiktok", "i": "TI"}, {"n": "Instagram", "d": "Reels, posts, stories", "c": "Downloaders", "col": "#E1306C", "s": "instagram", "i": "IN"}, {"n": "Facebook", "d": "Public reels & videos", "c": "Downloaders", "col": "#1877F2", "s": "facebook", "i": "FA"}, {"n": "Twitter / X", "d": "Video & images", "c": "Downloaders", "col": "#111111", "s": "twitter-x", "i": "TX"}, {"n": "Pinterest", "d": "Pin image or video", "c": "Downloaders", "col": "#E60023", "s": "pinterest", "i": "PI"}, {"n": "TikTok Stalk", "d": "Profile, followers, likes", "c": "Stalk", "col": "#010101", "s": "tiktok-stalk", "i": "TS"}, {"n": "Instagram Stalk", "d": "Profile, followers, posts", "c": "Stalk", "col": "#E1306C", "s": "instagram-stalk", "i": "IS"}, {"n": "GitHub Stalk", "d": "Profile + recent repos", "c": "Stalk", "col": "#24292f", "s": "github-stalk", "i": "GS"}, {"n": "AI Chat", "d": "chat \u00b7 gpt \u00b7 gemini \u00b7 mistral", "c": "AI & Tools", "col": "#7c3aed", "s": "ai-chat", "i": "AC"}, {"n": "AI Image", "d": "Text \u2192 image (FLUX, free)", "c": "AI & Tools", "col": "#db2777", "s": "ai-image", "i": "AI"}, {"n": "Lyrics", "d": "Search by song name", "c": "AI & Tools", "col": "#d97706", "s": "lyrics", "i": "LY"}, {"n": "Screenshot", "d": "Any public webpage", "c": "AI & Tools", "col": "#0284c7", "s": "screenshot", "i": "SC"}, {"n": "Text to Speech", "d": "10 languages, 200 chars", "c": "AI & Tools", "col": "#0d9488", "s": "text-to-speech", "i": "TT"}, {"n": "QR Code", "d": "Generated on-server", "c": "AI & Tools", "col": "#475569", "s": "qr-code", "i": "QC"}, {"n": "NSFW Check", "d": "Image \u2192 clean / nsfw", "c": "AI & Tools", "col": "#dc2626", "s": "nsfw-check", "i": "NC"}, {"n": "Upload", "d": "Image / video \u2192 public URL", "c": "AI & Tools", "col": "#16a34a", "s": "upload", "i": "UP"}, {"n": "Image FX", "d": "blur \u00b7 pixelate \u00b7 meme \u00b7 removebg", "c": "AI & Tools", "col": "#0ea5e9", "s": "image-fx", "i": "IF"}, {"n": "Welcome", "d": "Group join card PNG", "c": "Cards", "col": "#ff4f1f", "s": "welcome", "i": "WE"}, {"n": "Goodbye", "d": "Group leave card PNG", "c": "Cards", "col": "#475569", "s": "goodbye", "i": "GO"}, {"n": "Rank", "d": "XP progress card", "c": "Cards", "col": "#7c3aed", "s": "rank", "i": "RA"}, {"n": "Quote", "d": "Quote image, Hindi ok", "c": "Cards", "col": "#d97706", "s": "quote", "i": "QU"}, {"n": "Wanted", "d": "Wanted poster + reward", "c": "Cards", "col": "#9b1b1b", "s": "wanted", "i": "WA"}, {"n": "Jail", "d": "Mugshot behind bars", "c": "Cards", "col": "#e2b23a", "s": "jail", "i": "JA"}, {"n": "YouTube Card", "d": "Now-playing from URL", "c": "Cards", "col": "#ff0000", "s": "youtube-card", "i": "YC"}, {"n": "Fun", "d": "joke \u00b7 meme \u00b7 roast \u00b7 flirt", "c": "Fun", "col": "#ca8a04", "s": "fun", "i": "FU"}, {"n": "Anime Pics", "d": "8 SFW image types", "c": "Fun", "col": "#e11d48", "s": "anime-pics", "i": "AP"}, {"n": "Anime Info", "d": "Random anime details", "c": "Fun", "col": "#9333ea", "s": "anime-info", "i": "AI"}, {"n": "Anime Quotes", "d": "Random, by character or show", "c": "Fun", "col": "#0891b2", "s": "anime-quotes", "i": "AQ"}, {"n": "Reactions", "d": "29 anime GIFs", "c": "Fun", "col": "#db2777", "s": "reactions", "i": "RE"}, {"n": "Fake Tweet", "d": "Tweet PNG", "c": "Fun", "col": "#111111", "s": "fake-tweet", "i": "FT"}, {"n": "YT Comment", "d": "Comment PNG", "c": "Fun", "col": "#cc0000", "s": "yt-comment", "i": "YC"}, {"n": "Translate", "d": "Any language \u2192 any language", "c": "Utilities", "col": "#2563eb", "s": "translate", "i": "TR"}, {"n": "Weather", "d": "Current weather by city", "c": "Utilities", "col": "#0ea5e9", "s": "weather", "i": "WE"}, {"n": "Dictionary", "d": "English word meanings", "c": "Utilities", "col": "#7c3aed", "s": "dictionary", "i": "DI"}, {"n": "Wikipedia", "d": "Page summary by search", "c": "Utilities", "col": "#475569", "s": "wikipedia", "i": "WI"}, {"n": "Currency", "d": "Live ECB exchange rates", "c": "Utilities", "col": "#16a34a", "s": "currency", "i": "CU"}, {"n": "Short URL", "d": "Shorten any link", "c": "Utilities", "col": "#ea580c", "s": "short-url", "i": "SU"}, {"n": "NPM Search", "d": "Top 5 packages", "c": "Utilities", "col": "#cb3837", "s": "npm-search", "i": "NS"}, {"n": "Country", "d": "Capital, currency, flag", "c": "Utilities", "col": "#0f766e", "s": "country", "i": "CO"}, {"n": "World Time", "d": "Time in any timezone", "c": "Utilities", "col": "#9333ea", "s": "world-time", "i": "WT"}, {"n": "Calculator", "d": "Safe math, no eval", "c": "Utilities", "col": "#334155", "s": "calculator", "i": "CA"}, {"n": "Quran", "d": "Ayah + translation, or random", "c": "Religion", "col": "#15803d", "s": "quran", "i": "QU"}, {"n": "Bible", "d": "Verse by reference, or random", "c": "Religion", "col": "#92400e", "s": "bible", "i": "BI"}, {"n": "Trivia", "d": "Multiple-choice quiz", "c": "Games", "col": "#db2777", "s": "trivia", "i": "TR"}, {"n": "Truth or Dare", "d": "truth \u00b7 dare", "c": "Games", "col": "#e11d48", "s": "truth-or-dare", "i": "TO"}, {"n": "Riddle", "d": "Riddle + answer", "c": "Games", "col": "#ca8a04", "s": "riddle", "i": "RI"}];
+const CATS = ["Downloaders", "Stalk", "AI & Tools", "Cards", "Fun", "Utilities", "Religion", "Games"];
+let cat = 'All';
+const grid = document.getElementById('grid');
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+function draw(){
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const list = TILES.filter(function(t){
+    return (cat === 'All' || t.c === cat) && (!q || (t.n + ' ' + t.d + ' ' + t.c).toLowerCase().includes(q));
+  });
+  if (!list.length){ grid.innerHTML = '<p class="none">No tools found.</p>'; return; }
+  grid.innerHTML = list.map(function(t){
+    return '<a class="tool" href="tools/' + t.s + '.html"><span class="ic" style="background:' + t.col + '">' + t.i + '</span><h3>' + esc(t.n) + '</h3><p>' + esc(t.d) + '</p><span class="ct">' + esc(t.c) + '</span></a>';
+  }).join('');
 }
-function findMedia(o, out){
-  if (!o || typeof o !== 'object') return out;
-  for (const k of Object.keys(o)) {
-    const v = o[k];
-    if (typeof v === 'string' && (k === 'download' || k === 'url' || k === 'link') && (v.startsWith('http') || v.startsWith('/api/'))) out.push(v);
-    else if (typeof v === 'object') findMedia(v, out);
-  }
-  return out;
+function drawChips(){
+  const c = document.getElementById('chips'); c.innerHTML = '';
+  ['All'].concat(CATS).forEach(function(name){
+    const b = document.createElement('button'); b.className = 'chip' + (name === cat ? ' on' : '');
+    b.textContent = name;
+    b.onclick = function(){ cat = name; drawChips(); draw(); };
+    c.appendChild(b);
+  });
 }
-function valHTML(v, shown){
-  if (v === null || v === undefined) return '<span>—</span>';
-  if (typeof v === 'string') {
-    if (shown.has(v)) return '<span>shown above</span>';
-    if (/^https?:\/\//.test(v) || v.startsWith('/api/')) {
-      const kind = mediaKind(v);
-      if (kind === 'image') return '<img src="' + esc(v) + '" alt="" style="max-width:180px">';
-      return '<a href="' + esc(v) + '" target="_blank" rel="noopener">Open link</a>';
-    }
-    return esc(v);
-  }
-  if (typeof v === 'number' || typeof v === 'boolean') return esc(String(v));
-  if (Array.isArray(v)) {
-    if (!v.length) return '<span>—</span>';
-    if (v.every(x => typeof x !== 'object')) return '<span class="chipset">' + v.map(x => '<span>' + esc(String(x)) + '</span>').join('') + '</span>';
-    return v.slice(0, 6).map(x => '<div class="subbox">' + objHTML(x, shown) + '</div>').join('');
-  }
-  return '<div class="subbox">' + objHTML(v, shown) + '</div>';
-}
-function objHTML(o, shown){
-  if (!o || typeof o !== 'object') return '<div class="txt">' + esc(String(o)) + '</div>';
-  let h = '<div class="kv">';
-  for (const k of Object.keys(o)) {
-    if (k === 'download' || k === 'url' || k === 'link') {
-      const v = o[k];
-      if (typeof v === 'string' && shown.has(v)) continue;
-    }
-    h += '<div class="row"><div class="k">' + esc(k.replace(/_/g, ' ')) + '</div><div class="v">' + valHTML(o[k], shown) + '</div></div>';
-  }
-  return h + '</div>';
-}
-function renderResult(box, data, ctype){
-  box.innerHTML = '';
-  if (ctype && ctype.startsWith('image/')) {
-    const url = URL.createObjectURL(data);
-    box.innerHTML = '<img src="' + url + '" alt="Result"><br><a class="dl" href="' + url + '" download="tools-hub-result.png">Download image</a>';
-    return;
-  }
-  if (ctype && (ctype.startsWith('audio/') || ctype.startsWith('video/'))) {
-    const url = URL.createObjectURL(data);
-    box.innerHTML = (ctype.startsWith('audio/') ? '<audio controls src="' + url + '"></audio>' : '<video controls src="' + url + '"></video>') + '<br><a class="dl" href="' + url + '" download>Download file</a>';
-    return;
-  }
-  let j = data;
-  if (typeof j === 'string') { try { j = JSON.parse(j); } catch (e) { box.innerHTML = '<div class="txt">' + esc(j) + '</div>'; return; } }
-  if (j && j.success === false) {
-    const msg = (j.result && j.result.error) || j.error || 'Request failed. Check the fields and try again.';
-    box.innerHTML = '<div class="err">' + esc(typeof msg === 'string' ? msg : 'Request failed.') + '</div>';
-    return;
-  }
-  const res = (j && 'result' in j) ? j.result : j;
-  if (typeof res === 'string') { box.innerHTML = '<div class="txt">' + esc(res) + '</div>'; return; }
-  if (Array.isArray(res) && res.length && res[0] && res[0].title && (res[0].thumbnail || res[0].url)) {
-    let h = '';
-    for (const it of res.slice(0, 10)) {
-      h += '<div class="ritem">' + (it.thumbnail ? '<img src="' + esc(it.thumbnail) + '" alt="">' : '') + '<div><div class="rt">' + esc(it.title || '') + '</div><div class="rm">' + esc([it.duration, it.views ? (it.views + ' views') : '', it.author].filter(Boolean).join(' · ')) + '</div>' + (it.url ? '<a class="dl" href="' + esc(it.url) + '" target="_blank" rel="noopener">Open</a>' : '') + '</div></div>';
-    }
-    box.innerHTML = h;
-    return;
-  }
-  const shown = new Set();
-  let h = '';
-  for (const u of [...new Set(findMedia(res, []))].slice(0, 3)) {
-    shown.add(u);
-    const kind = mediaKind(u);
-    if (kind === 'image') h += '<img src="' + esc(u) + '" alt="Result"><br>';
-    else if (kind === 'audio') h += '<audio controls src="' + esc(u) + '"></audio>';
-    else if (kind === 'video') h += '<video controls src="' + esc(u) + '"></video>';
-    h += '<a class="dl" href="' + esc(u) + '" target="_blank" rel="noopener" download>Open / Download</a>';
-  }
-  if (Array.isArray(res)) {
-    h += res.slice(0, 8).map(x => (typeof x === 'object' ? '<div class="subbox">' + objHTML(x, shown) + '</div>' : '<div class="txt">' + esc(String(x)) + '</div>')).join('');
-  } else if (res && typeof res === 'object') {
-    h += objHTML(res, shown);
-  }
-  box.innerHTML = h || '<div class="txt">Done.</div>';
-}
-const catsEl = document.getElementById('cats');
-const catgrid = document.getElementById('catgrid');
-const catNames = [];
-for (const t of TILES) if (!catNames.includes(t.cat)) catNames.push(t.cat);
-let activeCat = null;
-function showCat(c){
-  activeCat = c;
-  for (const sec of catsEl.querySelectorAll('.cat')) sec.classList.toggle('open', !c || sec.dataset.cat === c);
-  for (const cc of catgrid.querySelectorAll('.catcard')) cc.classList.toggle('on', cc.dataset.cat === c);
-}
-for (const c of catNames) {
-  const n = TILES.filter(x => x.cat === c).length;
-  const cc = document.createElement('div');
-  cc.className = 'catcard';
-  cc.dataset.cat = c;
-  cc.innerHTML = '<span class="ic" style="background:' + (CATCOLOR[c] || '#6D28D9') + '">' + (ICONS[c] || ICONS['Utilities']) + '</span><div class="cn">' + esc(c) + '</div><div class="cc">' + n + ' tools</div>';
-  cc.onclick = () => {
-    const q = document.getElementById('q');
-    if (q.value) { q.value = ''; q.dispatchEvent(new Event('input')); }
-    showCat(activeCat === c ? null : c);
-    if (activeCat) document.querySelector('.cat.open').scrollIntoView({behavior: 'smooth', block: 'start'});
-  };
-  catgrid.appendChild(cc);
-  const sec = document.createElement('section');
-  sec.className = 'cat';
-  sec.dataset.cat = c;
-  sec.innerHTML = '<h2></h2><p class="csub"></p><div class="grid"></div>';
-  sec.querySelector('h2').textContent = c;
-  sec.querySelector('.csub').textContent = CATSUB[c] || '';
-  catsEl.appendChild(sec);
-}
-function buildCard(t){
-  const card = document.createElement('div');
-  card.className = 'tool';
-  card.dataset.search = (t.cat + ' ' + t.name + ' ' + t.desc + ' ' + t.routes.map(r => r.path).join(' ')).toLowerCase();
-  const icon = ICONS[t.cat] || ICONS['Utilities'];
-  let h = '<div class="th"><span class="ic" style="background:' + esc(t.color || '#6D28D9') + '">' + icon + '</span><h3>' + esc(t.name) + '</h3></div><p class="ds">' + esc(t.desc) + '</p>';
-  if (t.routes.length > 1) {
-    h += '<label>Endpoint</label><select class="route">' + t.routes.map((r, i) => '<option value="' + i + '">' + esc(r.path) + '</option>').join('') + '</select>';
-  }
-  h += '<div class="fields"></div><button class="run" type="button">Run</button><div class="res"></div>';
-  card.innerHTML = h;
-  const fields = card.querySelector('.fields');
-  const sel = card.querySelector('.route');
-  const resBox = card.querySelector('.res');
-  function drawFields(){
-    const r = t.routes[sel ? +sel.value : 0];
-    fields.innerHTML = r.params.map(p => '<label>' + esc(p[0]) + '</label><input data-k="' + esc(p[0]) + '" value="' + esc(p[1]) + '">').join('');
-  }
-  if (sel) sel.onchange = drawFields;
-  drawFields();
-  card.querySelector('.run').onclick = async (ev) => {
-    const btn = ev.currentTarget;
-    const r = t.routes[sel ? +sel.value : 0];
-    const qs = new URLSearchParams();
-    qs.set('path', r.path);
-    for (const inp of fields.querySelectorAll('input')) {
-      const v = inp.value.trim();
-      if (v) qs.set(inp.dataset.k, v);
-    }
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spin"></span>Running...';
-    resBox.className = 'res';
-    resBox.innerHTML = '';
-    try {
-      const resp = await fetch('/api/tools?mode=hamza&' + qs.toString());
-      const ctype = resp.headers.get('Content-Type') || '';
-      if (ctype.startsWith('image/') || ctype.startsWith('audio/') || ctype.startsWith('video/')) {
-        renderResult(resBox, await resp.blob(), ctype);
-      } else {
-        renderResult(resBox, await resp.text(), ctype);
-      }
-      if (!resp.ok && !resBox.innerHTML) resBox.innerHTML = '<div class="err">Request failed (' + resp.status + ').</div>';
-    } catch (e) {
-      resBox.innerHTML = '<div class="err">Could not reach the service. Try again.</div>';
-    }
-    resBox.classList.add('show');
-    btn.disabled = false;
-    btn.textContent = 'Run';
-  };
-  return card;
-}
-for (const sec of catsEl.querySelectorAll('.cat')) {
-  const grid = sec.querySelector('.grid');
-  for (const t of TILES.filter(x => x.cat === sec.dataset.cat)) grid.appendChild(buildCard(t));
-}
-document.getElementById('q').addEventListener('input', (e) => {
-  const q = e.target.value.trim().toLowerCase();
-  if (!q) { showCat(activeCat); for (const card of document.querySelectorAll('.tool')) card.style.display = ''; return; }
-  for (const sec of catsEl.querySelectorAll('.cat')) sec.classList.add('open');
-  for (const card of document.querySelectorAll('.tool')) card.style.display = card.dataset.search.includes(q) ? '' : 'none';
-  for (const sec of catsEl.querySelectorAll('.cat')) {
-    const any = [...sec.querySelectorAll('.tool')].some(c => c.style.display !== 'none');
-    sec.style.display = any ? '' : 'none';
-  }
-  e.target.addEventListener('input', function h(){ for (const sec of catsEl.querySelectorAll('.cat')) sec.style.display = ''; e.target.removeEventListener('input', h); }, {once: true});
-});
+document.getElementById('q').addEventListener('input', draw);
+drawChips(); draw();
+
 </script>
 </body>
 </html>
