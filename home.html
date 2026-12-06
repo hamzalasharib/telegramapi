@@ -146,6 +146,26 @@ h2.sec{font-size:clamp(32px,5vw,46px);font-weight:700;text-align:center;margin:1
 .stat .n{font-family:var(--font-head);font-size:34px;font-weight:700;color:var(--ink)}
 .stat .l{color:var(--mut);font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin-top:5px}
 
+/* ---------- rdp promo bar + dialog ---------- */
+.rdpbar{max-width:1100px;margin:14px auto 0;padding:0 16px;position:relative;z-index:2}
+.rdpbar a{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;background:linear-gradient(90deg,#6D28D9,#0EA5E9);color:#fff;text-decoration:none;font-weight:800;font-size:14px;padding:11px 16px;border-radius:14px;box-shadow:0 12px 26px -12px rgba(109,40,217,.55)}
+.rdpbar .nb{background:#FF0033;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.06em;padding:3px 8px;border-radius:99px}
+.rdpbar svg{width:16px;height:16px;flex:0 0 16px}
+.rdlg{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:18px}
+.rdlg.open{display:flex}
+.rdlg .bk{position:absolute;inset:0;background:rgba(10,8,24,.62)}
+.rdlg .box{position:relative;background:#fff;border-radius:22px;max-width:430px;width:100%;overflow:hidden;box-shadow:0 30px 60px -18px rgba(10,8,24,.5);animation:rdpup .35s ease}
+@keyframes rdpup{from{transform:translateY(16px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+.rdlg .box img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}
+.rdlg .in{padding:18px 20px 20px;text-align:center}
+.rdlg .tag{display:inline-block;background:#FF0033;color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;padding:4px 10px;border-radius:99px}
+.rdlg h3{font-family:Sora,Manrope,sans-serif;font-size:19px;margin:10px 0 6px;color:#1C1930;line-height:1.35}
+.rdlg p{color:#5E5A75;font-size:14px;line-height:1.55;margin:0 0 16px}
+.rdlg .watch{display:flex;align-items:center;justify-content:center;gap:8px;background:#FF0033;color:#fff;text-decoration:none;font-weight:800;font-size:15px;padding:13px 16px;border-radius:13px}
+.rdlg .watch svg{width:18px;height:18px;fill:#fff}
+.rdlg .all{display:block;margin-top:10px;color:#6D28D9;font-weight:800;font-size:14px;text-decoration:none;padding:6px}
+.rdlg .x{position:absolute;top:10px;right:10px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(10,8,24,.55);color:#fff;font-size:17px;cursor:pointer;display:grid;place-items:center;line-height:1}
+
 /* ---------- footer ---------- */
 footer{margin-top:110px;border-top:1px solid var(--line);background:#ffffff}
 .fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px;padding:52px 0 34px}
@@ -211,6 +231,8 @@ html{overflow-x:clip}
 </nav>
 
 <main>
+
+<div class="rdpbar"><a href="/free-rdp"><span class="nb">NEW</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Free RDP — all methods in one place · Latest: GPU Cloud PC RDP video is live<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-7 7 7-7 7"/></svg></a></div>
 <!-- ================= HERO ================= -->
 <section id="home" style="padding-bottom:20px">
   <div class="wrap hero">
@@ -590,6 +612,33 @@ document.querySelectorAll('#pillnav a, .btn').forEach(function(a){ a.addEventLis
 var topBtn=document.getElementById('top');
 addEventListener('scroll', function(){ topBtn.style.display = scrollY>600 ? 'flex':'none'; }, {passive:true});
 topBtn.addEventListener('click', function(){ scrollTo({top:0, behavior:'smooth'}); });
+</script>
+
+
+<div class="rdlg" id="rdpDlg" role="dialog" aria-modal="true" aria-label="Latest RDP video">
+  <div class="bk" id="rdpBk"></div>
+  <div class="box">
+    <button class="x" id="rdpX" aria-label="Close">&times;</button>
+    <img src="https://i.ytimg.com/vi/_XAGkArXdcE/hqdefault.jpg" alt="Free GPU Cloud PC RDP video">
+    <div class="in">
+      <span class="tag">LATEST VIDEO</span>
+      <h3>New Free RDP Video is Here!</h3>
+      <p>Free GPU Cloud PC RDP — NVIDIA GPU up to 16GB VRAM + 16GB RAM on Windows 10. Watch the full guide and get your free RDP.</p>
+      <a class="watch" href="/gpu-rdp"><svg viewBox="0 0 24 24"><path d="M23 12s0-3.85-.5-5.7a2.9 2.9 0 0 0-2-2C18.7 4.75 12 4.75 12 4.75s-6.7 0-8.5.55a2.9 2.9 0 0 0-2 2C1 8.15 1 12 1 12s0 3.85.5 5.7a2.9 2.9 0 0 0 2 2c1.8.55 8.5.55 8.5.55s6.7 0 8.5-.55a2.9 2.9 0 0 0 2-2c.5-1.85.5-5.7.5-5.7ZM9.75 15.5v-7L15.5 12l-5.75 3.5Z"/></svg>Watch the Guide</a>
+      <a class="all" href="/free-rdp">See all Free RDP methods</a>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var d=document.getElementById('rdpDlg');
+  function close(){ d.classList.remove('open'); try{sessionStorage.setItem('rdpDlgSeen','1');}catch(e){} }
+  document.getElementById('rdpX').addEventListener('click', close);
+  document.getElementById('rdpBk').addEventListener('click', close);
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') close(); });
+  var seen=false; try{ seen=!!sessionStorage.getItem('rdpDlgSeen'); }catch(e){}
+  if(!seen){ setTimeout(function(){ d.classList.add('open'); }, 900); }
+})();
 </script>
 
 </body>
