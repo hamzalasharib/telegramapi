@@ -117,6 +117,21 @@
 .search input{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:99px;padding:12px 18px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
 .search input:focus{outline:none;border-color:var(--vio)}
 .none{text-align:center;color:var(--mut);padding:30px 0}
+
+.gsec{margin-top:42px}
+.gsec:first-child{margin-top:8px}
+.ghead{display:flex;align-items:center;gap:11px;margin-bottom:6px}
+.ghead .gic{flex:none;width:40px;height:40px;border-radius:12px;background:var(--vio);display:grid;place-items:center;box-shadow:0 6px 14px rgba(109,40,217,.25)}
+.ghead .gic svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ghead h2{font-size:1.28rem;margin:0}
+.ghead .gcount{color:var(--mut);font-size:13px;font-weight:600}
+.spwrap{position:relative;overflow:hidden;width:100%}
+.spstage{position:absolute;left:50%;top:0;transform-origin:top center}
+.stool{position:absolute;width:96px;transform:translate(-50%,-50%);text-align:center;text-decoration:none;color:var(--ink)}
+.stool .sic{width:58px;height:58px;margin:0 auto;border-radius:16px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;font-family:Sora,sans-serif;box-shadow:0 6px 16px rgba(28,25,48,.16);transition:transform .15s}
+.stool .sic svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stool:hover .sic{transform:translateY(-3px) scale(1.05)}
+.stool .snm{display:block;margin-top:6px;font-size:12px;font-weight:600;line-height:1.25;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -149,16 +164,55 @@ const CATS = ["Downloaders", "Stalk", "AI & Tools", "Cards", "Fun", "Utilities",
 let cat = 'All';
 const grid = document.getElementById('grid');
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+const TILE_D = 96;
+function spiralPoints(n){
+  const pitch = TILE_D + 24, step = TILE_D + 12, r0 = 36, k = pitch / (2 * Math.PI);
+  const pts = []; let theta = 0, px = null, py = null, acc = 0, rmax = r0, guard = 0;
+  while (pts.length < n && guard++ < 20000){
+    const r = r0 + k * theta;
+    const x = r * Math.cos(theta), y = r * Math.sin(theta);
+    if (px === null){ pts.push([x, y]); }
+    else {
+      acc += Math.hypot(x - px, y - py);
+      if (acc >= step){ pts.push([x, y]); acc = 0; }
+    }
+    px = x; py = y; if (r > rmax) rmax = r; theta += 0.05;
+  }
+  return { pts: pts, size: Math.ceil(2 * (rmax + TILE_D / 2)) + 10 };
+}
 function draw(){
   const q = document.getElementById('q').value.trim().toLowerCase();
-  const list = TILES.filter(function(t){
-    return (cat === 'All' || t.c === cat) && (!q || (t.n + ' ' + t.d + ' ' + t.c).toLowerCase().includes(q));
+  const hit = function(t){ return (!q || (t.n + ' ' + t.d + ' ' + t.c).toLowerCase().includes(q)); };
+  if (q){
+    grid.style.display = '';
+    const list = TILES.filter(function(t){ return (cat === 'All' || t.c === cat) && hit(t); });
+    if (!list.length){ grid.innerHTML = '<p class="none">No tools found.</p>'; return; }
+    grid.innerHTML = list.map(function(t){
+      return '<a class="tool" href="tools/' + t.s + '.html"><span class="ic" style="background:' + t.col + '">' + (ICONS[t.c] || t.i) + '</span><h3>' + esc(t.n) + '</h3><p>' + esc(t.d) + '</p><span class="ct">' + esc(t.c) + '</span></a>';
+    }).join('');
+    return;
+  }
+  grid.style.display = 'block';
+  const W = grid.clientWidth || 1020;
+  let html = '', any = false;
+  CATS.forEach(function(c){
+    if (cat !== 'All' && cat !== c) return;
+    const items = TILES.filter(function(t){ return t.c === c; });
+    if (!items.length) return;
+    any = true;
+    const sp = spiralPoints(items.length);
+    const f = Math.min(1, W / sp.size), cx = sp.size / 2;
+    let tiles = '';
+    items.forEach(function(t, i){
+      tiles += '<a class="stool" href="tools/' + t.s + '.html" style="left:' + (cx + sp.pts[i][0]).toFixed(1) + 'px;top:' + (cx + sp.pts[i][1]).toFixed(1) + 'px"><span class="sic" style="background:' + t.col + '">' + (ICONS[t.c] || t.i) + '</span><span class="snm">' + esc(t.n) + '</span></a>';
+    });
+    html += '<section class="gsec"><div class="ghead"><span class="gic">' + (ICONS[c] || '') + '</span><h2>' + esc(c) + '</h2><span class="gcount">' + items.length + ' tools</span></div>'
+      + '<div class="spwrap" style="height:' + Math.round(sp.size * f) + 'px"><div class="spstage" style="width:' + sp.size + 'px;height:' + sp.size + 'px;transform:translateX(-50%) scale(' + f.toFixed(3) + ')">' + tiles + '</div></div></section>';
   });
-  if (!list.length){ grid.innerHTML = '<p class="none">No tools found.</p>'; return; }
-  grid.innerHTML = list.map(function(t){
-    return '<a class="tool" href="tools/' + t.s + '.html"><span class="ic" style="background:' + t.col + '">' + (ICONS[t.c] || t.i) + '</span><h3>' + esc(t.n) + '</h3><p>' + esc(t.d) + '</p><span class="ct">' + esc(t.c) + '</span></a>';
-  }).join('');
+  grid.innerHTML = any ? html : '<p class="none">No tools found.</p>';
 }
+let rzT = null;
+window.addEventListener('resize', function(){ clearTimeout(rzT); rzT = setTimeout(draw, 180); });
 function drawChips(){
   const c = document.getElementById('chips'); c.innerHTML = '';
   ['All'].concat(CATS).forEach(function(name){
