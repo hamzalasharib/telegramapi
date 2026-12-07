@@ -16,13 +16,19 @@ these actions instead, so upstream hosts/endpoints exist only here.
   POST /api/tools?action=earnrun {mobile,password} -> earn-site chain
   POST /api/tools?action=aichat {model,messages}   -> AI chat (own models)
   GET  /api/tools?mode=media&u=<base64url>         -> media relay
+  GET  /api/tools?mode=tgdl&url=<t.me link>&i=<n> -> Telegram media relay:
+       resolves one resource of a public post at click time and
+       streams it (the upstream download token is IP-bound and
+       short-lived, so the whole flow runs server-side at click).
+  GET  /api/tools?mode=spotdl&url=<spotify track> -> Spotify MP3 relay:
+       resolves the track at click time and streams the MP3.
   GET  /api/tools?mode=dl&url=<any public link>    -> unified downloader:
        one normalized result for every network, sources tried in
        fallback order (platform primary -> hub downloader -> generic
        page fetcher) until one returns media.
 Error bodies are neutral: no upstream host or endpoint is ever named.
 """
-import base64, http.cookiejar, json, re, urllib.request, urllib.parse, urllib.error
+import base64, http.client, http.cookiejar, json, re, urllib.request, urllib.parse, urllib.error, uuid
 from http.server import BaseHTTPRequestHandler
 
 BASE = "https://hamzaeditz.tech/"
@@ -39,18 +45,12 @@ TOOLS = [
      "page": "domicile.html", "icon": "shield", "colors": ["#22c55e", "#84cc16"], "new": True, "api": "/api/verify"},
     {"id": "jazz-claimer", "name": "Jazz Shake N Win Claimer", "desc": "Claim daily Jazz Shake N Win rewards with OTP login.",
      "page": "jazz-claimer.html", "icon": "zap", "colors": ["#ef4444", "#f97316"], "new": True, "api": "/api/jazz"},
-    {"id": "tiktok", "name": "TikTok Downloader", "desc": "Download TikTok videos without watermark.",
-     "page": "tiktokmenu.html", "icon": "download", "colors": ["#ec4899", "#8b5cf6"], "new": False, "api": "/api/tiktok"},
-    {"id": "youtube", "name": "YouTube Downloader", "desc": "Download YouTube videos in any quality.",
-     "page": "youtube.html", "icon": "play", "colors": ["#ef4444", "#b91c1c"], "new": True, "api": "/api/youtube"},
-    {"id": "spotify", "name": "Spotify Downloader", "desc": "Convert Spotify tracks to MP3.",
-     "page": "spotify.html", "icon": "music", "colors": ["#22c55e", "#0ea5e9"], "new": False, "api": "/api/spot"},
     {"id": "image", "name": "AI Image Generator", "desc": "Generate AI images from a text prompt.",
      "page": "image.html", "icon": "image", "colors": ["#f43f5e", "#f59e0b"], "new": False, "api": "/api/image"},
     {"id": "aichat", "name": "AI Chat", "desc": "Chat with AI — pick a model and ask anything.",
      "page": "aichat.html", "icon": "message-circle", "colors": ["#6D28D9", "#7C3AED"], "new": True, "api": "/api/tools"},
-    {"id": "alldownloader", "name": "All Social Downloader", "desc": "Download videos from TikTok, YouTube, Instagram, Facebook and more — one tool.",
-     "page": "alldownloader.html", "icon": "download", "colors": ["#0ea5e9", "#6D28D9"], "new": True, "api": "/api/tools"},
+    {"id": "downloader", "name": "Universal Download", "desc": "Download videos, photos and MP3 from TikTok, YouTube, Instagram, Facebook, Telegram, Spotify and more — one tool for every site.",
+     "page": "downloader.html", "icon": "download", "colors": ["#0ea5e9", "#6D28D9"], "new": True, "api": "/api/tools"},
     {"id": "stylename", "name": "Stylish Name Generator", "desc": "800+ stylish fonts and decorated names — tap to copy.",
      "page": "stylename.html", "icon": "type", "colors": ["#f59e0b", "#ef4444"], "new": True, "api": "/api/tools"},
     {"id": "tempmail", "name": "Temp Mail", "desc": "Get a free temporary email address and read OTPs and messages.",
@@ -86,7 +86,8 @@ EARN_TOKEN = "iQwIg9vxlAqBXd2XHQeMyMdxhgulZiZaHACpwHlm"
 MEDIA_HOST_SUFFIXES = ("cdninstagram.com", "fbcdn.net", "snapdownloader.com",
                        "instagram.com", "twimg.com", "pinimg.com",
                        "tiktokcdn.com", "tiktokcdn-us.com",
-                       "tiktokcdn-in.com", "tikwm.com", "ytimg.com")
+                       "tiktokcdn-in.com", "tikwm.com", "ytimg.com",
+                       "dlsrv.online", "spotifycdn.com", "scdn.co")
 
 
 def _fetch(url, headers=None, timeout=30, data=None, method=None):
@@ -157,6 +158,23 @@ def _hz_rate(h):
 # service, key added server-side so visitors only talk to this domain.
 KNIGHT_UP = "https://knightbotapi.stream"
 KNIGHT_KEY = "knight"
+
+# Telegram downloader service (from the user's API capture, 2026-12-08).
+# parse-v2 accepts any device id, but the anonymous download
+# authorization only accepts a device id the service already knows -
+# the one from the capture. If it ever stops working, mode=dl simply
+# falls back to the generic fetcher for Telegram links.
+TG_DID = "ddd50e36-3800-4e79-a111-099964d1113f"
+TG_UA = ("Mozilla/5.0 (Linux; Android 15; CPH2577 Build/AP3A.240617.008) "
+         "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.8195.6 "
+         "Mobile Safari/537.36")
+TG_API = "https://tg-download-api.telegramdownloadmedia.com"
+TG_NODES = (
+    "https://us-e-dl1.telegramdownloadmedia.com",
+    "https://us-e-dl2.telegramdownloadmedia.com",
+    TG_API,
+)
+SPOT_API = "https://spotsaver.net/api/"
 KNIGHT_ALLOWED = {
     "/api/ai/chat",
     "/api/ai/gemini",
@@ -357,6 +375,10 @@ class handler(BaseHTTPRequestHandler):
                 return self._mode_media(qs)
             if mode == "dl":
                 return self._mode_dl(qs)
+            if mode == "tgdl":
+                return self._mode_tgdl(qs)
+            if mode == "spotdl":
+                return self._mode_spotdl(qs)
             if mode == "tts":
                 return self._mode_tts(qs)
             if mode in ("knight", "hub"):
@@ -495,6 +517,8 @@ class handler(BaseHTTPRequestHandler):
             return "threads", "Threads"
         if host == "t.me" or isd("telegram.me", "telegram.org"):
             return "telegram", "Telegram"
+        if isd("spotify.com"):
+            return "spotify", "Spotify"
         return "web", "Web"
 
     def _dl_media(self, u, name=None):
@@ -736,6 +760,330 @@ class handler(BaseHTTPRequestHandler):
                 "cover": cover, "downloads": downloads,
                 "photos": images}
 
+    # ---------- Telegram source (dedicated download service) ----------
+    def _tg_headers(self, did):
+        return {"User-Agent": TG_UA, "Content-Type": "application/json",
+                "Accept": "*/*", "Accept-Language": "en-US",
+                "X-Device-Id": did, "X-Client-Product": "web",
+                "Origin": "https://telegramdownloadmedia.com",
+                "Referer": "https://telegramdownloadmedia.com/",
+                "sec-ch-ua": ('"Chromium";v="160", "Android WebView";v="160", '
+                              '"Not)A;Brand";v="99"'),
+                "sec-ch-ua-platform": '"Android"',
+                "sec-ch-ua-mobile": "?1"}
+
+    def _tg_post(self, base, path, payload, did, timeout=45):
+        req = urllib.request.Request(
+            base + path, data=json.dumps(payload).encode(),
+            headers=self._tg_headers(did), method="POST")
+        return urllib.request.urlopen(req, timeout=timeout)
+
+    def _tg_parse(self, url):
+        """parse-v2 on the service's nodes in order: returns
+        (post, resources) for a public Telegram post, or None."""
+        for base in TG_NODES:
+            try:
+                with self._tg_post(base, "/api/client/media/parse-v2",
+                                   {"link": url},
+                                   str(uuid.uuid4())) as r:
+                    data = json.loads(r.read().decode("utf-8", "ignore"))
+            except Exception:
+                continue
+            d = data.get("data") if isinstance(data, dict) else None
+            if (isinstance(d, dict) and data.get("code") == 10000
+                    and isinstance(d.get("resources"), list)
+                    and d["resources"]):
+                return d.get("post") or {}, d["resources"]
+        return None
+
+    def _dl_telegram(self, url):
+        """Primary Telegram source. The result only carries this
+        site's own tgdl relay links: the upstream download token is
+        IP-bound and short-lived, so the file itself is resolved by
+        _mode_tgdl inside the click request."""
+        got = self._tg_parse(url)
+        if not got:
+            return None
+        post, resources = got
+        title = re.sub(r"\s+", " ", str(post.get("title") or "")).strip()
+        if len(title) > 140:
+            title = title[:137].rstrip() + "..."
+        if not title:
+            title = "Telegram post"
+        owner = post.get("owner") or {}
+        author = str(owner.get("title") or "").strip()
+        if not author and owner.get("id"):
+            author = "@" + str(owner["id"])
+        q = urllib.parse.quote(url, safe="")
+        downloads, photos, cover = [], [], ""
+        for i, res in enumerate(resources):
+            if not isinstance(res, dict):
+                continue
+            rtype = str(res.get("type") or "").lower()
+            link = "/api/tools?mode=tgdl&url=%s&i=%d" % (q, i)
+            if rtype == "image":
+                photos.append({"label": "Photo %d" % (len(photos) + 1),
+                               "view": link, "url": link + "&dl=1"})
+                if not cover:
+                    cover = link
+            elif rtype == "video":
+                label = "Video"
+                if res.get("height"):
+                    label = "Video \u00b7 %sp" % res["height"]
+                downloads.append({"label": label, "kind": "video",
+                                  "url": link + "&dl=1"})
+            elif rtype == "audio":
+                downloads.append({"label": "Audio", "kind": "audio",
+                                  "url": link + "&dl=1"})
+            else:
+                downloads.append({
+                    "label": str(res.get("filename") or "File"),
+                    "kind": "file", "url": link + "&dl=1"})
+        if not downloads and not photos:
+            return None
+        return {"success": True, "platform": "Telegram", "title": title,
+                "author": author, "duration": 0, "cover": cover,
+                "downloads": downloads, "photos": photos}
+
+    def _mode_tgdl(self, qs):
+        """Telegram media relay: runs the whole upstream flow (parse
+        -> anonymous authorization -> download) inside this single
+        request and returns the file through this site. The upstream
+        host and token never reach the browser. The download endpoint
+        sometimes closes the connection mid-body, so when the size is
+        known the file is fetched with Range resumes until complete
+        (bounded), then sent in one response."""
+        url = (qs.get("url") or [""])[0].strip()[:2000]
+        try:
+            idx = int((qs.get("i") or ["0"])[0])
+        except ValueError:
+            idx = 0
+        dl = (qs.get("dl") or [""])[0] == "1"
+        got = self._tg_parse(url)
+        if not got:
+            return self._send(404, {"error": "Media unavailable"})
+        _post, resources = got
+        if idx < 0 or idx >= len(resources):
+            return self._send(404, {"error": "Media unavailable"})
+        res = resources[idx]
+        rtok = res.get("resource_token")
+        if not rtok:
+            return self._send(404, {"error": "Media unavailable"})
+        token, nodes = None, []
+        for did in (TG_DID, str(uuid.uuid4())):
+            try:
+                with self._tg_post(
+                        TG_API,
+                        "/api/client/media/download-anonymous-pre-v2",
+                        {"resource_token": rtok, "preferred_node_id": None},
+                        did) as r:
+                    data = json.loads(r.read().decode("utf-8", "ignore"))
+            except Exception:
+                continue
+            d = data.get("data") if isinstance(data, dict) else None
+            if isinstance(d, dict) and d.get("token"):
+                token = d["token"]
+                for n in d.get("nodes") or []:
+                    if isinstance(n, dict) and n.get("url"):
+                        nodes.append(str(n["url"]))
+                break
+        if not token:
+            return self._send(502, {"error": "Media unavailable"})
+        bases = []
+        for n in nodes:
+            b = n.split("/api/client/media/")[0]
+            if b.startswith("https://") and b not in bases:
+                bases.append(b)
+        for b in TG_NODES:
+            if b not in bases:
+                bases.append(b)
+        fname = "".join(c for c in str(res.get("filename")
+                                       or "telegram-file")
+                        if c.isalnum() or c in "._-")[:100] \
+            or "telegram-file"
+        ctype = str(res.get("mime_type")
+                    or "application/octet-stream")
+        attach = dl or str(res.get("type") or "") != "image"
+
+        def send_file(body, ctype_in):
+            self.send_response(200)
+            self.send_header("Content-Type", ctype_in)
+            self.send_header("Content-Length", str(len(body)))
+            if attach:
+                self.send_header("Content-Disposition",
+                                 'attachment; filename="' + fname + '"')
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            try:
+                self.wfile.write(body)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+
+        try:
+            expected = int(res.get("size") or 0)
+        except (TypeError, ValueError):
+            expected = 0
+        if 0 < expected <= 150 * 1024 * 1024:
+            buf = bytearray()
+            node_i = 0
+            for _attempt in range(10):
+                if len(buf) >= expected:
+                    break
+                base = bases[node_i % len(bases)]
+                node_i += 1
+                did = TG_DID
+                headers = self._tg_headers(did)
+                if buf:
+                    headers["Range"] = "bytes=%d-" % len(buf)
+                try:
+                    req = urllib.request.Request(
+                        base + "/api/client/media/download-v2",
+                        data=json.dumps({"token": token}).encode(),
+                        headers=headers, method="POST")
+                    resp = urllib.request.urlopen(req, timeout=60)
+                except Exception:
+                    continue
+                with resp:
+                    ct = resp.headers.get("Content-Type") or ""
+                    if "json" in ct:
+                        continue
+                    if buf and resp.status == 200:
+                        buf = bytearray()  # Range ignored: restart
+                    if resp.headers.get("Content-Type"):
+                        ctype = resp.headers["Content-Type"]
+                    try:
+                        while True:
+                            chunk = resp.read(CHUNK)
+                            if not chunk:
+                                break
+                            buf.extend(chunk)
+                            if len(buf) >= expected:
+                                break
+                    except http.client.IncompleteRead as e:
+                        buf.extend(e.partial or b"")
+                    except Exception:
+                        pass
+            if len(buf) >= expected:
+                return send_file(bytes(buf[:expected]), ctype)
+            return self._send(502, {"error": "Media unavailable"})
+        # Unknown or very large size: single streaming attempt.
+        for base in bases:
+            try:
+                resp = self._tg_post(base, "/api/client/media/download-v2",
+                                     {"token": token}, TG_DID, timeout=60)
+            except Exception:
+                continue
+            with resp:
+                ct = resp.headers.get("Content-Type") or ""
+                if "json" in ct:
+                    continue
+                self.send_response(resp.status)
+                self.send_header("Content-Type", ct or ctype)
+                clen = resp.headers.get("Content-Length")
+                if clen:
+                    self.send_header("Content-Length", clen)
+                if attach:
+                    self.send_header(
+                        "Content-Disposition",
+                        'attachment; filename="' + fname + '"')
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.end_headers()
+                while True:
+                    try:
+                        chunk = resp.read(CHUNK)
+                    except Exception:
+                        break
+                    if not chunk:
+                        break
+                    try:
+                        self.wfile.write(chunk)
+                    except (BrokenPipeError, ConnectionResetError):
+                        break
+                return
+        return self._send(502, {"error": "Media unavailable"})
+
+    # ---------- Spotify source (spotsaver flow) ----------
+    def _spot_call(self, method, path, payload=None, params=None):
+        u = SPOT_API + path
+        if params:
+            u += "?" + urllib.parse.urlencode(params)
+        data = (json.dumps(payload).encode()
+                if payload is not None else None)
+        req = urllib.request.Request(
+            u, data=data, method=method,
+            headers={"Content-Type": "application/json",
+                     "Accept": "application/json",
+                     "User-Agent": "Mozilla/5.0 (HamzaEditz)"})
+        try:
+            with urllib.request.urlopen(req, timeout=50) as r:
+                return json.loads(r.read().decode("utf-8", "ignore"))
+        except urllib.error.HTTPError as e:
+            try:
+                return json.loads(e.read().decode("utf-8", "ignore"))
+            except Exception:
+                return None
+        except Exception:
+            return None
+
+    def _spot_meta(self, url):
+        data = self._spot_call("GET", "spotify/", params={"url": url})
+        items = data.get("items") if isinstance(data, dict) else None
+        if isinstance(items, list) and items \
+                and isinstance(items[0], dict):
+            return items[0]
+        return None
+
+    def _dl_spotify(self, url):
+        """Primary Spotify source: track metadata now; the MP3 itself
+        is resolved by _mode_spotdl at click time because the tunnel
+        links expire within minutes."""
+        if "/track/" not in url:
+            return None
+        item = self._spot_meta(url)
+        if not item:
+            return None
+        link = ("/api/tools?mode=spotdl&url="
+                + urllib.parse.quote(url, safe=""))
+        return {"success": True, "platform": "Spotify",
+                "title": str(item.get("title")
+                             or "Spotify track").strip(),
+                "author": str(item.get("artist") or "").strip(),
+                "duration": item.get("duration") or 0,
+                "cover": self._dl_media(item.get("thumbnail")) or "",
+                "downloads": [{"label": "MP3 Audio", "kind": "audio",
+                               "url": link}],
+                "photos": []}
+
+    def _mode_spotdl(self, qs):
+        """Spotify MP3 relay: metadata -> candidate id -> tunnel URL,
+        then the file streams back as an attachment."""
+        url = (qs.get("url") or [""])[0].strip()[:2000]
+        item = self._spot_meta(url)
+        if not item:
+            return self._send(404, {"error": "Media unavailable"})
+        title = str(item.get("title") or "").strip()
+        artist = str(item.get("artist") or "").strip()
+        got = self._spot_call("POST", "get-id/",
+                              {"title": title, "artist": artist})
+        vid = got.get("videoId") if isinstance(got, dict) else None
+        if not vid:
+            return self._send(502, {"error": "Media unavailable"})
+        out = self._spot_call("POST", "download/", {
+            "videoId": vid, "candidateIds": [], "format": "mp3",
+            "title": title, "licenseKey": None})
+        dl = None
+        if isinstance(out, dict):
+            dl = (out.get("downloadUrl") or out.get("mediaUrl")
+                  or out.get("url") or out.get("dlink"))
+        if not dl:
+            return self._send(502, {"error": "Media unavailable"})
+        name = (title + (" - " + artist if artist else "")).strip() \
+            or "spotify-track"
+        name = "".join(c for c in name
+                       if c.isalnum() or c in " ._-")[:90].strip() \
+            or "spotify-track"
+        return self._relay(dl, dl_name=name + ".mp3")
+
     def _mode_dl(self, qs):
         """Unified downloader for downloader.html: ONE endpoint for
         every network. The platform is detected from the link and its
@@ -770,6 +1118,14 @@ class handler(BaseHTTPRequestHandler):
                 lambda: self._dl_alldl(url, plat)],
             "pinterest": [
                 lambda: self._dl_hub(url, "/api/download/pinterest", plat),
+                lambda: self._dl_alldl(url, plat)],
+            "telegram": [
+                lambda: self._dl_telegram(url),
+                lambda: self._dl_alldl(url, plat),
+                lambda: self._dl_hub(url, "/api/download", plat)],
+            "spotify": [
+                lambda: self._dl_spotify(url),
+                lambda: self._dl_hub(url, "/api/spotify", plat),
                 lambda: self._dl_alldl(url, plat)],
         }
         chain = chains.get(key) or [

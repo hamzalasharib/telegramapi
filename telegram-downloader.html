@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telegram Downloader — HamzaEditz</title>
+<meta name="description" content="Telegram Downloader by HamzaEditz — save photos, videos and files from public Telegram posts (t.me links) in your browser. Free, no account, no app needed.">
+<link rel="stylesheet" href="hamza-ui.css?v=7">
+<style>
+  :root{--vio:#6D28D9;--vio2:#7C3AED;--vio-d:#5B21B6;--ink:#1C1930;--mut:#5E5A75;--line:#E9E7F2;--line2:#D9D5E8;--chip:#F1EAFB;--bg:#F6F6F9;--green:#149A5B}
+  .wrap{max-width:680px;margin:0 auto;padding:0 20px 60px}
+
+  /* ---------- Top bar ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 0 4px}
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink)}
+  .brand .mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--vio2),var(--vio) 60%,var(--vio-d));display:grid;place-items:center;box-shadow:0 8px 18px rgba(109,40,217,.28);flex:none}
+  .brand .mark svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .brand .bname{font-family:Sora,sans-serif;font-weight:800;font-size:17px;line-height:1.15;color:var(--ink)}
+  .brand .bname small{display:block;font-family:Manrope,sans-serif;font-weight:600;font-size:11.5px;color:var(--mut);letter-spacing:.02em}
+  .tactions{display:flex;gap:8px;align-items:center}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-size:13.5px;font-weight:700;color:var(--ink);text-decoration:none;box-shadow:0 1px 2px rgba(23,16,45,.04)}
+  .pill svg{width:16px;height:16px;fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .pill.icon{padding:9px 11px}
+  a.pill:hover{border-color:var(--line2)}
+
+  /* ---------- Hero ---------- */
+  .hero{text-align:center;padding:30px 0 0}
+  .badge{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 15px;font-size:12.5px;font-weight:700;color:var(--mut);box-shadow:0 1px 2px rgba(23,16,45,.04)}
+  .badge i{width:7px;height:7px;border-radius:50%;background:var(--vio2);flex:none}
+  .hero h1{font-size:2.55rem;line-height:1.12;margin:20px 0 12px;letter-spacing:-.01em}
+  .hero h1 em{font-style:italic;color:var(--vio)}
+  .hero .sub{color:var(--mut);font-size:1.05rem;line-height:1.55;margin:0 auto;max-width:460px}
+
+  /* ---------- Paste card ---------- */
+  .pcard{margin-top:28px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:18px;box-shadow:0 1px 2px rgba(23,16,45,.04),0 16px 40px rgba(23,16,45,.08)}
+  .inwrap{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:16px;background:#fff;padding:6px 6px 6px 8px}
+  .inwrap:focus-within{border-color:var(--vio);box-shadow:0 0 0 3px rgba(109,40,217,.18)}
+  .inwrap .gic{width:38px;height:38px;border-radius:50%;background:var(--chip);display:grid;place-items:center;flex:none}
+  .inwrap .gic svg{width:18px;height:18px;fill:none;stroke:var(--vio);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  html:not(.hz-app) body .inwrap input{flex:1;border:0!important;box-shadow:none!important;background:none!important;padding:11px 0;font:inherit;font-size:15.5px;color:var(--ink);min-width:0;min-height:0!important}
+  .inwrap input:focus{box-shadow:none!important;outline:none}
+  .inwrap input::placeholder{color:#8A84A6}
+  .paste{flex:none;border:0;background:var(--chip);color:var(--vio);font:inherit;font-size:13px;font-weight:700;border-radius:10px;padding:9px 13px;cursor:pointer}
+  .paste:hover{background:#E7DBFA}
+  .go{width:100%;margin-top:14px;padding:16px;border:0;border-radius:16px;background:linear-gradient(135deg,var(--vio2),var(--vio) 55%,var(--vio-d));color:#fff;font:inherit;font-size:16.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 10px 24px rgba(109,40,217,.30)}
+  .go svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .go:hover{filter:brightness(1.06)}
+  .go:disabled{opacity:.75;cursor:wait}
+  .spin{width:19px;height:19px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;flex:none}
+  .spin.dark{border-color:rgba(109,40,217,.25);border-top-color:var(--vio)}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .helper{text-align:center;color:var(--mut);font-size:13.5px;margin:16px auto 0;max-width:440px;line-height:1.5}
+
+  /* ---------- Result ---------- */
+  .result{display:none;margin-top:22px}
+  .rcard{background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 1px 2px rgba(23,16,45,.04),0 16px 40px rgba(23,16,45,.08)}
+  .thumb{position:relative;background:#14101F;line-height:0}
+  .thumb img{width:100%;max-height:380px;object-fit:cover;opacity:.96}
+  .thumb .play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:62px;height:62px;border-radius:50%;background:rgba(20,16,31,.55);display:grid;place-items:center;pointer-events:none}
+  .thumb .play svg{width:26px;height:26px;fill:#fff;margin-left:3px}
+  .pchip{position:absolute;top:12px;left:12px;display:inline-flex;align-items:center;gap:6px;background:rgba(20,16,31,.78);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:6px 11px;line-height:1}
+  .pchip svg{width:12px;height:12px;display:block}
+  .pchip.static{position:static;background:var(--chip);color:var(--vio-d)}
+  .rbody{padding:18px}
+  .rrow{margin-bottom:10px}
+  .rtitle{font-family:Sora,sans-serif;font-weight:700;font-size:16.5px;line-height:1.4;color:var(--ink)}
+  .rmeta{color:var(--mut);font-size:13px;margin-top:4px}
+  .ready{display:flex;align-items:center;gap:8px;margin-top:13px;color:var(--green);font-weight:700;font-size:14px}
+  .ready .ric{width:24px;height:24px;border-radius:50%;background:#E9F9F0;display:grid;place-items:center;flex:none}
+  .ready .ric svg{width:13px;height:13px;fill:none;stroke:var(--green);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  .dbtns{margin-top:15px;display:flex;flex-direction:column;gap:9px}
+  html:not(.hz-app) body a.dbtn{color:var(--vio)}
+  html:not(.hz-app) body a.dbtn.primary{color:#fff}
+  .dbtn{display:flex;align-items:center;justify-content:center;gap:9px;border:1.5px solid var(--line2);background:#fff;color:var(--vio);font-weight:800;font-size:15px;border-radius:14px;padding:13px 16px;text-decoration:none}
+  .dbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .dbtn:hover{border-color:var(--vio)}
+  .dbtn.primary{background:linear-gradient(135deg,var(--vio2),var(--vio) 55%,var(--vio-d));border-color:transparent;color:#fff;box-shadow:0 8px 20px rgba(109,40,217,.28)}
+  .dbtn.primary:hover{filter:brightness(1.07)}
+  .imgs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+  .imgs figure{margin:0}
+  .imgs img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block}
+  html:not(.hz-app) body a.ibtn{color:var(--vio)}
+  .ibtn{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:7px;font-size:12.5px;font-weight:700;color:var(--vio);text-decoration:none;border:1px solid var(--line);border-radius:9px;padding:7px 4px;background:#fff}
+  .ibtn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .loadbox{display:flex;align-items:center;gap:12px;padding:20px;color:var(--mut);font-size:14.5px;font-weight:600}
+  .skl{padding:0 20px 20px}
+  .skl .bar{height:12px;border-radius:6px;background:#EFEAFB;margin-bottom:10px;overflow:hidden;position:relative}
+  .skl .bar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:shim 1.2s infinite;transform:translateX(-100%)}
+  @keyframes shim{to{transform:translateX(100%)}}
+  .skl .bar.w60{width:60%}.skl .bar.w85{width:85%}
+  .rcard.err{display:flex;gap:13px;align-items:flex-start;padding:18px;background:#FDF3F3;border-color:#F3C2C2;box-shadow:none}
+  .rcard.err .eic{flex:none;width:38px;height:38px;border-radius:50%;background:#FBE3E3;display:grid;place-items:center}
+  .rcard.err .eic svg{width:19px;height:19px;fill:none;stroke:#C0392B;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .rcard.err b{font-family:Sora,sans-serif;color:#8C1D1D;font-size:15.5px;display:block}
+  .rcard.err p{margin:3px 0 0;color:#8C1D1D;font-size:14px;line-height:1.5}
+
+  /* ---------- Networks ---------- */
+  .nets{margin-top:38px}
+  .nets h2{font-size:1.3rem;text-align:center;margin:0 0 6px}
+  .nets .nsub{text-align:center;color:var(--mut);font-size:14px;margin:0 auto 18px;max-width:480px;line-height:1.55}
+  .ngrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .ntile{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px 14px;box-shadow:0 1px 2px rgba(23,16,45,.04)}
+  .ntile .nic{width:40px;height:40px;border-radius:12px;background:var(--chip);display:grid;place-items:center;flex:none}
+  .ntile .nic svg{width:20px;height:20px;display:block}
+  .ntile .nic svg.stroke{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  a.ntile{text-decoration:none;color:inherit;cursor:pointer}
+  a.ntile:hover{border-color:var(--vio)}
+  .ntile b{display:block;font-size:14.5px;color:var(--ink);line-height:1.25}
+  .ntile span{font-size:12px;color:var(--mut);line-height:1.35;display:block;margin-top:1px}
+  .honest{margin-top:16px;background:var(--chip);border-radius:14px;padding:13px 16px;color:var(--vio-d);font-size:13.5px;line-height:1.55;text-align:center}
+
+  /* ---------- Steps / footer ---------- */
+  .steps{margin-top:34px}
+  .steps h2{font-size:1.18rem;margin:0 0 12px}
+  .step{display:flex;gap:13px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .step:last-child{border-bottom:0}
+  .step .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--vio);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center}
+  .step b{color:var(--ink);font-size:15px}
+  .step p{margin:2px 0 0;color:var(--mut);font-size:13.5px;line-height:1.5}
+  .fine{text-align:center;color:var(--mut);font-size:12.5px;margin-top:26px;line-height:1.55}
+  .foot{text-align:center;color:var(--mut);font-size:13.5px;margin-top:10px}
+  .foot a{color:var(--vio);font-weight:700;text-decoration:none}
+  @media(max-width:560px){
+    .hero h1{font-size:2rem}
+    .pcard{padding:14px}
+    .imgs{grid-template-columns:repeat(2,1fr)}
+    .brand .bname small{display:none}
+  }
+  @media(min-width:561px){ .ngrid{grid-template-columns:repeat(3,1fr)} }
+</style>
+<style>
+  :root{--vio:#229ED9;--vio2:#37AEE2;--vio-d:#1577A8;--chip:#E3F3FB}
+  .brand .mark{box-shadow:0 8px 18px rgba(34,158,217,.30)}
+  .inwrap:focus-within{box-shadow:0 0 0 3px rgba(34,158,217,.20)}
+  .go{box-shadow:0 10px 24px rgba(34,158,217,.30)}
+  .dbtn.primary{box-shadow:0 8px 20px rgba(34,158,217,.28)}
+  .spin.dark{border-color:rgba(34,158,217,.25);border-top-color:var(--vio)}
+  .skl .bar{background:#E0F1FA}
+</style>
+</head>
+<body>
+<div class="wrap">
+<!-- Telegram Downloader - HamzaEditz · powered by the unified downloader (api/tools.py mode=dl) -->
+
+<header class="topbar">
+  <a class="brand" href="/">
+    <span class="mark"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg></span>
+    <span class="bname">HamzaEditz<small>Telegram Downloader</small></span>
+  </a>
+  <div class="tactions">
+    <span class="pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>EN</span>
+    <a class="pill icon" href="/tools-hub" aria-label="All tools"><svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></a>
+  </div>
+</header>
+
+<section class="hero">
+  <span class="badge"><i></i>No account &middot; Photos, videos &amp; files &middot; Free</span>
+  <h1>The <em>free</em> Telegram downloader</h1>
+  <p class="sub">Download photos, videos and files from public Telegram posts — right in your browser, no app and no account needed.</p>
+</section>
+
+<div class="pcard">
+  <div class="inwrap">
+    <span class="gic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+    <input id="link" type="url" placeholder="Paste a Telegram link — t.me/..." inputmode="url" autocomplete="off" spellcheck="false">
+    <button class="paste" id="pasteBtn" type="button">Paste</button>
+  </div>
+  <button class="go" id="go" type="button"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download</button>
+</div>
+<p class="helper">Public posts only — paste a t.me link to a photo, video or file and save it to your device.</p>
+
+<div class="result" id="result"></div>
+
+<section class="nets">
+  <h2>What you can save</h2>
+  <p class="nsub">Any public Telegram post — from a channel or a group — with a photo, a video or a file attached. Private chats cannot be fetched, and the tool will say so honestly instead of guessing.</p>
+  <div class="ngrid">
+    <div class="ntile"><span class="nic"><svg class="stroke" viewBox="0 0 24 24" stroke="#229ED9"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></span><div><b>Photos</b><span>Full quality, as posted</span></div></div>
+    <div class="ntile"><span class="nic"><svg class="stroke" viewBox="0 0 24 24" stroke="#229ED9"><polygon points="6 3 20 12 6 21 6 3"/></svg></span><div><b>Videos</b><span>Post videos in original quality</span></div></div>
+    <div class="ntile"><span class="nic"><svg class="stroke" viewBox="0 0 24 24" stroke="#229ED9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span><div><b>Files</b><span>Documents, APKs, ZIPs and more</span></div></div>
+  </div>
+  <p class="honest">Need another site instead? The <a href="/downloader" style="color:inherit;font-weight:800">Universal Download</a> handles TikTok, YouTube, Instagram, Facebook, X, Spotify and any public page — one tool for everything.</p>
+</section>
+
+<section class="steps">
+  <h2>How it works</h2>
+  <div class="step"><span class="n">1</span><div><b>Copy the post link</b><p>Open Telegram, open the public post and copy its link — it looks like t.me/channel/123.</p></div></div>
+  <div class="step"><span class="n">2</span><div><b>Paste it here</b><p>Paste the link in the box above and tap Download. The tool finds the photo, video or file for you.</p></div></div>
+  <div class="step"><span class="n">3</span><div><b>Save your file</b><p>Tap the photo, video or file you want — and it saves straight to your device.</p></div></div>
+</section>
+
+<p class="fine">For personal use only. Please respect the creators' rights.</p>
+<p class="foot">Free tool by <b>HamzaEditz</b> &middot; <a href="/tools-hub">Open Tools Hub</a></p>
+
+</div>
+<script>
+const inp = document.getElementById('link');
+const goBtn = document.getElementById('go');
+const out = document.getElementById('result');
+const DL_SVG = '<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+const GO_HTML = goBtn.innerHTML;
+const CHIP_ICONS = {
+  'TikTok': '<svg viewBox="0 0 24 24" fill="#fff"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>',
+  'YouTube': '<svg viewBox="0 0 24 24" fill="#fff"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>',
+  'Instagram': '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><line x1="17.2" y1="6.8" x2="17.21" y2="6.8"/></svg>',
+  'Facebook': '<svg viewBox="0 0 24 24" fill="#fff"><path d="M13.5 21v-8.2h2.76l.41-3.2H13.5V7.55c0-.93.26-1.56 1.58-1.56h1.69V3.14c-.29-.04-1.3-.13-2.46-.13-2.44 0-4.1 1.49-4.1 4.22v2.37H7.44v3.2h2.77V21h3.29z"/></svg>',
+  'Twitter / X': '<svg viewBox="0 0 24 24" fill="#fff"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg>',
+  'Telegram': '<svg viewBox="0 0 24 24" fill="#fff"><path d="M21.9 4.6 18.8 19.3c-.23 1.03-.85 1.28-1.72.8l-4.76-3.51-2.3 2.21c-.25.26-.47.47-.96.47l.35-4.97 9.04-8.17c.39-.35-.09-.54-.61-.2L6.6 13.6 1.72 12.1c-1.06-.33-1.08-1.06.22-1.57l19.1-7.36c.88-.33 1.65.2 1.36 1.43z"/></svg>',
+  'Spotify': '<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm5.1 16.9a.7.7 0 0 1-.97.24c-2.66-1.62-6-1.99-9.94-1.09a.7.7 0 1 1-.32-1.37c4.32-1 7.97-.56 10.99 1.28.33.2.44.64.24.94zm1.32-3.01a.88.88 0 0 1-1.21.3c-3.04-1.87-7.67-2.41-11.26-1.33a.88.88 0 0 1-.51-1.68c4.1-1.25 9.2-.65 12.68 1.5.4.25.53.81.3 1.21zm.11-3.14C14.93 9.64 8.63 9.4 5.12 10.47a1.05 1.05 0 1 1-.61-2.01c4.03-1.22 10.9-.97 15.1 1.55a1.05 1.05 0 0 1-1.08 1.74z"/></svg>'
+};
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]; }); }
+function findLink(t){
+  const m = String(t).match(/https?:\/\/[^\s<>"']+/);
+  return m ? m[0].replace(/[).,;]+$/, '') : '';
+}
+function fmtDur(s){
+  s = parseInt(s, 10) || 0;
+  if (!s) return '';
+  const m = Math.floor(s / 60), r = s % 60;
+  return m + ':' + (r < 10 ? '0' : '') + r;
+}
+function chipIcon(p){ return CHIP_ICONS[p] || ''; }
+function render(d){
+  const hasVideo = (d.downloads || []).some(function(x){ return x.kind === 'video'; });
+  let h = '<div class="rcard">';
+  if (d.cover) {
+    h += '<div class="thumb"><img src="' + esc(d.cover) + '" alt="">'
+       + '<span class="pchip">' + chipIcon(d.platform) + esc(d.platform) + '</span>'
+       + (hasVideo ? '<span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>' : '')
+       + '</div>';
+  }
+  h += '<div class="rbody">';
+  if (!d.cover) h += '<div class="rrow"><span class="pchip static">' + chipIcon(d.platform) + esc(d.platform) + '</span></div>';
+  h += '<div class="rtitle">' + esc(d.title || 'Media') + '</div>';
+  const meta = [d.author || '', d.duration ? fmtDur(d.duration) : ''].filter(Boolean).join(' · ');
+  if (meta) h += '<div class="rmeta">' + esc(meta) + '</div>';
+  h += '<div class="ready"><span class="ric"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span>Ready to save</div>';
+  h += '<div class="dbtns">';
+  (d.downloads || []).forEach(function(x, i){
+    h += '<a class="dbtn' + (i === 0 ? ' primary' : '') + '" href="' + esc(x.url) + '" target="_blank" rel="noopener" download>' + DL_SVG + '<span>' + esc(x.label) + '</span></a>';
+  });
+  h += '</div>';
+  const photos = d.photos || d.images || [];
+  if (photos.length) {
+    h += '<div class="imgs">' + photos.map(function(im){
+      return '<figure><img src="' + esc(im.view) + '" alt="" loading="lazy"><a class="ibtn" href="' + esc(im.url) + '" target="_blank" rel="noopener" download>' + DL_SVG + '<span>' + esc(im.label) + '</span></a></figure>';
+    }).join('') + '</div>';
+  }
+  h += '</div></div>';
+  out.innerHTML = h;
+  out.style.display = 'block';
+}
+function showErr(msg){
+  out.innerHTML = '<div class="rcard err"><span class="eic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span><div><b>Couldn\'t fetch that link</b><p>' + esc(msg || 'No media was found at that link. It may be private or removed - check the link and try again.') + '</p></div></div>';
+  out.style.display = 'block';
+}
+function showLoading(){
+  out.innerHTML = '<div class="rcard"><div class="loadbox"><span class="spin dark"></span>Fetching your media…</div><div class="skl"><div class="bar w85"></div><div class="bar"></div><div class="bar w60"></div></div></div>';
+  out.style.display = 'block';
+}
+function setBusy(b){
+  goBtn.disabled = b;
+  goBtn.innerHTML = b ? '<span class="spin"></span>Downloading...' : GO_HTML;
+}
+async function fetchJson(u){
+  const r = await fetch(u);
+  return r.json();
+}
+async function run(){
+  const link = findLink(inp.value);
+  if (!link) { showErr('Paste a Telegram link in the box first, then tap Download.'); inp.focus(); return; }
+  setBusy(true); showLoading();
+  try {
+    // One unified endpoint for every network: the server detects the
+    // platform and tries its sources in fallback order.
+    const d = await fetchJson('/api/tools?mode=dl&url=' + encodeURIComponent(link));
+    if (!d || d.success === false) showErr(d && d.error ? d.error : '');
+    else render(d);
+  } catch(e) {
+    showErr('Something went wrong while fetching. Please try again.');
+  }
+  setBusy(false);
+}
+goBtn.addEventListener('click', run);
+inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') run(); });
+const pasteBtn = document.getElementById('pasteBtn');
+if (navigator.clipboard && navigator.clipboard.readText) {
+  pasteBtn.addEventListener('click', async function(){
+    try { const t = await navigator.clipboard.readText(); if (t) { inp.value = t; inp.focus(); } } catch(e) { inp.focus(); }
+  });
+} else {
+  pasteBtn.style.display = 'none';
+}
+</script>
+<script src="hamza-ui.js?v=7"></script>
+<script src="hamza-ads.js?v=3"></script>
+</body>
+</html>
