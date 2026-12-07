@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social Media Downloader — HamzaEditz</title>
+<meta name="description" content="The free social media downloader by HamzaEditz. Download videos, reels, MP3 audio and photo posts from TikTok, YouTube, Instagram, Facebook, X and more — no account needed.">
+<link rel="stylesheet" href="hamza-ui.css?v=7">
+<style>
+  :root{--vio:#6D28D9;--vio2:#7C3AED;--vio-d:#5B21B6;--ink:#1C1930;--mut:#5E5A75;--line:#E9E7F2;--line2:#D9D5E8;--chip:#F1EAFB;--bg:#F6F6F9;--green:#149A5B}
+  .wrap{max-width:680px;margin:0 auto;padding:0 20px 60px}
+
+  /* ---------- Top bar ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 0 4px}
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink)}
+  .brand .mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--vio2),var(--vio) 60%,var(--vio-d));display:grid;place-items:center;box-shadow:0 8px 18px rgba(109,40,217,.28);flex:none}
+  .brand .mark svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .brand .bname{font-family:Sora,sans-serif;font-weight:800;font-size:17px;line-height:1.15;color:var(--ink)}
+  .brand .bname small{display:block;font-family:Manrope,sans-serif;font-weight:600;font-size:11.5px;color:var(--mut);letter-spacing:.02em}
+  .tactions{display:flex;gap:8px;align-items:center}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-size:13.5px;font-weight:700;color:var(--ink);text-decoration:none;box-shadow:0 1px 2px rgba(23,16,45,.04)}
+  .pill svg{width:16px;height:16px;fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .pill.icon{padding:9px 11px}
+  a.pill:hover{border-color:var(--line2)}
+
+  /* ---------- Hero ---------- */
+  .hero{text-align:center;padding:30px 0 0}
+  .badge{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 15px;font-size:12.5px;font-weight:700;color:var(--mut);box-shadow:0 1px 2px rgba(23,16,45,.04)}
+  .badge i{width:7px;height:7px;border-radius:50%;background:var(--vio2);flex:none}
+  .hero h1{font-size:2.55rem;line-height:1.12;margin:20px 0 12px;letter-spacing:-.01em}
+  .hero h1 em{font-style:italic;color:var(--vio)}
+  .hero .sub{color:var(--mut);font-size:1.05rem;line-height:1.55;margin:0 auto;max-width:460px}
+
+  /* ---------- Paste card ---------- */
+  .pcard{margin-top:28px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:18px;box-shadow:0 1px 2px rgba(23,16,45,.04),0 16px 40px rgba(23,16,45,.08)}
+  .inwrap{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:16px;background:#fff;padding:6px 6px 6px 8px}
+  .inwrap:focus-within{border-color:var(--vio);box-shadow:0 0 0 3px rgba(109,40,217,.18)}
+  .inwrap .gic{width:38px;height:38px;border-radius:50%;background:var(--chip);display:grid;place-items:center;flex:none}
+  .inwrap .gic svg{width:18px;height:18px;fill:none;stroke:var(--vio);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  html:not(.hz-app) body .inwrap input{flex:1;border:0!important;box-shadow:none!important;background:none!important;padding:11px 0;font:inherit;font-size:15.5px;color:var(--ink);min-width:0;min-height:0!important}
+  .inwrap input:focus{box-shadow:none!important;outline:none}
+  .inwrap input::placeholder{color:#8A84A6}
+  .paste{flex:none;border:0;background:var(--chip);color:var(--vio);font:inherit;font-size:13px;font-weight:700;border-radius:10px;padding:9px 13px;cursor:pointer}
+  .paste:hover{background:#E7DBFA}
+  .go{width:100%;margin-top:14px;padding:16px;border:0;border-radius:16px;background:linear-gradient(135deg,var(--vio2),var(--vio) 55%,var(--vio-d));color:#fff;font:inherit;font-size:16.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 10px 24px rgba(109,40,217,.30)}
+  .go svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .go:hover{filter:brightness(1.06)}
+  .go:disabled{opacity:.75;cursor:wait}
+  .spin{width:19px;height:19px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;flex:none}
+  .spin.dark{border-color:rgba(109,40,217,.25);border-top-color:var(--vio)}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .helper{text-align:center;color:var(--mut);font-size:13.5px;margin:16px auto 0;max-width:440px;line-height:1.5}
+
+  /* ---------- Result ---------- */
+  .result{display:none;margin-top:22px}
+  .rcard{background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 1px 2px rgba(23,16,45,.04),0 16px 40px rgba(23,16,45,.08)}
+  .thumb{position:relative;background:#14101F;line-height:0}
+  .thumb img{width:100%;max-height:380px;object-fit:cover;opacity:.96}
+  .thumb .play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:62px;height:62px;border-radius:50%;background:rgba(20,16,31,.55);display:grid;place-items:center;pointer-events:none}
+  .thumb .play svg{width:26px;height:26px;fill:#fff;margin-left:3px}
+  .pchip{position:absolute;top:12px;left:12px;display:inline-flex;align-items:center;gap:6px;background:rgba(20,16,31,.78);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:6px 11px;line-height:1}
+  .pchip svg{width:12px;height:12px;display:block}
+  .pchip.static{position:static;background:var(--chip);color:var(--vio-d)}
+  .rbody{padding:18px}
+  .rrow{margin-bottom:10px}
+  .rtitle{font-family:Sora,sans-serif;font-weight:700;font-size:16.5px;line-height:1.4;color:var(--ink)}
+  .rmeta{color:var(--mut);font-size:13px;margin-top:4px}
+  .ready{display:flex;align-items:center;gap:8px;margin-top:13px;color:var(--green);font-weight:700;font-size:14px}
+  .ready .ric{width:24px;height:24px;border-radius:50%;background:#E9F9F0;display:grid;place-items:center;flex:none}
+  .ready .ric svg{width:13px;height:13px;fill:none;stroke:var(--green);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  .dbtns{margin-top:15px;display:flex;flex-direction:column;gap:9px}
+  html:not(.hz-app) body a.dbtn{color:var(--vio)}
+  html:not(.hz-app) body a.dbtn.primary{color:#fff}
+  .dbtn{display:flex;align-items:center;justify-content:center;gap:9px;border:1.5px solid var(--line2);background:#fff;color:var(--vio);font-weight:800;font-size:15px;border-radius:14px;padding:13px 16px;text-decoration:none}
+  .dbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .dbtn:hover{border-color:var(--vio)}
+  .dbtn.primary{background:linear-gradient(135deg,var(--vio2),var(--vio) 55%,var(--vio-d));border-color:transparent;color:#fff;box-shadow:0 8px 20px rgba(109,40,217,.28)}
+  .dbtn.primary:hover{filter:brightness(1.07)}
+  .imgs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+  .imgs figure{margin:0}
+  .imgs img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block}
+  html:not(.hz-app) body a.ibtn{color:var(--vio)}
+  .ibtn{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:7px;font-size:12.5px;font-weight:700;color:var(--vio);text-decoration:none;border:1px solid var(--line);border-radius:9px;padding:7px 4px;background:#fff}
+  .ibtn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .loadbox{display:flex;align-items:center;gap:12px;padding:20px;color:var(--mut);font-size:14.5px;font-weight:600}
+  .skl{padding:0 20px 20px}
+  .skl .bar{height:12px;border-radius:6px;background:#EFEAFB;margin-bottom:10px;overflow:hidden;position:relative}
+  .skl .bar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:shim 1.2s infinite;transform:translateX(-100%)}
+  @keyframes shim{to{transform:translateX(100%)}}
+  .skl .bar.w60{width:60%}.skl .bar.w85{width:85%}
+  .rcard.err{display:flex;gap:13px;align-items:flex-start;padding:18px;background:#FDF3F3;border-color:#F3C2C2;box-shadow:none}
+  .rcard.err .eic{flex:none;width:38px;height:38px;border-radius:50%;background:#FBE3E3;display:grid;place-items:center}
+  .rcard.err .eic svg{width:19px;height:19px;fill:none;stroke:#C0392B;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .rcard.err b{font-family:Sora,sans-serif;color:#8C1D1D;font-size:15.5px;display:block}
+  .rcard.err p{margin:3px 0 0;color:#8C1D1D;font-size:14px;line-height:1.5}
+
+  /* ---------- Networks ---------- */
+  .nets{margin-top:38px}
+  .nets h2{font-size:1.3rem;text-align:center;margin:0 0 6px}
+  .nets .nsub{text-align:center;color:var(--mut);font-size:14px;margin:0 auto 18px;max-width:480px;line-height:1.55}
+  .ngrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .ntile{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px 14px;box-shadow:0 1px 2px rgba(23,16,45,.04)}
+  .ntile .nic{width:40px;height:40px;border-radius:12px;background:var(--chip);display:grid;place-items:center;flex:none}
+  .ntile .nic svg{width:20px;height:20px;display:block}
+  .ntile .nic svg.stroke{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .ntile b{display:block;font-size:14.5px;color:var(--ink);line-height:1.25}
+  .ntile span{font-size:12px;color:var(--mut);line-height:1.35;display:block;margin-top:1px}
+  .honest{margin-top:16px;background:var(--chip);border-radius:14px;padding:13px 16px;color:var(--vio-d);font-size:13.5px;line-height:1.55;text-align:center}
+
+  /* ---------- Steps / footer ---------- */
+  .steps{margin-top:34px}
+  .steps h2{font-size:1.18rem;margin:0 0 12px}
+  .step{display:flex;gap:13px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .step:last-child{border-bottom:0}
+  .step .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--vio);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center}
+  .step b{color:var(--ink);font-size:15px}
+  .step p{margin:2px 0 0;color:var(--mut);font-size:13.5px;line-height:1.5}
+  .fine{text-align:center;color:var(--mut);font-size:12.5px;margin-top:26px;line-height:1.55}
+  .foot{text-align:center;color:var(--mut);font-size:13.5px;margin-top:10px}
+  .foot a{color:var(--vio);font-weight:700;text-decoration:none}
+  @media(max-width:560px){
+    .hero h1{font-size:2rem}
+    .pcard{padding:14px}
+    .imgs{grid-template-columns:repeat(2,1fr)}
+    .brand .bname small{display:none}
+  }
+  @media(min-width:561px){ .ngrid{grid-template-columns:repeat(3,1fr)} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="topbar">
+  <a class="brand" href="/">
+    <span class="mark"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+    <span class="bname">HamzaEditz<small>Social Media Downloader</small></span>
+  </a>
+  <div class="tactions">
+    <span class="pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>EN</span>
+    <a class="pill icon" href="/tools-hub" aria-label="All tools"><svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></a>
+  </div>
+</header>
+
+<section class="hero">
+  <span class="badge"><i></i>No account &middot; HD video &middot; MP4, MP3, photos, ZIP</span>
+  <h1>The <em>free</em> social media downloader</h1>
+  <p class="sub">This is a free social media downloader that works in any browser.</p>
+</section>
+
+<div class="pcard">
+  <div class="inwrap">
+    <span class="gic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+    <input id="link" type="url" placeholder="Paste a video link" inputmode="url" autocomplete="off" spellcheck="false">
+    <button class="paste" id="pasteBtn" type="button">Paste</button>
+  </div>
+  <button class="go" id="go" type="button"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download</button>
+</div>
+<p class="helper">Videos, reels, MP3 audio and photo carousels. One public link at a time.</p>
+
+<div class="result" id="result"></div>
+
+<section class="nets">
+  <h2>Thirteen networks, and any public page</h2>
+  <p class="nsub">Download videos from social media in one place. Paste a link and the tool looks for the media the page publishes.</p>
+  <div class="ngrid">
+    <div class="ntile"><span class="nic"><svg viewBox="0 0 24 24" fill="#000000"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></span><div><b>TikTok</b><span>Videos, sounds, photo posts</span></div></div>
+    <div class="ntile"><span class="nic"><svg viewBox="0 0 24 24" fill="#FF0069"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></span><div><b>Instagram</b><span>Reels, posts, carousels</span></div></div>
+    <div class="ntile"><span class="nic"><svg viewBox="0 0 24 24" fill="#000000"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg></span><div><b>Twitter / X</b><span>Videos, GIFs, photos</span></div></div>
+    <div class="ntile"><span class="nic"><svg viewBox="0 0 24 24" fill="#0866FF"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></span><div><b>Facebook</b><span>Public videos and reels</span></div></div>
+    <div class="ntile"><span class="nic"><svg viewBox="0 0 24 24" fill="#FF0000"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></span><div><b>YouTube</b><span>Video and audio, all qualities</span></div></div>
+    <div class="ntile"><span class="nic"><svg viewBox="0 0 24 24" fill="#FF4500"><path d="M12 0C5.373 0 0 5.373 0 12c0 3.314 1.343 6.314 3.515 8.485l-2.286 2.286C.775 23.225 1.097 24 1.738 24H12c6.627 0 12-5.373 12-12S18.627 0 12 0Zm4.388 3.199c1.104 0 1.999.895 1.999 1.999 0 1.105-.895 2-1.999 2-.946 0-1.739-.657-1.947-1.539v.002c-1.147.162-2.032 1.15-2.032 2.341v.007c1.776.067 3.4.567 4.686 1.363.473-.363 1.064-.58 1.707-.58 1.547 0 2.802 1.254 2.802 2.802 0 1.117-.655 2.081-1.601 2.531-.088 3.256-3.637 5.876-7.997 5.876-4.361 0-7.905-2.617-7.998-5.87-.954-.447-1.614-1.415-1.614-2.538 0-1.548 1.255-2.802 2.803-2.802.645 0 1.239.218 1.712.585 1.275-.79 2.881-1.291 4.64-1.365v-.01c0-1.663 1.263-3.034 2.88-3.207.188-.911.993-1.595 1.959-1.595Zm-8.085 8.376c-.784 0-1.459.78-1.506 1.797-.047 1.016.64 1.429 1.426 1.429.786 0 1.371-.369 1.418-1.385.047-1.017-.553-1.841-1.338-1.841Zm7.406 0c-.786 0-1.385.824-1.338 1.841.047 1.017.634 1.385 1.418 1.385.785 0 1.473-.413 1.426-1.429-.046-1.017-.721-1.797-1.506-1.797Zm-3.703 4.013c-.974 0-1.907.048-2.77.135-.147.015-.241.168-.183.305.483 1.154 1.622 1.964 2.953 1.964 1.33 0 2.47-.81 2.953-1.964.057-.137-.037-.29-.184-.305-.863-.087-1.795-.135-2.769-.135Z"/></svg></span><div><b>Reddit</b><span>Public video posts</span></div></div>
+    <div class="ntile"><span class="nic"><svg viewBox="0 0 24 24" fill="#BD081C"><path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.401.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987C23.97 5.39 18.592.026 11.985.026L12.017 0z"/></svg></span><div><b>Pinterest</b><span>Pin videos and images</span></div></div>
+    <div class="ntile"><span class="nic"><svg class="stroke" viewBox="0 0 24 24" stroke="#1C1930"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/></svg></span><div><b>Threads</b><span>Videos and photos</span></div></div>
+    <div class="ntile"><span class="nic" style="background:#FFFC00"><svg viewBox="0 0 24 24" fill="#000000"><path d="M12.206.793c.99 0 4.347.276 5.93 3.821.529 1.193.403 3.219.299 4.847l-.003.06c-.012.18-.022.345-.03.51.075.045.203.09.401.09.3-.016.659-.12 1.033-.301.165-.088.344-.104.464-.104.182 0 .359.029.509.09.45.149.734.479.734.838.015.449-.39.839-1.213 1.168-.089.029-.209.075-.344.119-.45.135-1.139.36-1.333.81-.09.224-.061.524.12.868l.015.015c.06.136 1.526 3.475 4.791 4.014.255.044.435.27.42.509 0 .075-.015.149-.045.225-.24.569-1.273.988-3.146 1.271-.059.091-.12.375-.164.57-.029.179-.074.36-.134.553-.076.271-.27.405-.555.405h-.03c-.135 0-.313-.031-.538-.074-.36-.075-.765-.135-1.273-.135-.3 0-.599.015-.913.074-.6.104-1.123.464-1.723.884-.853.599-1.826 1.288-3.294 1.288-.06 0-.119-.015-.18-.015h-.149c-1.468 0-2.427-.675-3.279-1.288-.599-.42-1.107-.779-1.707-.884-.314-.045-.629-.074-.928-.074-.54 0-.958.089-1.272.149-.211.043-.391.074-.54.074-.374 0-.523-.224-.583-.42-.061-.192-.09-.389-.135-.567-.046-.181-.105-.494-.166-.57-1.918-.222-2.95-.642-3.189-1.226-.031-.063-.052-.15-.055-.225-.015-.243.165-.465.42-.509 3.264-.54 4.73-3.879 4.791-4.02l.016-.029c.18-.345.224-.645.119-.869-.195-.434-.884-.658-1.332-.809-.121-.029-.24-.074-.346-.119-1.107-.435-1.257-.93-1.197-1.273.09-.479.674-.793 1.168-.793.146 0 .27.029.383.074.42.194.789.3 1.104.3.234 0 .384-.06.465-.105l-.046-.569c-.098-1.626-.225-3.651.307-4.837C7.392 1.077 10.739.807 11.727.807l.419-.015h.06z"/></svg></span><div><b>Snapchat</b><span>Public Spotlight</span></div></div>
+    <div class="ntile"><span class="nic"><svg viewBox="0 0 24 24" fill="#9146FF"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg></span><div><b>Twitch</b><span>Clips</span></div></div>
+    <div class="ntile"><span class="nic"><svg viewBox="0 0 24 24" fill="#1AB7EA"><path d="M23.9765 6.4168c-.105 2.338-1.739 5.5429-4.894 9.6088-3.2679 4.247-6.0258 6.3699-8.2898 6.3699-1.409 0-2.578-1.294-3.553-3.881l-1.9179-7.1138c-.719-2.584-1.488-3.878-2.312-3.878-.179 0-.806.378-1.8809 1.132l-1.129-1.457a315.06 315.06 0 003.501-3.1279c1.579-1.368 2.765-2.085 3.5539-2.159 1.867-.18 3.016 1.1 3.447 3.838.465 2.953.789 4.789.971 5.5069.5389 2.45 1.1309 3.674 1.7759 3.674.502 0 1.256-.796 2.265-2.385 1.004-1.589 1.54-2.797 1.612-3.628.144-1.371-.395-2.061-1.614-2.061-.574 0-1.167.121-1.777.391 1.186-3.8679 3.434-5.7568 6.7619-5.6368 2.4729.06 3.6279 1.664 3.4929 4.7969z"/></svg></span><div><b>Vimeo</b><span>Public videos</span></div></div>
+    <div class="ntile"><span class="nic"><svg viewBox="0 0 24 24" fill="#0A0A0A"><path d="M21.823 7.327a11.928 11.928 0 0 0-2.606-3.814 12.126 12.126 0 0 0-3.866-2.57A12.246 12.246 0 0 0 10.617 0H1.831a.602.602 0 0 0-.609.603v3.764c0 .162.064.312.179.426l4.164 4.123a.612.612 0 0 0 .439.177h4.56c.806 0 1.56.313 2.125.88.557.559.856 1.296.843 2.075-.029 1.571-1.343 2.849-2.931 2.849h-6.74a.613.613 0 0 0-.432.176.619.619 0 0 0-.178.427v3.764c0 .162.063.312.178.427l4.139 4.099a.647.647 0 0 0 .476.21h2.572a12.276 12.276 0 0 0 4.733-.945 12.145 12.145 0 0 0 3.866-2.571 11.959 11.959 0 0 0 2.607-3.813c.633-1.479.956-3.051.956-4.67 0-1.619-.321-3.19-.956-4.669l.001-.005ZM2.441 4.118V1.982l2.945 2.755.001 2.297-2.946-2.916Zm4.975 17.813-2.945-2.917v-2.137l2.945 2.755v2.299Zm-2.004-5.832h5.19c2.248 0 4.107-1.807 4.147-4.03a4.027 4.027 0 0 0-1.192-2.937 4.203 4.203 0 0 0-2.996-1.239H6.606V5.216h3.996c1.831 0 3.553.706 4.849 1.986a6.724 6.724 0 0 1-.152 9.736 6.875 6.875 0 0 1-4.697 1.84H8.275L5.412 16.1v-.001Zm15.289.1a10.753 10.753 0 0 1-2.345 3.431 10.91 10.91 0 0 1-3.48 2.314 11.018 11.018 0 0 1-4.26.847H8.633v-2.814h1.916c2.145 0 4.161-.802 5.675-2.254a7.88 7.88 0 0 0 2.451-5.728c0-2.177-.87-4.21-2.451-5.728-1.514-1.454-3.528-2.254-5.675-2.254h-4.16L3.383 1.202h7.234c1.479 0 2.911.285 4.259.847a10.957 10.957 0 0 1 3.48 2.313 10.769 10.769 0 0 1 2.345 3.432.571 1.33.86 2.743.86 4.202 0 1.46-.289 2.873-.86 4.203Z"/></svg></span><div><b>Dailymotion</b><span>Public videos</span></div></div>
+    <div class="ntile"><span class="nic"><svg class="stroke" viewBox="0 0 24 24" stroke="#229ED9"><line x1="22" y1="2" x2="11" y2="13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg></span><div><b>Telegram</b><span>Public channel posts</span></div></div>
+    <div class="ntile"><span class="nic"><svg class="stroke" viewBox="0 0 24 24" stroke="#6D28D9"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><div><b>Any public page</b><span>Paste any link</span></div></div>
+  </div>
+  <p class="honest">TikTok, YouTube, Instagram, Facebook and X give the best results. For the other networks this tool looks for the media the page publishes and checks it is real media — if a post is private or removed, it will say so instead of guessing.</p>
+</section>
+
+<section class="steps">
+  <h2>How it works</h2>
+  <div class="step"><span class="n">1</span><div><b>Copy the link</b><p>Open the app, tap Share on the video, reel or post and copy its link.</p></div></div>
+  <div class="step"><span class="n">2</span><div><b>Paste it here</b><p>Paste the link in the box above and tap Download. The tool finds the video, audio or photos for you.</p></div></div>
+  <div class="step"><span class="n">3</span><div><b>Save your file</b><p>Tap the format you want — HD video, SD video, MP3 or photos — and it saves to your device.</p></div></div>
+</section>
+
+<p class="fine">For personal use only. Please respect the creators' rights.</p>
+<p class="foot">Free tool by <b>HamzaEditz</b> &middot; <a href="/tools-hub">Open Tools Hub</a></p>
+
+</div>
+<script>
+const inp = document.getElementById('link');
+const goBtn = document.getElementById('go');
+const out = document.getElementById('result');
+const DL_SVG = '<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+const GO_HTML = goBtn.innerHTML;
+const CHIP_ICONS = {
+  'TikTok': '<svg viewBox="0 0 24 24" fill="#fff"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>',
+  'YouTube': '<svg viewBox="0 0 24 24" fill="#fff"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>',
+  'Instagram': '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><line x1="17.2" y1="6.8" x2="17.21" y2="6.8"/></svg>',
+  'Facebook': '<svg viewBox="0 0 24 24" fill="#fff"><path d="M13.5 21v-8.2h2.76l.41-3.2H13.5V7.55c0-.93.26-1.56 1.58-1.56h1.69V3.14c-.29-.04-1.3-.13-2.46-.13-2.44 0-4.1 1.49-4.1 4.22v2.37H7.44v3.2h2.77V21h3.29z"/></svg>',
+  'Twitter / X': '<svg viewBox="0 0 24 24" fill="#fff"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg>'
+};
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]; }); }
+function hostOf(u){ try { return new URL(u).hostname.toLowerCase(); } catch(e){ return ''; } }
+function findLink(t){
+  const m = String(t).match(/https?:\/\/[^\s<>"']+/);
+  return m ? m[0].replace(/[).,;]+$/, '') : '';
+}
+function fmtDur(s){
+  s = parseInt(s, 10) || 0;
+  if (!s) return '';
+  const m = Math.floor(s / 60), r = s % 60;
+  return m + ':' + (r < 10 ? '0' : '') + r;
+}
+function platName(h){
+  if (/(^|\.)reddit\.com$/.test(h)) return 'Reddit';
+  if (/(^|\.)pinterest\.com$/.test(h) || h === 'pin.it') return 'Pinterest';
+  if (/(^|\.)vimeo\.com$/.test(h)) return 'Vimeo';
+  if (/(^|\.)dailymotion\.com$/.test(h) || h === 'dai.ly') return 'Dailymotion';
+  if (/(^|\.)twitch\.tv$/.test(h)) return 'Twitch';
+  if (/(^|\.)snapchat\.com$/.test(h)) return 'Snapchat';
+  if (/(^|\.)threads\.net$/.test(h) || /(^|\.)threads\.com$/.test(h)) return 'Threads';
+  if (h === 't.me' || /(^|\.)telegram\.me$/.test(h)) return 'Telegram';
+  return 'Web';
+}
+function cleanLabel(q){
+  const s = String(q || '').replace(/[^A-Za-z0-9 ()·.\-+]/g, ' ').replace(/\s+/g, ' ').trim();
+  return s || 'Video';
+}
+function normYt(j){
+  if (!j || !j.success) return { success: false, error: (j && j.error) || '' };
+  const downloads = (j.formats || []).filter(function(f){ return f.download; }).map(function(f){
+    return { label: String(f.label || 'Video') + (f.size ? ' · ' + f.size : ''),
+             kind: /audio/i.test(f.kind || '') ? 'audio' : 'video', url: f.download };
+  });
+  if (!downloads.length) return { success: false, error: '' };
+  return { success: true, platform: 'YouTube', title: 'YouTube video', author: '', cover: '', downloads: downloads, images: [] };
+}
+function normAll(j, plat){
+  if (!j || !j.success) return { success: false, error: (j && j.message) || '' };
+  const downloads = (j.formats || []).map(function(f){
+    return { label: cleanLabel(f.quality), kind: f.type === 'audio' ? 'audio' : 'video', url: f.dl };
+  }).filter(function(x){ return x.url; });
+  if (!downloads.length) return { success: false, error: '' };
+  return { success: true, platform: plat, title: String(j.title || 'Media'), author: '', cover: '', downloads: downloads, images: [] };
+}
+function chipIcon(p){ return CHIP_ICONS[p] || ''; }
+function render(d){
+  const hasVideo = (d.downloads || []).some(function(x){ return x.kind === 'video'; });
+  let h = '<div class="rcard">';
+  if (d.cover) {
+    h += '<div class="thumb"><img src="' + esc(d.cover) + '" alt="">'
+       + '<span class="pchip">' + chipIcon(d.platform) + esc(d.platform) + '</span>'
+       + (hasVideo ? '<span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>' : '')
+       + '</div>';
+  }
+  h += '<div class="rbody">';
+  if (!d.cover) h += '<div class="rrow"><span class="pchip static">' + chipIcon(d.platform) + esc(d.platform) + '</span></div>';
+  h += '<div class="rtitle">' + esc(d.title || 'Media') + '</div>';
+  const meta = [d.author || '', d.duration ? fmtDur(d.duration) : ''].filter(Boolean).join(' · ');
+  if (meta) h += '<div class="rmeta">' + esc(meta) + '</div>';
+  h += '<div class="ready"><span class="ric"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span>Ready to save</div>';
+  h += '<div class="dbtns">';
+  (d.downloads || []).forEach(function(x, i){
+    h += '<a class="dbtn' + (i === 0 ? ' primary' : '') + '" href="' + esc(x.url) + '" target="_blank" rel="noopener" download>' + DL_SVG + '<span>' + esc(x.label) + '</span></a>';
+  });
+  h += '</div>';
+  if (d.images && d.images.length) {
+    h += '<div class="imgs">' + d.images.map(function(im){
+      return '<figure><img src="' + esc(im.view) + '" alt="" loading="lazy"><a class="ibtn" href="' + esc(im.url) + '" target="_blank" rel="noopener" download>' + DL_SVG + '<span>' + esc(im.label) + '</span></a></figure>';
+    }).join('') + '</div>';
+  }
+  h += '</div></div>';
+  out.innerHTML = h;
+  out.style.display = 'block';
+}
+function showErr(msg){
+  out.innerHTML = '<div class="rcard err"><span class="eic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span><div><b>Couldn\'t fetch that link</b><p>' + esc(msg || 'No media was found at that link. It may be private or removed - check the link and try again.') + '</p></div></div>';
+  out.style.display = 'block';
+}
+function showLoading(){
+  out.innerHTML = '<div class="rcard"><div class="loadbox"><span class="spin dark"></span>Fetching your media…</div><div class="skl"><div class="bar w85"></div><div class="bar"></div><div class="bar w60"></div></div></div>';
+  out.style.display = 'block';
+}
+function setBusy(b){
+  goBtn.disabled = b;
+  goBtn.innerHTML = b ? '<span class="spin"></span>Downloading...' : GO_HTML;
+}
+async function fetchJson(u){
+  const r = await fetch(u);
+  return r.json();
+}
+async function run(){
+  const link = findLink(inp.value);
+  if (!link) { showErr('Paste a video link in the box first, then tap Download.'); inp.focus(); return; }
+  setBusy(true); showLoading();
+  const h = hostOf(link);
+  try {
+    let d;
+    if (/(^|\.)tiktok\.com$/.test(h)) {
+      d = await fetchJson('/api/tiktok?mode=dl&url=' + encodeURIComponent(link));
+    } else if (/(^|\.)youtube\.com$/.test(h) || /(^|\.)youtu\.be$/.test(h)) {
+      d = normYt(await fetchJson('/api/youtube?url=' + encodeURIComponent(link)));
+    } else if (/(^|\.)facebook\.com$/.test(h) || h === 'fb.watch' || /(^|\.)instagram\.com$/.test(h) || /(^|\.)twitter\.com$/.test(h) || /(^|\.)x\.com$/.test(h)) {
+      d = await fetchJson('/api/tools?mode=dl&url=' + encodeURIComponent(link));
+    } else {
+      d = normAll(await fetchJson('/api/tools?action=alldl&url=' + encodeURIComponent(link)), platName(h));
+    }
+    if (!d || d.success === false) showErr(d && d.error ? d.error : '');
+    else render(d);
+  } catch(e) {
+    showErr('Something went wrong while fetching. Please try again.');
+  }
+  setBusy(false);
+}
+goBtn.addEventListener('click', run);
+inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') run(); });
+const pasteBtn = document.getElementById('pasteBtn');
+if (navigator.clipboard && navigator.clipboard.readText) {
+  pasteBtn.addEventListener('click', async function(){
+    try { const t = await navigator.clipboard.readText(); if (t) { inp.value = t; inp.focus(); } } catch(e) { inp.focus(); }
+  });
+} else {
+  pasteBtn.style.display = 'none';
+}
+</script>
+<script src="hamza-ui.js?v=7"></script>
+<script src="hamza-ads.js?v=3"></script>
+</body>
+</html>

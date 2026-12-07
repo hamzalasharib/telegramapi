@@ -80,7 +80,7 @@ AI_MODELS = ("llama3.2:latest", "llava:7b", "llava:latest")
 EARN_BASE = "https://bestvideo.shop"
 EARN_TOKEN = "iQwIg9vxlAqBXd2XHQeMyMdxhgulZiZaHACpwHlm"
 MEDIA_HOST_SUFFIXES = ("cdninstagram.com", "fbcdn.net", "snapdownloader.com",
-                       "instagram.com")
+                       "instagram.com", "twimg.com", "pinimg.com")
 
 
 def _fetch(url, headers=None, timeout=30, data=None, method=None):
@@ -349,6 +349,8 @@ class handler(BaseHTTPRequestHandler):
         try:
             if mode == "media":
                 return self._mode_media(qs)
+            if mode == "dl":
+                return self._mode_dl(qs)
             if mode == "tts":
                 return self._mode_tts(qs)
             if mode in ("knight", "hub"):
@@ -409,7 +411,163 @@ class handler(BaseHTTPRequestHandler):
         parts = urllib.parse.urlparse(u)
         if parts.scheme != "https" or not _media_host_ok(parts.hostname):
             return self._send(400, {"error": "Bad request"})
-        return self._relay(u)
+        dl_name = None
+        if (qs.get("dl") or [""])[0] == "1":
+            raw = (qs.get("name") or [""])[0]
+            dl_name = "".join(c for c in raw
+                              if c.isalnum() or c in "._-")[:80] or "download"
+        return self._relay(u, dl_name=dl_name)
+
+    # ---------- unified downloader (mode=dl) ----------
+    def _dl_clean_url(self, u, name=None):
+        """Map one upstream media URL to a same-site relay URL, or
+        return None when it cannot be proxied - a raw upstream URL
+        must never reach the page."""
+        if not u or not isinstance(u, str):
+            return None
+        if u.startswith("/api/"):
+            return u
+        try:
+            parts = urllib.parse.urlparse(u)
+        except Exception:
+            return None
+        host = (parts.hostname or "").lower()
+        if host.endswith("knightbotapi.stream") and "/files/" in parts.path:
+            return "/api/tools?mode=hub&path=" + parts.path
+        if u.startswith("/files/"):
+            return "/api/tools?mode=hub&path=" + u
+        if parts.scheme == "https" and _media_host_ok(host):
+            out = _media_url(u)
+            if name:
+                out += "&dl=1&name=" + urllib.parse.quote(name)
+            return out
+        return None
+
+    def _mode_dl(self, qs):
+        """Clean contract for downloader.html (Facebook / Instagram /
+        Twitter-X): calls the hub downloader server-side and returns
+        normalized fields only - title, cover and labelled download
+        links, all on this site's own relay URLs. Upstream payloads,
+        hosts and error text never reach the page."""
+        fail = {"success": False,
+                "error": "We could not fetch that link. It may be "
+                         "private or removed - check the link and "
+                         "try again."}
+        url = (qs.get("url") or [""])[0].strip()[:2000]
+        if not url.startswith(("http://", "https://")):
+            return self._send(200, {"success": False,
+                                    "error": "Please paste a valid link."})
+        try:
+            host = (urllib.parse.urlparse(url).hostname or "").lower()
+        except Exception:
+            host = ""
+        nets = ((("facebook.com", "fb.watch", "fb.com"),
+                 "/api/download/facebook", "Facebook"),
+                (("instagram.com",),
+                 "/api/download/instagram", "Instagram"),
+                (("twitter.com", "x.com"),
+                 "/api/download/twitter", "Twitter / X"))
+        path = plat = None
+        for hosts, pth, name in nets:
+            if any(host == h or host.endswith("." + h) for h in hosts):
+                path, plat = pth, name
+                break
+        if not path:
+            return self._send(200, {"success": False,
+                                    "error": "That network is not "
+                                             "supported by this tool."})
+        try:
+            api = (KNIGHT_UP + path + "?" + urllib.parse.urlencode(
+                {"apikey": KNIGHT_KEY, "url": url}))
+            with _fetch(api, timeout=50) as r:
+                data = json.loads(r.read().decode("utf-8", "ignore"))
+        except Exception:
+            return self._send(200, fail)
+        res = data.get("result") if isinstance(data, dict) else None
+        if not isinstance(res, dict) or not data.get("success"):
+            return self._send(200, fail)
+        slug = plat.split()[0].lower()
+        title = str(res.get("title") or (plat + " media")).strip()
+        cover = self._dl_clean_url(res.get("thumbnail")) or ""
+        downloads, images, seen = [], [], set()
+
+        def add_image(raw):
+            if not raw or not isinstance(raw, str) or raw in seen:
+                return
+            seen.add(raw)
+            view = self._dl_clean_url(raw)
+            save = self._dl_clean_url(
+                raw, "%s-photo-%d.jpg" % (slug, len(images) + 1))
+            if view and save:
+                images.append({"label": "Photo %d" % (len(images) + 1),
+                               "view": view, "url": save})
+
+        def add_dl(raw, label, kind):
+            if not raw or not isinstance(raw, str) or raw in seen:
+                return
+            seen.add(raw)
+            name = None
+            if kind == "audio":
+                name = slug + "-audio.mp3"
+            elif kind == "video":
+                name = slug + "-video.mp4"
+            clean = self._dl_clean_url(raw, name)
+            if clean:
+                downloads.append({"label": label, "kind": kind,
+                                  "url": clean})
+
+        media = res.get("media")
+        if isinstance(media, list):
+            for m in media:
+                if not isinstance(m, dict):
+                    continue
+                t = str(m.get("type") or "").lower()
+                raw = m.get("download") or m.get("dl_url") or m.get("url")
+                if t == "image":
+                    add_image(raw)
+                elif t == "audio":
+                    add_dl(raw, "Audio", "audio")
+                else:
+                    add_dl(raw, "Video", "video")
+        rtype = str(res.get("type") or "").lower()
+        main = res.get("download") or res.get("dl_url") or res.get("dl")
+        if rtype == "image":
+            add_image(main)
+        elif main:
+            add_dl(main, "Audio" if rtype == "audio" else "Video",
+                   "audio" if rtype == "audio" else "video")
+        vids = res.get("videos")
+        if isinstance(vids, list):
+            for v in vids:
+                if isinstance(v, str):
+                    add_dl(v, "Video", "video")
+                elif isinstance(v, dict):
+                    add_dl(v.get("url") or v.get("download"),
+                           "Video", "video")
+        imgs = res.get("images")
+        if isinstance(imgs, list):
+            for im in imgs:
+                if isinstance(im, str):
+                    add_image(im)
+                elif isinstance(im, dict):
+                    add_image(im.get("url") or im.get("download"))
+        if not downloads and not images:
+            return self._send(200, fail)
+        # Number duplicate labels (Video -> Video 1, Video 2, ...)
+        counts = {}
+        for dwn in downloads:
+            counts[dwn["label"]] = counts.get(dwn["label"], 0) + 1
+        if any(n > 1 for n in counts.values()):
+            idx = {}
+            for dwn in downloads:
+                if counts[dwn["label"]] > 1:
+                    idx[dwn["label"]] = idx.get(dwn["label"], 0) + 1
+                    dwn["label"] = "%s %d" % (dwn["label"],
+                                              idx[dwn["label"]])
+        return self._send(200, {"success": True, "platform": plat,
+                                "title": title, "cover": cover,
+                                "downloads": downloads,
+                                "images": images})
 
 
     def _action_vehicle(self, qs):

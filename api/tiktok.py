@@ -10,6 +10,10 @@ neutral: {code: -1, msg: "Service unavailable"}.
 
 GET /api/tiktok?mode=media&u=<base64url> relays one allowlisted media
 file, honouring the browser's Range header (video preview/download).
+
+GET /api/tiktok?mode=dl&url=<tiktok url> is the clean contract for
+downloader.html: normalized fields only (title/author/cover plus
+labelled download links), every media URL already on the local relay.
 """
 import base64, json, urllib.request, urllib.parse, urllib.error
 from http.server import BaseHTTPRequestHandler
@@ -81,6 +85,8 @@ class handler(BaseHTTPRequestHandler):
             # below stays locked.
             return self._mode_media(qs)
         if _hz_blocked(self): return
+        if mode == "dl":
+            return self._mode_dl(qs)
         url = (qs.get("url") or [""])[0].strip()
         if not url:
             return self._send({"code": -1, "msg": "Missing url parameter"})
@@ -148,6 +154,85 @@ class handler(BaseHTTPRequestHandler):
                     self.wfile.write(chunk)
                 except (BrokenPipeError, ConnectionResetError):
                     break
+
+    def _mode_dl(self, qs):
+        """Clean contract for the downloader page: normalized fields
+        only, every media URL already rewritten to the local relay
+        (with download params on the save links) — the raw upstream
+        payload and its hosts never reach the page."""
+        fail = ("We could not fetch that TikTok link. It may be "
+                "private or removed - check the link and try again.")
+        url = (qs.get("url") or [""])[0].strip()
+        if not url:
+            return self._send({"success": False,
+                               "error": "Please paste a TikTok link."})
+        api = ("https://www.tikwm.com/api/?url="
+               + urllib.parse.quote(url, safe="") + "&hd=1")
+        data = None
+        try:
+            req = urllib.request.Request(api, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=25) as r:
+                data = json.loads(r.read().decode("utf-8", "ignore"))
+        except Exception:
+            data = None
+        d = data.get("data") if isinstance(data, dict) else None
+        if not isinstance(d, dict) or data.get("code") != 0:
+            return self._send({"success": False, "error": fail})
+        vid = "".join(c for c in str(d.get("id") or "video")
+                      if c.isalnum())[:24] or "video"
+        base = "tiktok-" + vid
+
+        def relay(u, fname=None):
+            if not u or not isinstance(u, str):
+                return None
+            try:
+                host = urllib.parse.urlparse(u).hostname or ""
+            except Exception:
+                return None
+            if not _host_ok(host):
+                return None
+            out = _media_url(u)
+            if fname:
+                out += "&dl=1&name=" + urllib.parse.quote(fname)
+            return out
+
+        downloads = []
+        hd = relay(d.get("hdplay"), base + "-hd.mp4")
+        if hd:
+            downloads.append({"label": "Video HD", "kind": "video",
+                              "url": hd})
+        sd = relay(d.get("play"), base + ".mp4")
+        if sd:
+            downloads.append({"label": "Video SD", "kind": "video",
+                              "url": sd})
+        mp3 = relay(d.get("music"), base + ".mp3")
+        if mp3:
+            downloads.append({"label": "MP3 Audio", "kind": "audio",
+                              "url": mp3})
+        images = []
+        for i, im in enumerate(d.get("images") or []):
+            view = relay(im)
+            save = relay(im, "%s-photo-%d.jpg" % (base, i + 1))
+            if view and save:
+                images.append({"label": "Photo %d" % (i + 1),
+                               "view": view, "url": save})
+        if not downloads and not images:
+            return self._send({"success": False, "error": fail})
+        author = d.get("author")
+        if isinstance(author, dict):
+            author = author.get("nickname") or (
+                "@" + author["unique_id"]
+                if author.get("unique_id") else "")
+        return self._send({
+            "success": True,
+            "platform": "TikTok",
+            "title": str(d.get("title") or "TikTok video").strip(),
+            "author": str(author or ""),
+            "cover": relay(d.get("cover")) or "",
+            "duration": d.get("duration") or 0,
+            "downloads": downloads,
+            "images": images,
+        })
 
     def _send(self, obj, status=200):
         body = json.dumps(obj).encode()
