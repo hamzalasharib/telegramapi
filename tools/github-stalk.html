@@ -103,8 +103,6 @@
 .none{text-align:center;color:var(--mut);padding:30px 0}
 
 
-.back{display:inline-flex;align-items:center;gap:6px;color:var(--vio);font-weight:600;text-decoration:none;margin:18px 0 2px}
-.back svg{width:16px;height:16px;stroke:var(--vio);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .thead{display:flex;gap:14px;align-items:center;padding:14px 0}
 .ticon{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;font-family:Sora,sans-serif;flex:none}
 .thead h1{font-size:26px;margin:0}
@@ -123,16 +121,29 @@
 .result{margin-top:16px}
 .foot{text-align:center;color:var(--mut);font-size:13px;margin-top:22px}
 .foot a{color:var(--vio);font-weight:600;text-decoration:none}
+
+.fld .inwrap2{position:relative}
+.fld .inwrap2 input,.fld .inwrap2 textarea{padding-right:122px}
+.fldtools{position:absolute;right:6px;top:50%;transform:translateY(-50%);display:flex;gap:6px;align-items:center}
+.inwrap2.ta .fldtools{top:8px;transform:none}
+.pastebtn{border:0;background:var(--chip);color:var(--vio);font:inherit;font-size:12.5px;font-weight:700;border-radius:9px;padding:7px 11px;cursor:pointer}
+.pastebtn:hover{background:#E7DBFA}
+.clearx{width:26px;height:26px;border:0;border-radius:50%;background:var(--chip);display:grid;place-items:center;cursor:pointer;padding:0}
+.clearx svg{width:12px;height:12px;fill:none;stroke:var(--vio-d);stroke-width:2.6;stroke-linecap:round}
+.clearx:hover{background:#E7DBFA}
+.pastehint{color:var(--vio-d);background:var(--chip);border-radius:12px;font-size:13.5px;font-weight:600;line-height:1.5;margin:0 0 12px;padding:9px 14px;text-align:center}
+.pastehint[hidden]{display:none}
+.ticon svg{width:30px;height:30px;fill:#fff}
 </style>
 </head>
 <body>
 <div class="wrap">
-<a class="back" href="../tools-hub.html"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>All tools</a>
-<div class="thead"><div class="ticon" style="background:#24292f">GS</div>
+<div class="thead"><div class="ticon" style="background:#24292f"><svg viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></div>
 <div><h1>GitHub Stalk</h1><p>Profile + recent repos</p><span class="catchip">Stalk</span></div></div>
 <div class="panel">
 <div class="vchips" id="vchips"></div>
 <div id="fields"></div>
+<p class="pastehint" id="pasteHint" hidden></p>
 <button class="runbtn" id="run">Run</button>
 <div class="result" id="result"></div>
 </div>
@@ -239,6 +250,13 @@ function renderResult(box, data, ctype){
 const LABELS = {"url": "Link", "query": "Search", "q": "Your question", "text": "Text", "prompt": "Describe it", "name": "Name", "username": "Username", "user": "Username", "author": "Author name", "group": "Group name", "format": "Format", "type": "Type", "pic": "Picture link", "image": "Image link", "amount": "Amount", "from": "From", "to": "To", "word": "Word", "city": "City", "package": "App package name", "expression": "Expression", "anime": "Anime name", "coin": "Coin", "symbol": "Symbol", "surah": "Surah number", "ayah": "Ayah number", "reference": "Reference", "chapter": "Chapter", "verse": "Verse", "limit": "Limit", "id": "ID", "region": "Region", "file": "File link", "title": "Title", "message": "Message", "comment": "Comment", "lang": "Language", "code": "Code", "country": "Country", "category": "Category", "a": "First number", "b": "Second number", "op": "Operation", "page": "Page", "width": "Width", "height": "Height"};
 let cur = 0;
 function flabel(n){ return LABELS[n] || n.replace(/_/g,' ').replace(/^\w/, function(c){ return c.toUpperCase(); }); }
+function showPasteHint(msg){
+  const h = document.getElementById('pasteHint'); if (!h) return;
+  h.textContent = msg || 'Couldn\'t read the clipboard — tap the field, long-press and choose Paste.';
+  h.hidden = false;
+  clearTimeout(window.__phT);
+  window.__phT = setTimeout(function(){ h.hidden = true; }, 5000);
+}
 function drawFields(){
   const r = TOOL.routes[cur];
   const box = document.getElementById('fields'); box.innerHTML = '';
@@ -259,7 +277,29 @@ function drawFields(){
       if (inp.tagName === 'TEXTAREA') inp.rows = 3;
     }
     inp.id = 'f_' + pr[0];
-    d.appendChild(inp); box.appendChild(d);
+    if (opts) { d.appendChild(inp); }
+    else {
+      const wrap = document.createElement('div'); wrap.className = 'inwrap2' + (inp.tagName === 'TEXTAREA' ? ' ta' : '');
+      const tools = document.createElement('div'); tools.className = 'fldtools';
+      const clr = document.createElement('button'); clr.type = 'button'; clr.className = 'clearx'; clr.setAttribute('aria-label', 'Clear');
+      clr.innerHTML = '<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+      clr.style.display = inp.value ? 'grid' : 'none';
+      clr.addEventListener('click', function(){ inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.focus(); });
+      inp.addEventListener('input', function(){ clr.style.display = inp.value ? 'grid' : 'none'; });
+      const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'pastebtn'; pb.textContent = 'Paste';
+      pb.addEventListener('click', async function(){
+        if (!(navigator.clipboard && navigator.clipboard.readText)) { inp.focus(); showPasteHint(); return; }
+        try {
+          const t = await navigator.clipboard.readText();
+          if (t) { inp.value = t; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.focus(); }
+          else { inp.focus(); showPasteHint('Your clipboard looks empty — copy a username or link first, then tap Paste.'); }
+        } catch(e) { inp.focus(); showPasteHint(); }
+      });
+      tools.appendChild(clr); tools.appendChild(pb);
+      wrap.appendChild(inp); wrap.appendChild(tools);
+      d.appendChild(wrap);
+    }
+    box.appendChild(d);
   });
 }
 function drawChips(){

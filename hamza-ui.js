@@ -1,7 +1,7 @@
 /* HamzaEditz UI v8 — solid premium light theme (companion to hamza-ui.css v8),
    same design system as dhunn.me. The brand header lives ONLY on the tools
    page (home.html); tool pages get no injected header/hero/footer.
-   Full-screen app pages get one tiny Home link. This script adds the
+   This script adds the
    theme fonts (Sora + Manrope + JetBrains Mono for mono accents). */
 (() => {
   const root = document.documentElement;
@@ -26,47 +26,16 @@
     document.head.appendChild(p1); document.head.appendChild(p2); document.head.appendChild(f);
   }
 
-  const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>';
-
-  function addBack() {
-    if (document.querySelector('.hz-backbtn')) return;
-    const b = document.createElement('a');
-    b.className = 'hz-backbtn'; b.href = '/';
-    b.innerHTML = ARROW + '<span>Back</span>';
-    b.addEventListener('click', (e) => {
-      if (window.history.length > 1) { e.preventDefault(); window.history.back(); }
-    });
-    if (root.classList.contains('hz-app')) {
-      document.body.appendChild(b); /* full-screen app pages: floating pill */
-    } else {
-      /* content pages: an in-flow row at the very top, so the button
-         never overlaps a page header or title */
-      const row = document.createElement('div');
-      row.className = 'hz-backrow';
-      row.appendChild(b);
-      document.body.insertBefore(row, document.body.firstChild);
-    }
-    /* hide the page's own legacy "All tools" nav link so only one back shows */
-    document.querySelectorAll('a.back').forEach((a) => {
-      try {
-        const p = new URL(a.href).pathname;
-        if (p === '/' || p.endsWith('/midterm-notes-091')) a.style.display = 'none';
-      } catch (err) {}
-    });
-  }
-
   function build() {
     if (!document.body) return;
     const file = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
     if (APP_PAGES.indexOf(file) > -1) {
       root.classList.add('hz-app');
-      addBack();
       return;
     }
     fonts();
     if (file === 'index.html' || file === 'index' || file === '') return; /* root serves the home page directly; its manifest is already in the head */
     manifestLink();
-    addBack();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
 })();
