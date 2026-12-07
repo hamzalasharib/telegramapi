@@ -869,7 +869,8 @@ class handler(BaseHTTPRequestHandler):
         rtok = res.get("resource_token")
         if not rtok:
             return self._send(404, {"error": "Media unavailable"})
-        token, nodes = None, []
+        token = None
+        nodes = []
         for did in (TG_DID, str(uuid.uuid4())):
             try:
                 with self._tg_post(
@@ -905,6 +906,11 @@ class handler(BaseHTTPRequestHandler):
                     or "application/octet-stream")
         attach = dl or str(res.get("type") or "") != "image"
 
+        try:
+            expected = int(res.get("size") or 0)
+        except (TypeError, ValueError):
+            expected = 0
+
         def send_file(body, ctype_in):
             self.send_response(200)
             self.send_header("Content-Type", ctype_in)
@@ -919,20 +925,34 @@ class handler(BaseHTTPRequestHandler):
             except (BrokenPipeError, ConnectionResetError):
                 pass
 
-        try:
-            expected = int(res.get("size") or 0)
-        except (TypeError, ValueError):
-            expected = 0
-        if 0 < expected <= 150 * 1024 * 1024:
+        def mint_token():
+            """Fresh anonymous download token for this resource."""
+            for did in (TG_DID, str(uuid.uuid4())):
+                try:
+                    with self._tg_post(
+                            TG_API,
+                            "/api/client/media/download-anonymous-pre-v2",
+                            {"resource_token": rtok,
+                             "preferred_node_id": None}, did) as r:
+                        data = json.loads(
+                            r.read().decode("utf-8", "ignore"))
+                except Exception:
+                    continue
+                d = data.get("data") if isinstance(data, dict) else None
+                if isinstance(d, dict) and d.get("token"):
+                    return d["token"]
+            return None
+
+        if 0 < expected <= 25 * 1024 * 1024:
+            # Buffered fetch with Range resumes until complete.
             buf = bytearray()
             node_i = 0
-            for _attempt in range(10):
+            for _attempt in range(16):
                 if len(buf) >= expected:
                     break
                 base = bases[node_i % len(bases)]
                 node_i += 1
-                did = TG_DID
-                headers = self._tg_headers(did)
+                headers = self._tg_headers(TG_DID)
                 if buf:
                     headers["Range"] = "bytes=%d-" % len(buf)
                 try:
@@ -966,7 +986,116 @@ class handler(BaseHTTPRequestHandler):
             if len(buf) >= expected:
                 return send_file(bytes(buf[:expected]), ctype)
             return self._send(502, {"error": "Media unavailable"})
-        # Unknown or very large size: single streaming attempt.
+
+        if expected > 25 * 1024 * 1024:
+            # Large file: stream it in upstream segments so a dropped
+            # connection only costs one segment, and honour the
+            # client's own Range header so download managers can
+            # resume across requests.
+            start_b, end_b, partial = 0, expected - 1, False
+            m = re.match(r"bytes=(\d*)-(\d*)$",
+                         (self.headers.get("Range") or "").strip())
+            if m:
+                a, b = m.group(1), m.group(2)
+                if a == "" and b:
+                    start_b = max(0, expected - int(b))
+                elif a:
+                    start_b = int(a)
+                    if b:
+                        end_b = min(int(b), expected - 1)
+                if start_b > end_b or start_b >= expected:
+                    self.send_response(416)
+                    self.send_header("Content-Range",
+                                     "bytes */%d" % expected)
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
+                partial = True
+            total = end_b - start_b + 1
+            self.send_response(206 if partial else 200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(total))
+            self.send_header("Accept-Ranges", "bytes")
+            if partial:
+                self.send_header("Content-Range",
+                                 "bytes %d-%d/%d"
+                                 % (start_b, end_b, expected))
+            if attach:
+                self.send_header("Content-Disposition",
+                                 'attachment; filename="' + fname + '"')
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            SEG = 4 * 1024 * 1024
+            pos = start_b
+            node_i = 0
+            while pos <= end_b:
+                seg_end = min(pos + SEG - 1, end_b)
+                want = seg_end - pos + 1
+                data = bytearray()
+                tries = 0
+                while len(data) < want and tries < 8:
+                    tries += 1
+                    base = bases[node_i % len(bases)]
+                    node_i += 1
+                    headers = self._tg_headers(TG_DID)
+                    headers["Range"] = "bytes=%d-%d" % (
+                        pos + len(data), seg_end)
+                    try:
+                        req = urllib.request.Request(
+                            base + "/api/client/media/download-v2",
+                            data=json.dumps({"token": token}).encode(),
+                            headers=headers, method="POST")
+                        resp = urllib.request.urlopen(req, timeout=60)
+                    except Exception:
+                        continue
+                    with resp:
+                        ct = resp.headers.get("Content-Type") or ""
+                        if "json" in ct:
+                            fresh = mint_token()
+                            if fresh:
+                                token = fresh
+                            continue
+                        if resp.status == 200 and (pos + len(data)) > 0:
+                            # Range ignored: this response restarts at
+                            # byte 0 - skip forward to our position.
+                            skip = pos + len(data)
+                            try:
+                                while skip > 0:
+                                    chunk = resp.read(
+                                        min(CHUNK, skip))
+                                    if not chunk:
+                                        break
+                                    skip -= len(chunk)
+                                while len(data) < want:
+                                    chunk = resp.read(CHUNK)
+                                    if not chunk:
+                                        break
+                                    data.extend(chunk)
+                            except http.client.IncompleteRead as e:
+                                data.extend(e.partial or b"")
+                            except Exception:
+                                pass
+                            continue
+                        try:
+                            while len(data) < want:
+                                chunk = resp.read(CHUNK)
+                                if not chunk:
+                                    break
+                                data.extend(chunk)
+                        except http.client.IncompleteRead as e:
+                            data.extend(e.partial or b"")
+                        except Exception:
+                            pass
+                if not data:
+                    return  # cannot continue the stream
+                try:
+                    self.wfile.write(bytes(data[:want]))
+                except (BrokenPipeError, ConnectionResetError):
+                    return
+                pos += len(data[:want])
+            return
+
+        # Unknown size: single streaming attempt.
         for base in bases:
             try:
                 resp = self._tg_post(base, "/api/client/media/download-v2",
