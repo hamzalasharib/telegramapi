@@ -16,6 +16,10 @@ these actions instead, so upstream hosts/endpoints exist only here.
   POST /api/tools?action=earnrun {mobile,password} -> earn-site chain
   POST /api/tools?action=aichat {model,messages}   -> AI chat (own models)
   GET  /api/tools?mode=media&u=<base64url>         -> media relay
+  GET  /api/tools?mode=dl&url=<any public link>    -> unified downloader:
+       one normalized result for every network, sources tried in
+       fallback order (platform primary -> hub downloader -> generic
+       page fetcher) until one returns media.
 Error bodies are neutral: no upstream host or endpoint is ever named.
 """
 import base64, http.cookiejar, json, re, urllib.request, urllib.parse, urllib.error
@@ -80,7 +84,9 @@ AI_MODELS = ("llama3.2:latest", "llava:7b", "llava:latest")
 EARN_BASE = "https://bestvideo.shop"
 EARN_TOKEN = "iQwIg9vxlAqBXd2XHQeMyMdxhgulZiZaHACpwHlm"
 MEDIA_HOST_SUFFIXES = ("cdninstagram.com", "fbcdn.net", "snapdownloader.com",
-                       "instagram.com", "twimg.com", "pinimg.com")
+                       "instagram.com", "twimg.com", "pinimg.com",
+                       "tiktokcdn.com", "tiktokcdn-us.com",
+                       "tiktokcdn-in.com", "tikwm.com", "ytimg.com")
 
 
 def _fetch(url, headers=None, timeout=30, data=None, method=None):
@@ -443,49 +449,210 @@ class handler(BaseHTTPRequestHandler):
             return out
         return None
 
-    def _mode_dl(self, qs):
-        """Clean contract for downloader.html (Facebook / Instagram /
-        Twitter-X): calls the hub downloader server-side and returns
-        normalized fields only - title, cover and labelled download
-        links, all on this site's own relay URLs. Upstream payloads,
-        hosts and error text never reach the page."""
-        fail = {"success": False,
-                "error": "We could not fetch that link. It may be "
-                         "private or removed - check the link and "
-                         "try again."}
-        url = (qs.get("url") or [""])[0].strip()[:2000]
-        if not url.startswith(("http://", "https://")):
-            return self._send(200, {"success": False,
-                                    "error": "Please paste a valid link."})
+    # ---------- unified downloader (mode=dl) ----------
+    # ONE endpoint for downloader.html: any public link goes in, the
+    # platform is detected from the host and its sources are tried in
+    # fallback order (platform primary -> hub downloader -> generic
+    # page fetcher) until one returns media. Every helper returns the
+    # same normalized shape or None:
+    #   {success, platform, title, author, duration, cover,
+    #    downloads: [{label, url, kind}], photos: [{label, view, url}]}
+    # Media URLs are always rewritten to this site's own relay first,
+    # so upstream hosts, payloads and error text never reach the page.
+
+    def _dl_platform(self, url):
         try:
             host = (urllib.parse.urlparse(url).hostname or "").lower()
         except Exception:
             host = ""
-        nets = ((("facebook.com", "fb.watch", "fb.com"),
-                 "/api/download/facebook", "Facebook"),
-                (("instagram.com",),
-                 "/api/download/instagram", "Instagram"),
-                (("twitter.com", "x.com"),
-                 "/api/download/twitter", "Twitter / X"))
-        path = plat = None
-        for hosts, pth, name in nets:
-            if any(host == h or host.endswith("." + h) for h in hosts):
-                path, plat = pth, name
-                break
-        if not path:
-            return self._send(200, {"success": False,
-                                    "error": "That network is not "
-                                             "supported by this tool."})
+
+        def isd(*doms):
+            return any(host == d or host.endswith("." + d) for d in doms)
+
+        if isd("tiktok.com"):
+            return "tiktok", "TikTok"
+        if isd("youtube.com", "youtu.be", "youtube-nocookie.com"):
+            return "youtube", "YouTube"
+        if isd("instagram.com"):
+            return "instagram", "Instagram"
+        if isd("facebook.com", "fb.watch", "fb.com"):
+            return "facebook", "Facebook"
+        if isd("twitter.com", "x.com"):
+            return "x", "Twitter / X"
+        if isd("pinterest.com") or host == "pin.it":
+            return "pinterest", "Pinterest"
+        if isd("reddit.com"):
+            return "reddit", "Reddit"
+        if isd("vimeo.com"):
+            return "vimeo", "Vimeo"
+        if isd("dailymotion.com") or host == "dai.ly":
+            return "dailymotion", "Dailymotion"
+        if isd("twitch.tv"):
+            return "twitch", "Twitch"
+        if isd("snapchat.com"):
+            return "snapchat", "Snapchat"
+        if isd("threads.net", "threads.com"):
+            return "threads", "Threads"
+        if host == "t.me" or isd("telegram.me", "telegram.org"):
+            return "telegram", "Telegram"
+        return "web", "Web"
+
+    def _dl_media(self, u, name=None):
+        """Relay one media URL through this site's own media mode
+        (allowlisted hosts only); None when it cannot be proxied -
+        a raw upstream URL must never reach the page."""
+        if not u or not isinstance(u, str):
+            return None
+        try:
+            parts = urllib.parse.urlparse(u)
+        except Exception:
+            return None
+        if parts.scheme != "https" or not _media_host_ok(parts.hostname):
+            return None
+        out = _media_url(u)
+        if name:
+            out += "&dl=1&name=" + urllib.parse.quote(name)
+        return out
+
+    def _dl_tikwm(self, url):
+        """Primary TikTok source: same clean contract as
+        /api/tiktok?mode=dl, relayed through this file's media mode."""
+        api = ("https://www.tikwm.com/api/?url="
+               + urllib.parse.quote(url, safe="") + "&hd=1")
+        try:
+            with _fetch(api, timeout=25) as r:
+                data = json.loads(r.read().decode("utf-8", "ignore"))
+        except Exception:
+            return None
+        d = data.get("data") if isinstance(data, dict) else None
+        if not isinstance(d, dict) or data.get("code") != 0:
+            return None
+        vid = "".join(c for c in str(d.get("id") or "video")
+                      if c.isalnum())[:24] or "video"
+        base = "tiktok-" + vid
+        downloads = []
+        hd = self._dl_media(d.get("hdplay"), base + "-hd.mp4")
+        if hd:
+            downloads.append({"label": "Video HD", "kind": "video",
+                              "url": hd})
+        sd = self._dl_media(d.get("play"), base + ".mp4")
+        if sd:
+            downloads.append({"label": "Video SD", "kind": "video",
+                              "url": sd})
+        mp3 = self._dl_media(d.get("music"), base + ".mp3")
+        if mp3:
+            downloads.append({"label": "MP3 Audio", "kind": "audio",
+                              "url": mp3})
+        photos = []
+        for i, im in enumerate(d.get("images") or []):
+            view = self._dl_media(im)
+            save = self._dl_media(im, "%s-photo-%d.jpg" % (base, i + 1))
+            if view and save:
+                photos.append({"label": "Photo %d" % (i + 1),
+                               "view": view, "url": save})
+        if not downloads and not photos:
+            return None
+        author = d.get("author")
+        if isinstance(author, dict):
+            author = author.get("nickname") or (
+                "@" + author["unique_id"]
+                if author.get("unique_id") else "")
+        return {"success": True, "platform": "TikTok",
+                "title": str(d.get("title") or "TikTok video").strip(),
+                "author": str(author or ""),
+                "duration": d.get("duration") or 0,
+                "cover": self._dl_media(d.get("cover")) or "",
+                "downloads": downloads, "photos": photos}
+
+    def _dl_youtube(self, url):
+        """Primary YouTube source: the site's own formats endpoint,
+        called server-side with the site's Origin so the origin lock
+        passes. Its download links already point at the YouTube
+        relay, so they pass through unchanged. Title, author and
+        cover come from YouTube's oEmbed (cover relayed like all
+        other media)."""
+        api = ("https://hamzaeditz.tech/api/youtube?url="
+               + urllib.parse.quote(url, safe=""))
+        try:
+            req = urllib.request.Request(api, headers={
+                "User-Agent": UA,
+                "Origin": "https://hamzaeditz.tech",
+                "Referer": "https://hamzaeditz.tech/downloader"})
+            with urllib.request.urlopen(req, timeout=55) as r:
+                data = json.loads(r.read().decode("utf-8", "ignore"))
+        except Exception:
+            return None
+        if not isinstance(data, dict) or not data.get("success"):
+            return None
+        downloads = []
+        for f in data.get("formats") or []:
+            if not isinstance(f, dict) or not f.get("download"):
+                continue
+            label = str(f.get("label") or "Video")
+            if f.get("size"):
+                label += " · " + str(f["size"])
+            kind = ("audio"
+                    if str(f.get("kind") or "").strip().lower() == "audio"
+                    else "video")
+            downloads.append({"label": label, "kind": kind,
+                              "url": str(f["download"])})
+        if not downloads:
+            return None
+        title, author, cover = "YouTube video", "", ""
+        try:
+            oe = self._json_get(
+                "https://www.youtube.com/oembed?url="
+                + urllib.parse.quote(url, safe="") + "&format=json",
+                timeout=15)
+            title = str(oe.get("title") or title).strip() or title
+            author = str(oe.get("author_name") or "")
+            cover = self._dl_media(oe.get("thumbnail_url")) or ""
+        except Exception:
+            pass
+        return {"success": True, "platform": "YouTube", "title": title,
+                "author": author, "duration": 0, "cover": cover,
+                "downloads": downloads, "photos": []}
+
+    def _dl_alldl(self, url, plat):
+        """Generic page fetcher as a unified-shape source: the last
+        resort for every platform and the primary for the rest."""
+        try:
+            got = self._alldl_fetch(url)
+        except Exception:
+            return None
+        if not got:
+            return None
+        title, formats = got
+        downloads = []
+        for f in formats:
+            label = re.sub(
+                r"\s+", " ",
+                re.sub(r"[^A-Za-z0-9 ()\-.+]", " ",
+                       str(f["quality"]))).strip() or "Video"
+            downloads.append({
+                "label": label,
+                "kind": "audio" if f["type"] == "audio" else "video",
+                "url": f["dl"]})
+        if not downloads:
+            return None
+        return {"success": True, "platform": plat, "title": title,
+                "author": "", "duration": 0, "cover": "",
+                "downloads": downloads, "photos": []}
+
+    def _dl_hub(self, url, path, plat):
+        """One hub downloader endpoint, normalized: title, cover and
+        labelled download links, all on this site's own relay URLs.
+        Returns None when the hub has no media for the link."""
         try:
             api = (KNIGHT_UP + path + "?" + urllib.parse.urlencode(
                 {"apikey": KNIGHT_KEY, "url": url}))
-            with _fetch(api, timeout=50) as r:
+            with _fetch(api, timeout=40) as r:
                 data = json.loads(r.read().decode("utf-8", "ignore"))
         except Exception:
-            return self._send(200, fail)
+            return None
         res = data.get("result") if isinstance(data, dict) else None
         if not isinstance(res, dict) or not data.get("success"):
-            return self._send(200, fail)
+            return None
         slug = plat.split()[0].lower()
         title = str(res.get("title") or (plat + " media")).strip()
         cover = self._dl_clean_url(res.get("thumbnail")) or ""
@@ -552,7 +719,7 @@ class handler(BaseHTTPRequestHandler):
                 elif isinstance(im, dict):
                     add_image(im.get("url") or im.get("download"))
         if not downloads and not images:
-            return self._send(200, fail)
+            return None
         # Number duplicate labels (Video -> Video 1, Video 2, ...)
         counts = {}
         for dwn in downloads:
@@ -564,10 +731,61 @@ class handler(BaseHTTPRequestHandler):
                     idx[dwn["label"]] = idx.get(dwn["label"], 0) + 1
                     dwn["label"] = "%s %d" % (dwn["label"],
                                               idx[dwn["label"]])
-        return self._send(200, {"success": True, "platform": plat,
-                                "title": title, "cover": cover,
-                                "downloads": downloads,
-                                "images": images})
+        return {"success": True, "platform": plat,
+                "title": title, "author": "", "duration": 0,
+                "cover": cover, "downloads": downloads,
+                "photos": images}
+
+    def _mode_dl(self, qs):
+        """Unified downloader for downloader.html: ONE endpoint for
+        every network. The platform is detected from the link and its
+        sources are tried in order - primary first, then the hub
+        downloader, then the generic page fetcher - until one returns
+        media. The response is always the same normalized shape; on
+        total failure a single clean error (never upstream text)."""
+        url = (qs.get("url") or [""])[0].strip()[:2000]
+        if not url.startswith(("http://", "https://")):
+            return self._send(200, {"success": False,
+                                    "error": "Please paste a valid link."})
+        key, plat = self._dl_platform(url)
+        chains = {
+            "tiktok": [
+                lambda: self._dl_tikwm(url),
+                lambda: self._dl_hub(url, "/api/download/tiktok", plat),
+                lambda: self._dl_hub(url, "/api/download/tiktokdl", plat),
+                lambda: self._dl_alldl(url, plat)],
+            "youtube": [
+                lambda: self._dl_youtube(url),
+                lambda: self._dl_alldl(url, plat),
+                lambda: self._dl_hub(url, "/api/download/ytmp4", plat)],
+            "instagram": [
+                lambda: self._dl_hub(url, "/api/download/instagram", plat),
+                lambda: self._dl_hub(url, "/api/download/instagramdl", plat),
+                lambda: self._dl_alldl(url, plat)],
+            "facebook": [
+                lambda: self._dl_hub(url, "/api/download/facebook", plat),
+                lambda: self._dl_alldl(url, plat)],
+            "x": [
+                lambda: self._dl_hub(url, "/api/download/twitter", plat),
+                lambda: self._dl_alldl(url, plat)],
+            "pinterest": [
+                lambda: self._dl_hub(url, "/api/download/pinterest", plat),
+                lambda: self._dl_alldl(url, plat)],
+        }
+        chain = chains.get(key) or [
+            lambda: self._dl_alldl(url, plat),
+            lambda: self._dl_hub(url, "/api/download", plat)]
+        for step in chain:
+            try:
+                res = step()
+            except Exception:
+                res = None
+            if res and (res.get("downloads") or res.get("photos")):
+                return self._send(200, res)
+        return self._send(200, {
+            "success": False,
+            "error": "We could not fetch that link. It may be private "
+                     "or removed - check the link and try again."})
 
 
     def _action_vehicle(self, qs):
@@ -750,17 +968,13 @@ class handler(BaseHTTPRequestHandler):
         with _fetch(url, timeout=timeout) as r:
             return json.loads(r.read().decode("utf-8", "ignore"))
 
-    def _action_alldl(self, qs):
-        url = (qs.get("url") or [""])[0].strip()[:2000]
-        if not url.startswith(("http://", "https://")):
-            return self._send(400, {"success": False,
-                                    "message": "Please paste a video link."})
-        try:
-            data = self._json_get(RAMZAN_API + "/downloader/fetch?url=" +
-                                  urllib.parse.quote(url, safe=""), timeout=50)
-        except Exception:
-            return self._send(502, {"success": False,
-                                    "message": "Downloader is busy. Please try again."})
+    def _alldl_fetch(self, url):
+        """Generic page fetcher core, shared by action=alldl and the
+        unified mode=dl fallback: returns (title, formats) with every
+        download already on this site's own dlfile relay, or None
+        when the fetcher found no media. Transport errors raise."""
+        data = self._json_get(RAMZAN_API + "/downloader/fetch?url=" +
+                              urllib.parse.quote(url, safe=""), timeout=50)
         info = data.get("video_info") or {}
         formats = []
         for f in info.get("available_formats") or []:
@@ -776,10 +990,25 @@ class handler(BaseHTTPRequestHandler):
                             "type": str(f.get("type") or "video"),
                             "ext": ext, "dl": own})
         if not formats:
+            return None
+        return str(info.get("title") or "Media File"), formats
+
+    def _action_alldl(self, qs):
+        url = (qs.get("url") or [""])[0].strip()[:2000]
+        if not url.startswith(("http://", "https://")):
+            return self._send(400, {"success": False,
+                                    "message": "Please paste a video link."})
+        try:
+            got = self._alldl_fetch(url)
+        except Exception:
+            return self._send(502, {"success": False,
+                                    "message": "Downloader is busy. Please try again."})
+        if not got:
             return self._send(200, {"success": False,
                                     "message": "No download found for this link. Check the link and try again."})
+        title, formats = got
         return self._send(200, {"success": True,
-                                "title": str(info.get("title") or "Media File"),
+                                "title": title,
                                 "formats": formats})
 
     def _action_dlfile(self, qs):
