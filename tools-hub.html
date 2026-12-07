@@ -201,7 +201,7 @@ function spiralPoints(n){
     }
     px = x; py = y; if (r > rmax) rmax = r; theta += 0.05;
   }
-  return { pts: pts, size: Math.ceil(2 * (rmax + TILE_D / 2)) + 10 };
+  return { pts: pts, size: Math.ceil(2 * (rmax + TILE_D / 2)) + 40 };
 }
 function draw(){
   const q = document.getElementById('q').value.trim().toLowerCase();
