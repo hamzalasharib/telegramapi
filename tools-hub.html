@@ -125,31 +125,12 @@
 .ghead .gic svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ghead h2{font-size:1.28rem;margin:0}
 .ghead .gcount{color:var(--mut);font-size:13px;font-weight:600}
-.spwrap{position:relative;overflow:hidden;width:100%}
-.spstage{position:absolute;left:50%;top:0;transform-origin:top center}
-.stool{position:absolute;width:96px;transform:translate(-50%,-50%);text-align:center;text-decoration:none;color:var(--ink)}
-.stool .sic{width:58px;height:58px;margin:0 auto;border-radius:16px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;font-family:Sora,sans-serif;box-shadow:0 6px 16px rgba(28,25,48,.16);transition:transform .15s}
-.stool .sic svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.stool:hover .sic{transform:translateY(-3px) scale(1.05)}
-.stool .snm{display:block;margin-top:6px;font-size:12px;font-weight:600;line-height:1.25;color:var(--ink)}
+.tgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px;margin-top:14px}
+@media(min-width:640px){.tgrid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1020px){.tgrid{grid-template-columns:repeat(4,1fr)}}
 
 /* brand glyphs (Simple Icons, fill-based) */
-.stool .sic svg.brand,.tool .ic svg.brand{fill:#fff;stroke:none}
-/* spiral motion: slow rotation, tiles counter-rotate to stay upright */
-.spin{position:absolute;inset:0;transform-origin:50% 50%;animation:hzspin 80s linear infinite;will-change:transform}
-@keyframes hzspin{to{transform:rotate(360deg)}}
-.stool{animation:hzspinrev 80s linear infinite}
-@keyframes hzspinrev{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(-360deg)}}
-.spwrap:hover .spin,.spwrap:hover .stool,.spwrap.paused .spin,.spwrap.paused .stool{animation-play-state:paused}
-.gsec.pre .stool{opacity:0}
-.gsec.inview .stool{animation:hzstoolin .55s ease both,hzspinrev 80s linear infinite;animation-delay:calc(var(--i)*55ms),0s}
-@keyframes hzstoolin{from{opacity:0}to{opacity:1}}
-.gsec.inview .stool .sic{animation:hzsicpop .5s cubic-bezier(.34,1.35,.44,1) backwards;animation-delay:calc(var(--i)*55ms + 60ms)}
-@keyframes hzsicpop{from{transform:scale(.35)}to{transform:scale(1)}}
-@media (prefers-reduced-motion: reduce){
-  .spin,.stool,.gsec.inview .stool,.gsec.inview .stool .sic{animation:none!important}
-  .gsec.pre .stool{opacity:1}
-}
+.tool .ic svg.brand{fill:#fff;stroke:none}
 </style>
 </head>
 <body>
@@ -187,21 +168,8 @@ const CATS = ["Downloaders", "Stalk", "AI & Tools", "Cards", "Fun", "Utilities",
 let cat = 'All';
 const grid = document.getElementById('grid');
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
-const TILE_D = 96;
-function spiralPoints(n){
-  const pitch = TILE_D + 24, step = TILE_D + 12, r0 = 36, k = pitch / (2 * Math.PI);
-  const pts = []; let theta = 0, px = null, py = null, acc = 0, rmax = r0, guard = 0;
-  while (pts.length < n && guard++ < 20000){
-    const r = r0 + k * theta;
-    const x = r * Math.cos(theta), y = r * Math.sin(theta);
-    if (px === null){ pts.push([x, y]); }
-    else {
-      acc += Math.hypot(x - px, y - py);
-      if (acc >= step){ pts.push([x, y]); acc = 0; }
-    }
-    px = x; py = y; if (r > rmax) rmax = r; theta += 0.05;
-  }
-  return { pts: pts, size: Math.ceil(2 * (rmax + TILE_D / 2)) + 40 };
+function tileHtml(t){
+  return '<a class="tool" href="tools/' + t.s + '.html"><span class="ic" style="background:' + t.col + '">' + tileIcon(t) + '</span><h3>' + esc(t.n) + '</h3><p>' + esc(t.d) + '</p><span class="ct">' + esc(t.c) + '</span></a>';
 }
 function draw(){
   const q = document.getElementById('q').value.trim().toLowerCase();
@@ -210,54 +178,21 @@ function draw(){
     grid.style.display = '';
     const list = TILES.filter(function(t){ return (cat === 'All' || t.c === cat) && hit(t); });
     if (!list.length){ grid.innerHTML = '<p class="none">No tools found.</p>'; return; }
-    grid.innerHTML = list.map(function(t){
-      return '<a class="tool" href="tools/' + t.s + '.html"><span class="ic" style="background:' + t.col + '">' + tileIcon(t) + '</span><h3>' + esc(t.n) + '</h3><p>' + esc(t.d) + '</p><span class="ct">' + esc(t.c) + '</span></a>';
-    }).join('');
+    grid.innerHTML = list.map(tileHtml).join('');
     return;
   }
   grid.style.display = 'block';
-  const W = grid.clientWidth || 1020;
   let html = '', any = false;
   CATS.forEach(function(c){
     if (cat !== 'All' && cat !== c) return;
     const items = TILES.filter(function(t){ return t.c === c; });
     if (!items.length) return;
     any = true;
-    const sp = spiralPoints(items.length);
-    const f = Math.min(1, W / sp.size), cx = sp.size / 2;
-    let tiles = '';
-    items.forEach(function(t, i){
-      tiles += '<a class="stool" href="tools/' + t.s + '.html" style="--i:' + i + ';left:' + (cx + sp.pts[i][0]).toFixed(1) + 'px;top:' + (cx + sp.pts[i][1]).toFixed(1) + 'px"><span class="sic" style="background:' + t.col + '">' + tileIcon(t) + '</span><span class="snm">' + esc(t.n) + '</span></a>';
-    });
-    html += '<section class="gsec' + (revealed.has(c) ? ' inview' : ' pre') + '" data-cat="' + esc(c) + '"><div class="ghead"><span class="gic">' + (ICONS[c] || '') + '</span><h2>' + esc(c) + '</h2><span class="gcount">' + items.length + ' tools</span></div>'
-      + '<div class="spwrap" style="height:' + Math.round(sp.size * f) + 'px"><div class="spstage" style="width:' + sp.size + 'px;height:' + sp.size + 'px;transform:translateX(-50%) scale(' + f.toFixed(3) + ')"><div class="spin">' + tiles + '</div></div></div></section>';
+    html += '<section class="gsec"><div class="ghead"><span class="gic">' + (ICONS[c] || '') + '</span><h2>' + esc(c) + '</h2><span class="gcount">' + items.length + ' tools</span></div>'
+      + '<div class="tgrid">' + items.map(tileHtml).join('') + '</div></section>';
   });
   grid.innerHTML = any ? html : '<p class="none">No tools found.</p>';
-  watchSections();
 }
-let rzT = null, lastW = 0;
-window.addEventListener('resize', function(){ clearTimeout(rzT); rzT = setTimeout(function(){ const w = grid.clientWidth; if (w !== lastW){ lastW = w; draw(); } }, 180); });
-const revealed = new Set();
-let secObs = null;
-function watchSections(){
-  const secs = grid.querySelectorAll('.gsec.pre');
-  if (!('IntersectionObserver' in window)){ secs.forEach(function(el){ el.classList.remove('pre'); el.classList.add('inview'); revealed.add(el.getAttribute('data-cat')); }); return; }
-  if (!secObs){
-    secObs = new IntersectionObserver(function(es){
-      es.forEach(function(en){
-        if (en.isIntersecting){
-          en.target.classList.remove('pre'); en.target.classList.add('inview');
-          revealed.add(en.target.getAttribute('data-cat'));
-          secObs.unobserve(en.target);
-        }
-      });
-    }, { rootMargin: '120px 0px' });
-  }
-  secs.forEach(function(el){ secObs.observe(el); });
-  setTimeout(function(){ grid.querySelectorAll('.gsec.pre').forEach(function(el){ el.classList.remove('pre'); el.classList.add('inview'); revealed.add(el.getAttribute('data-cat')); }); }, 3000);
-}
-grid.addEventListener('touchstart', function(e){ const w = e.target.closest('.spwrap'); if (w) w.classList.add('paused'); }, { passive: true });
-grid.addEventListener('touchend', function(){ setTimeout(function(){ grid.querySelectorAll('.spwrap.paused').forEach(function(w){ w.classList.remove('paused'); }); }, 900); }, { passive: true });
 function drawChips(){
   const c = document.getElementById('chips'); c.innerHTML = '';
   ['All'].concat(CATS).forEach(function(name){
