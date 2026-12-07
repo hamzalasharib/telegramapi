@@ -80,6 +80,7 @@
   .player{margin-bottom:14px}
   .player img{max-width:100%;border-radius:12px;border:1px solid var(--line)}
   .player audio,.player video{width:100%;border-radius:12px;display:block}
+  html:not(.hz-app) body a.dlbtn{color:#fff}
   .dlbtn{display:flex;align-items:center;justify-content:center;gap:9px;background:var(--vio);color:#fff;font-weight:700;font-size:15px;border-radius:999px;padding:13px 18px;text-decoration:none;box-shadow:0 6px 16px rgba(109,40,217,.25);margin-bottom:10px}
   .dlbtn:hover{background:var(--vio-d)}
   .dlbtn svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -112,6 +113,7 @@
     .ptile svg{width:31px;height:31px}
     .wtile{width:56px}
     .mhead img{width:96px;height:62px}
+    .segsub{display:none}
   }
 </style>
 </head>
@@ -274,7 +276,12 @@ function renderResult(box, data, ctype){
   if (Array.isArray(res)) {
     body += res.slice(0, 8).map(x => (typeof x === 'object' ? '<div class="subbox">' + objHTML(x, shown) + '</div>' : '<div class="txt">' + esc(String(x)) + '</div>')).join('');
   } else if (res && typeof res === 'object') {
-    body += objHTML(res, shown);
+    let kvObj = res;
+    if (head) {
+      kvObj = Object.assign({}, res);
+      ['thumbnail', 'thumb', 'image', 'cover', 'title', 'name'].forEach(function(k){ delete kvObj[k]; });
+    }
+    body += objHTML(kvObj, shown);
   }
   if (media.length) {
     box.innerHTML = wrapOpen + '<div class="okhead"><span class="okic">' + CHECK_ICON + '</span><div><div class="ot">Your download is ready</div><div class="os">Links stay live for about 5 minutes — save your file now.</div></div></div>' + head + players + buttons + body + '</div></div>';
@@ -303,7 +310,7 @@ function drawFields(){
         const b = document.createElement('button');
         b.type = 'button';
         b.className = (hid.value === v) ? 'on' : '';
-        b.innerHTML = (SEG_ICONS[v] || '') + '<span>' + v.toUpperCase() + (SEG_SUB[v] ? ' · ' + SEG_SUB[v] : '') + '</span>';
+        b.innerHTML = (SEG_ICONS[v] || '') + '<span>' + v.toUpperCase() + (SEG_SUB[v] ? '<span class="segsub"> · ' + SEG_SUB[v] + '</span>' : '') + '</span>';
         b.onclick = function(){
           hid.value = v;
           seg.querySelectorAll('button').forEach(function(x){ x.classList.remove('on'); });
