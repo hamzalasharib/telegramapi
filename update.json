@@ -2,6 +2,20 @@
   "app": "Dhunn",
   "changelog": [
     {
+      "version": "2.51.1",
+      "date": "2026-12-09",
+      "changes": [
+        "The New UI is now the default look — and Dark theme works with it too (same cards, dark surfaces)",
+        "Player fixes: album art sits neatly inside its card, the like heart is clearly visible, tap a song card for the like option, and the seek bar is a wavy line you can actually see",
+        "The hero card and mini player now take two colours from the playing song's album art",
+        "Settings fixed on the New UI: accent colour, Card colours, Player background (including Fluid Beat and your own picture), swipe the artwork or mini player to change song, swipe to switch tabs",
+        "New: Spotify Download — paste a Spotify song link (on Home or in Library, Playlists) to play the song or save it into your library",
+        "Bluetooth: the connected device's name now shows in the Connect sheet, live as devices connect and disconnect",
+        "Removed the liquid-glass effects and the theme presets — the app is lighter; your accent colour carries over",
+        "New app icon"
+      ]
+    },
+    {
       "version": "2.51.0",
       "date": "2026-12-09",
       "changes": [
@@ -486,11 +500,11 @@
     }
   ],
   "latest": {
-    "versionName": "2.51.0",
-    "versionCode": 61,
-    "apkUrl": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/dhunn/DHUNN-v2.51.0.apk",
+    "versionName": "2.51.1",
+    "versionCode": 62,
+    "apkUrl": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/dhunn/DHUNN-v2.51.1.apk",
     "forceUpdate": false,
-    "notes": "New optional UI: a fresh cream look with purple hero cards and lime accents — turn it on in Settings, Appearance, New UI."
+    "notes": "New UI is now the default, settings work with it, Spotify Download is in, and the connected Bluetooth device finally shows by name."
   },
   "pcLatest": {
     "versionName": "1.3.0",
