@@ -111,7 +111,7 @@ def _media_host_ok(host):
 # carries &key=<one of these> bypasses the origin lock below, so the
 # key holder can call mode=dl from any site/app/script. Keys unlock
 # nothing else. Revoke or rotate a key by editing this set and pushing.
-DL_API_KEYS = {"hz_4d54f5f8e84b7d9058ab2a6215f08205"}
+DL_API_KEYS = {"hamzaeditz"}
 
 
 def _dl_key_ok(qs):
