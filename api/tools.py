@@ -107,10 +107,12 @@ def _media_host_ok(host):
                for s in MEDIA_HOST_SUFFIXES)
 
 
-# API keys for the Universal Downloader (mode=dl) ONLY. A request that
+# API keys for the Universal Downloader (mode=dl). A request that
 # carries &key=<one of these> bypasses the origin lock below, so the
-# key holder can call mode=dl from any site/app/script. Keys unlock
-# nothing else. Revoke or rotate a key by editing this set and pushing.
+# key holder can call mode=dl from any site/app/script. The key also
+# unlocks the relay URLs a dl response points at (mode=media, and
+# mode=hub for /files/ paths only) - nothing else. Revoke or rotate
+# a key by editing this set and pushing.
 DL_API_KEYS = {"hamzaeditz"}
 
 
@@ -120,6 +122,31 @@ def _dl_key_ok(qs):
     if not given:
         return False
     return any(hmac.compare_digest(given, k) for k in DL_API_KEYS)
+
+
+def _dl_stamp_key(res, key):
+    """Append the dl key to this site's own relay URLs inside a
+    mode=dl response, so the downloads/photos/cover the JSON points
+    at also pass the origin lock for the key holder. Absolute and
+    other URLs are left untouched."""
+    suffix = "&key=" + urllib.parse.quote(key, safe="")
+
+    def fix(u):
+        if isinstance(u, str) and u.startswith("/api/tools?"):
+            return u + suffix
+        return u
+
+    for d in res.get("downloads") or []:
+        if isinstance(d, dict) and "url" in d:
+            d["url"] = fix(d["url"])
+    for p in res.get("photos") or []:
+        if isinstance(p, dict):
+            for f in ("view", "url"):
+                if f in p:
+                    p[f] = fix(p[f])
+    if res.get("cover"):
+        res["cover"] = fix(res["cover"])
+    return res
 
 
 def _hz_blocked(h):
@@ -384,9 +411,12 @@ class handler(BaseHTTPRequestHandler):
         # modes stay locked.
         if action == "dlfile":
             if _hz_rate(self): return
-        elif mode == "dl" and _dl_key_ok(qs):
-            # Key holders may call the downloader from anywhere; the
-            # per-IP rate limit still applies to them.
+        elif _dl_key_ok(qs) and (mode in ("dl", "media") or
+                (mode == "hub" and (qs.get("path") or [""])[0]
+                    .startswith("/files/"))):
+            # Key holders may call the downloader - and the relay
+            # URLs its response points at - from anywhere; the per-IP
+            # rate limit still applies to them.
             if _hz_rate(self): return
         elif _hz_blocked(self) or _hz_rate(self): return
         try:
@@ -1285,6 +1315,8 @@ class handler(BaseHTTPRequestHandler):
             except Exception:
                 res = None
             if res and (res.get("downloads") or res.get("photos")):
+                if _dl_key_ok(qs):
+                    _dl_stamp_key(res, (qs.get("key") or [""])[0].strip())
                 return self._send(200, res)
         return self._send(200, {
             "success": False,
