@@ -28,7 +28,7 @@ these actions instead, so upstream hosts/endpoints exist only here.
        page fetcher) until one returns media.
 Error bodies are neutral: no upstream host or endpoint is ever named.
 """
-import base64, http.client, http.cookiejar, json, re, urllib.request, urllib.parse, urllib.error, uuid
+import base64, hmac, http.client, http.cookiejar, json, re, urllib.request, urllib.parse, urllib.error, uuid
 from http.server import BaseHTTPRequestHandler
 
 BASE = "https://hamzaeditz.tech/"
@@ -105,6 +105,21 @@ def _media_host_ok(host):
     host = (host or "").lower()
     return any(host == s or host.endswith("." + s)
                for s in MEDIA_HOST_SUFFIXES)
+
+
+# API keys for the Universal Downloader (mode=dl) ONLY. A request that
+# carries &key=<one of these> bypasses the origin lock below, so the
+# key holder can call mode=dl from any site/app/script. Keys unlock
+# nothing else. Revoke or rotate a key by editing this set and pushing.
+DL_API_KEYS = {"hz_4d54f5f8e84b7d9058ab2a6215f08205"}
+
+
+def _dl_key_ok(qs):
+    """True when the request's key parameter matches a DL_API_KEYS entry."""
+    given = (qs.get("key") or [""])[0].strip()
+    if not given:
+        return False
+    return any(hmac.compare_digest(given, k) for k in DL_API_KEYS)
 
 
 def _hz_blocked(h):
@@ -368,6 +383,10 @@ class handler(BaseHTTPRequestHandler):
         # the per-IP rate limit still applies. All other actions and
         # modes stay locked.
         if action == "dlfile":
+            if _hz_rate(self): return
+        elif mode == "dl" and _dl_key_ok(qs):
+            # Key holders may call the downloader from anywhere; the
+            # per-IP rate limit still applies to them.
             if _hz_rate(self): return
         elif _hz_blocked(self) or _hz_rate(self): return
         try:
