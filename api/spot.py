@@ -44,6 +44,52 @@ def call(method, path, payload=None, params=None):
     with urllib.request.urlopen(r, timeout=60) as resp:
         return json.loads(resp.read().decode("utf-8", "ignore"))
 
+SEARCH_API = "https://spotify.downloaderize.com/search.php"
+
+def _search(req):
+    """Spotify catalogue search (name -> real track links), proxied
+    server-side and normalized to the HamzaEditz shape. All upstream
+    errors are sanitized: no provider name or URL ever leaks out."""
+    q = (req.get("q") or "").strip()
+    if not q:
+        return 400, {"success": False, "error": "Missing search query"}
+    typ = (req.get("type") or "track").strip().lower()
+    if typ not in ("track", "album", "artist", "playlist"):
+        typ = "track"
+    try:
+        limit = int(req.get("limit", 30))
+    except Exception:
+        limit = 30
+    limit = max(1, min(limit, 50))
+    try:
+        offset = int(req.get("offset", 0))
+    except Exception:
+        offset = 0
+    offset = max(0, offset)
+    url = SEARCH_API + "?" + urllib.parse.urlencode(
+        {"q": q, "type": typ, "limit": limit, "offset": offset})
+    r = urllib.request.Request(url, headers={
+        "Accept": "application/json",
+        "User-Agent": "Mozilla/5.0 (HamzaEditz)"})
+    try:
+        with urllib.request.urlopen(r, timeout=30) as resp:
+            raw = json.loads(resp.read().decode("utf-8", "ignore"))
+    except Exception:
+        return 502, {"success": False, "error": "Search is unavailable right now, please try again"}
+    results = []
+    for it in raw.get("results") or []:
+        if not isinstance(it, dict):
+            continue
+        results.append({
+            "type": it.get("type") or typ,
+            "name": it.get("name") or "",
+            "artist": it.get("subtitle") or "",
+            "cover": it.get("cover") or "",
+            "url": it.get("url") or "",
+        })
+    return 200, {"success": True, "total": raw.get("total", len(results)),
+                 "results": results}
+
 def _hz_blocked(h):
     """Origin lock (added 2026-12-01): only pages on Hamza's own
     domains may call this API. Direct scripts and other websites
@@ -84,6 +130,9 @@ class handler(BaseHTTPRequestHandler):
             return self._send(400, {"error": "Bad request"})
         step = req.get("step")
         try:
+            if step == "search":
+                code, obj = _search(req)
+                return self._send(code, obj)
             if step == "spotify":
                 return self._send(200, call("GET", "spotify/", params={"url": req.get("url", "")}))
             if step == "get-id":
