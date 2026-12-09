@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spotify Downloader — Play &amp; Download MP3 | HamzaEditz</title>
-<meta name="description" content="Spotify Downloader by HamzaEditz — search any song, playlist or album, play it right here in your browser, or download the MP3. Free, no account needed.">
+<meta name="description" content="Spotify Downloader by HamzaEditz — search any song, artist, playlist or album, play it right here in your browser, or download the MP3. Free, no account needed.">
 <link rel="stylesheet" href="hamza-ui.css?v=7">
 <style>
   :root{--bg:#121212;--panel:#181818;--card:#1a1a1a;--hov:#2a2a2a;--line:#282828;--txt:#FFFFFF;--mut:#B3B3B3;--mut2:#8A8A8A;--green:#1DB954;--green2:#1ED760;--vio:#6D28D9;--vio2:#7C3AED;--vio-d:#5B21B6;--err-bg:#2E1518;--err-line:#5C2B31;--err-tx:#F2B8BE}
@@ -118,6 +118,8 @@
   .crow .cmeta{flex:1;min-width:0}
   .crow .cname{font-weight:700;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .crow .csub{color:var(--mut);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .crow.aart img{border-radius:50%}
+  .cvhead.aart img{border-radius:50%}
   .crow .chev{flex:none;color:var(--mut)}
   .crow .chev svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block}
 
@@ -225,14 +227,14 @@
   <span class="badge"><i></i>Free &middot; Play in your browser &middot; MP3 downloads</span>
   <svg class="slogo" viewBox="0 0 24 24" fill="#1DB954" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.42 1.56-.299.421-1.02.599-1.56.3z"/></svg>
   <h1>The <em>free</em> Spotify downloader</h1>
-  <p class="sub">Search any song, playlist or album — press play and listen right here, or save the MP3 to your device. No account, no sign-up.</p>
+  <p class="sub">Search any song, artist, playlist or album — press play and listen right here, or save the MP3 to your device. No account, no sign-up.</p>
 </section>
 
 <div class="panel">
   <p class="flabel"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Download by link</p>
   <div class="inwrap">
     <span class="gic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
-    <input id="link" type="url" placeholder="Paste a Spotify link — track, album or playlist" inputmode="url" autocomplete="off" spellcheck="false">
+    <input id="link" type="url" placeholder="Paste a Spotify link — track, album, playlist or artist" inputmode="url" autocomplete="off" spellcheck="false">
     <button class="clearx" id="linkClear" type="button" aria-label="Clear link" style="display:none"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     <button class="paste" id="linkPaste" type="button">Paste</button>
   </div>
@@ -250,6 +252,7 @@
     <button class="tab on" type="button" data-type="track">Tracks</button>
     <button class="tab" type="button" data-type="playlist">Playlists</button>
     <button class="tab" type="button" data-type="album">Albums</button>
+    <button class="tab" type="button" data-type="artist">Artists</button>
   </div>
   <p class="helper">Tip: press play on any song to listen instantly — the green button on a row saves that song as an MP3 instead.</p>
 </div>
@@ -309,7 +312,7 @@ let uid = 0;
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]; }); }
 function fmtDur(s){ s = parseInt(s, 10) || 0; if (!s) return ''; const m = Math.floor(s / 60), r = s % 60; return m + ':' + (r < 10 ? '0' : '') + r; }
 function fmtT(s){ if (!isFinite(s) || s < 0) s = 0; const m = Math.floor(s / 60), r = Math.floor(s % 60); return m + ':' + (r < 10 ? '0' : '') + r; }
-function findLink(t){ const m = String(t).match(/https?:\/\/[^\s<>"']+|spotify:(track|album|playlist|episode):[A-Za-z0-9]+/); return m ? m[0].replace(/[).,;]+$/, '') : ''; }
+function findLink(t){ const m = String(t).match(/https?:\/\/[^\s<>"']+|spotify:(track|album|playlist|artist|episode):[A-Za-z0-9]+/); return m ? m[0].replace(/[).,;]+$/, '') : ''; }
 function streamUrl(t){ return '/api/spot?mode=stream&title=' + encodeURIComponent(t.title) + '&artist=' + encodeURIComponent(t.artist || ''); }
 function dlUrl(t){ return streamUrl(t) + '&dl=1'; }
 function fileName(t){ const b = (t.title + (t.artist ? ' - ' + t.artist : '')).replace(/[\\/:*?"<>|]/g, '').slice(0, 90).trim(); return (b || 'track') + '.mp3'; }
@@ -454,11 +457,13 @@ function renderSearch(){
     h += items.map(trackRow).join('');
     h += '</div>';
   } else {
-    const label = type === 'playlist' ? 'Playlists' : 'Albums';
+    const label = type === 'playlist' ? 'Playlists' : (type === 'album' ? 'Albums' : 'Artists');
+    const kind = type === 'playlist' ? 'Playlist' : (type === 'album' ? 'Album' : 'Artist');
     h += '<div class="rhead"><h2>' + label + '</h2><span class="rcount">' + searchState.total + ' results</span></div><div class="tlist">';
     h += items.map(function(r, i){
-      return '<div class="crow" data-open="' + i + '"><img src="' + esc(r.cover) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'
-        + '<div class="cmeta"><div class="cname">' + esc(r.title) + '</div><div class="csub">' + (type === 'playlist' ? 'Playlist' : 'Album') + (r.artist ? ' &middot; ' + esc(r.artist) : '') + '</div></div>'
+      const sub = kind + (r.artist && r.artist !== kind ? ' &middot; ' + esc(r.artist) : '');
+      return '<div class="crow' + (type === 'artist' ? ' aart' : '') + '" data-open="' + i + '"><img src="' + esc(r.cover) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'
+        + '<div class="cmeta"><div class="cname">' + esc(r.title) + '</div><div class="csub">' + sub + '</div></div>'
         + '<span class="chev">' + CHEV_SVG + '</span></div>';
     }).join('');
     h += '</div>';
@@ -513,7 +518,7 @@ function renderCollection(){
   if (!collState) return;
   const c = collState;
   let h = '<button class="backbtn" id="backBtn" type="button"><svg viewBox="0 0 24 24"><polyline points="15 6 9 12 15 18"/></svg>Back to results</button>';
-  h += '<div class="cvhead"><img src="' + esc(c.cover) + '" alt="" onerror="this.style.visibility=\'hidden\'"><div>'
+  h += '<div class="cvhead' + (c.kind === 'Artist' ? ' aart' : '') + '"><img src="' + esc(c.cover) + '" alt="" onerror="this.style.visibility=\'hidden\'"><div>'
     + '<span class="ck">' + esc(c.kind) + '</span><h2>' + esc(c.title) + '</h2>'
     + '<p class="csub2">' + esc(c.sub) + (c.sub ? ' &middot; ' : '') + c.tracks.length + ' songs</p>'
     + '<button class="playall" id="playAllBtn" type="button" aria-label="Play all"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>'
@@ -535,12 +540,13 @@ function collectionSkeleton(){
   collEl.hidden = false;
   resultsEl.style.display = 'none';
 }
-async function openCollectionByUrl(url, seed){
+async function openCollectionByUrl(url, seed, onEmpty){
   hideMsg();
   collectionSkeleton();
   try {
     const d = await apiPost({ step: 'spotify', url: url });
     if (!d || !d.items || !d.items.length){
+      if (onEmpty){ onEmpty(); return; }
       showMsg('Could not open that one — it may be unavailable or private.', true);
       closeCollection();
       return;
@@ -553,17 +559,30 @@ async function openCollectionByUrl(url, seed){
     let sub = '';
     if (meta.owner) sub = 'By ' + meta.owner;
     else if (d.type === 'album' && tracks[0]) sub = tracks[0].artist;
+    else if (d.type === 'artist') sub = 'Top tracks';
     else if (seed && seed.artist) sub = seed.artist;
     collState = {
       title: meta.title || (seed && seed.title) || 'Playlist',
-      kind: d.type === 'album' ? 'Album' : (d.type === 'track' ? 'Track' : 'Playlist'),
+      kind: d.type === 'album' ? 'Album' : (d.type === 'track' ? 'Track' : (d.type === 'artist' ? 'Artist' : 'Playlist')),
       sub: sub, cover: cover, tracks: tracks
     };
     renderCollection();
   } catch(e){
+    if (onEmpty){ onEmpty(); return; }
     showMsg('Something went wrong opening that. Please try again.', true);
     closeCollection();
   }
+}
+function openArtist(item){
+  openCollectionByUrl(item.url, item, function(){
+    /* The artist page gave no track list — fall back to a Tracks
+       search for the artist's name. */
+    document.querySelectorAll('.tab').forEach(function(x){ x.classList.toggle('on', x.dataset.type === 'track'); });
+    searchState.type = 'track';
+    qInp.value = item.title;
+    qInp.dispatchEvent(new Event('input', { bubbles: true }));
+    doSearch(false);
+  });
 }
 
 /* ================= Download by link ================= */
@@ -576,10 +595,10 @@ async function fetchLink(){
   const link = findLink(linkInp.value);
   if (!link){ showMsg('Paste a Spotify link in the box first, then tap Fetch song.', true); linkInp.focus(); return; }
   let url = link;
-  const um = url.match(/^spotify:(track|album|playlist|episode):([A-Za-z0-9]+)/);
+  const um = url.match(/^spotify:(track|album|playlist|artist|episode):([A-Za-z0-9]+)/);
   if (um) url = 'https://open.spotify.com/' + um[1] + '/' + um[2];
-  if (!/spotify\.com\/(track|album|playlist|episode)\//.test(url) && !/spotify\.(link|app\.link)\//.test(url)){
-    showMsg('That doesn\'t look like a Spotify link. Copy a track, album or playlist link from Spotify and try again.', true);
+  if (!/spotify\.com\/(track|album|playlist|artist|episode)\//.test(url) && !/spotify\.(link|app\.link)\//.test(url)){
+    showMsg('That doesn\'t look like a Spotify link. Copy a track, album, playlist or artist link from Spotify and try again.', true);
     return;
   }
   setFetchBusy(true);
@@ -620,7 +639,10 @@ function onListClick(e){
   const crow = e.target.closest('[data-open]');
   if (crow){
     const item = searchState.items[+crow.dataset.open];
-    if (item) openCollectionByUrl(item.url, item);
+    if (item){
+      if (item.type === 'artist') openArtist(item);
+      else openCollectionByUrl(item.url, item);
+    }
     return;
   }
   const row = e.target.closest('.trow');
