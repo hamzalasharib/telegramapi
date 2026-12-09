@@ -1,14 +1,665 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="hz-app" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Universal Download — HamzaEditz</title>
-<meta name="description" content="This downloader has been merged into one tool — the Universal Download by HamzaEditz.">
-<meta http-equiv="refresh" content="0; url=/downloader">
-<script>location.replace("/downloader");</script>
+<title>Spotify Downloader — Play &amp; Download MP3 | HamzaEditz</title>
+<meta name="description" content="Spotify Downloader by HamzaEditz — search any song, playlist or album, play it right here in your browser, or download the MP3. Free, no account needed.">
+<link rel="stylesheet" href="hamza-ui.css?v=7">
+<style>
+  :root{--bg:#121212;--panel:#181818;--card:#1a1a1a;--hov:#2a2a2a;--line:#282828;--txt:#FFFFFF;--mut:#B3B3B3;--mut2:#8A8A8A;--green:#1DB954;--green2:#1ED760;--vio:#6D28D9;--vio2:#7C3AED;--vio-d:#5B21B6;--err-bg:#2E1518;--err-line:#5C2B31;--err-tx:#F2B8BE}
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1020px;margin:0 auto;padding:0 20px 190px}
+
+  /* ---------- Top bar ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 0 4px}
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--txt)}
+  .brand .mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--vio2),var(--vio) 60%,var(--vio-d));display:grid;place-items:center;box-shadow:0 8px 18px rgba(109,40,217,.35);flex:none}
+  .brand .mark svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .brand .bname{font-family:Sora,sans-serif;font-weight:800;font-size:17px;line-height:1.15}
+  .brand .bname small{display:block;font-family:Manrope,sans-serif;font-weight:600;font-size:11.5px;color:var(--mut);letter-spacing:.02em}
+  .tactions{display:flex;gap:8px;align-items:center}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-size:13.5px;font-weight:700;color:var(--txt);text-decoration:none}
+  .pill svg{width:16px;height:16px;fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .pill.icon{padding:9px 11px}
+  a.pill:hover{border-color:#3d3d3d;background:var(--hov)}
+
+  /* ---------- Hero ---------- */
+  .hero{text-align:center;padding:28px 0 0}
+  .badge{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 15px;font-size:12.5px;font-weight:700;color:var(--mut)}
+  .badge i{width:7px;height:7px;border-radius:50%;background:var(--green);flex:none}
+  .hero .slogo{width:60px;height:60px;margin:20px auto 0;display:block}
+  .hero h1{font-family:Sora,sans-serif;font-size:2.5rem;line-height:1.12;margin:14px 0 10px;letter-spacing:-.01em}
+  .hero h1 em{font-style:italic;color:var(--green)}
+  .hero .sub{color:var(--mut);font-size:1.03rem;line-height:1.55;margin:0 auto;max-width:520px}
+
+  /* ---------- Control panel ---------- */
+  .panel{margin-top:26px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 18px 44px rgba(0,0,0,.45)}
+  .flabel{display:flex;align-items:center;gap:8px;font-family:Sora,sans-serif;font-weight:700;font-size:14.5px;margin:0 0 11px;color:var(--txt)}
+  .flabel svg{width:17px;height:17px;fill:none;stroke:var(--green);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .inwrap{display:flex;align-items:center;gap:10px;border:1px solid #333;border-radius:999px;background:#242424;padding:5px 5px 5px 8px;transition:border-color .15s, box-shadow .15s}
+  .inwrap:focus-within{border-color:#4d4d4d;box-shadow:0 0 0 3px rgba(255,255,255,.08)}
+  .inwrap .gic{width:36px;height:36px;border-radius:50%;background:#333;display:grid;place-items:center;flex:none}
+  .inwrap .gic svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .inwrap .gic svg.fillg{fill:var(--green);stroke:none}
+  .inwrap input{flex:1;border:0;background:none;padding:10px 0;font:inherit;font-size:15.5px;color:var(--txt);min-width:0;outline:none}
+  .inwrap input::placeholder{color:#9a9a9a}
+  .paste{flex:none;border:0;background:#333;color:#fff;font:inherit;font-size:13px;font-weight:700;border-radius:999px;padding:9px 14px;cursor:pointer}
+  .paste:hover{background:#3d3d3d}
+  .clearx{flex:none;width:30px;height:30px;border:0;border-radius:50%;background:#333;display:grid;place-items:center;cursor:pointer;padding:0}
+  .clearx svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round}
+  .clearx:hover{background:#3d3d3d}
+  .go{width:100%;margin-top:14px;padding:15px;border:0;border-radius:999px;background:var(--green);color:#000;font:inherit;font-size:16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .12s, background .12s}
+  .go svg{width:19px;height:19px;fill:none;stroke:#000;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .go:hover{background:var(--green2);transform:scale(1.012)}
+  .go:disabled{opacity:.7;cursor:wait;transform:none}
+  .ordiv{display:flex;align-items:center;gap:14px;margin:24px 2px 18px;color:var(--mut2);font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+  .ordiv::before,.ordiv::after{content:"";flex:1;height:1px;background:var(--line)}
+  .tabs{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+  .tab{border:0;background:#2a2a2a;color:#fff;font:inherit;font-size:13.5px;font-weight:700;border-radius:999px;padding:9px 18px;cursor:pointer;transition:background .12s,color .12s}
+  .tab:hover{background:#3a3a3a}
+  .tab.on{background:#fff;color:#000}
+  .helper{color:var(--mut);font-size:13px;margin:13px 2px 0;line-height:1.5}
+
+  /* ---------- Message bar ---------- */
+  .msg{display:none;margin-top:18px;border-radius:14px;padding:13px 16px;font-size:14px;line-height:1.5;font-weight:600}
+  .msg.err{display:flex;gap:11px;align-items:flex-start;background:var(--err-bg);border:1px solid var(--err-line);color:var(--err-tx)}
+  .msg.ok{display:block;background:#12291B;border:1px solid #1E4630;color:#9FE8BC}
+  .msg svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none;margin-top:1px}
+
+  /* ---------- Results ---------- */
+  .rhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:30px 2px 6px}
+  .rhead h2{font-family:Sora,sans-serif;font-size:1.28rem;margin:0}
+  .rhead .rcount{color:var(--mut);font-size:13px;white-space:nowrap}
+  .tlist{display:flex;flex-direction:column}
+  .trow{display:flex;align-items:center;gap:13px;padding:9px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+  .trow:hover{background:var(--hov)}
+  .trow.playing{background:#1f2b21}
+  .trow.playing:hover{background:#243528}
+  .tidx{width:22px;text-align:center;flex:none;color:var(--mut);font-size:13.5px;font-weight:700;position:relative}
+  .trow .miniplay{display:none;width:14px;height:14px;margin:0 auto;fill:#fff}
+  .trow:hover .tnum{display:none}
+  .trow:hover .miniplay{display:block}
+  .trow.playing .tnum{display:none}
+  .trow.playing .miniplay{display:none}
+  .teq{display:none;align-items:flex-end;justify-content:center;gap:2px;height:14px}
+  .teq i{width:3px;background:var(--green);border-radius:1px;height:5px}
+  .trow.playing .teq{display:flex}
+  .trow .rspin{display:none}
+  .trow.playing.loading .rspin{display:inline-block}
+  .trow.playing.loading .teq{display:none}
+  .trow.playing.live .teq i{animation:eq .9s ease-in-out infinite}
+  .trow.playing.live .teq i:nth-child(2){animation-delay:.25s}
+  .trow.playing.live .teq i:nth-child(3){animation-delay:.5s}
+  @keyframes eq{0%,100%{height:4px}50%{height:13px}}
+  .tcov{width:48px;height:48px;border-radius:6px;object-fit:cover;flex:none;background:#333}
+  .tmeta{flex:1;min-width:0}
+  .ttitle{font-weight:700;font-size:15px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .trow.playing .ttitle{color:var(--green)}
+  .tartist{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+  .tdur{color:var(--mut);font-size:13px;flex:none;min-width:34px;text-align:right}
+  .tbtn{flex:none;width:36px;height:36px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;text-decoration:none}
+  .tbtn svg{width:16px;height:16px}
+  .tdl{background:#2a2a2a;color:#fff}
+  .tdl svg{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .tdl:hover{background:#3a3a3a}
+  .tdl.busy{background:#2a2a2a;pointer-events:none}
+  .spin{width:16px;height:16px;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;flex:none}
+  .spin.g{border-color:rgba(29,185,84,.3);border-top-color:var(--green)}
+  .spin.k{border-color:rgba(0,0,0,.25);border-top-color:#000}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  /* collection (playlist/album) search rows */
+  .crow{display:flex;align-items:center;gap:14px;padding:10px;border-radius:12px;cursor:pointer}
+  .crow:hover{background:var(--hov)}
+  .crow img{width:56px;height:56px;border-radius:8px;object-fit:cover;flex:none;background:#333}
+  .crow .cmeta{flex:1;min-width:0}
+  .crow .cname{font-weight:700;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .crow .csub{color:var(--mut);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .crow .chev{flex:none;color:var(--mut)}
+  .crow .chev svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block}
+
+  /* collection view header */
+  .cvhead{display:flex;gap:20px;align-items:flex-end;margin-top:26px;padding:22px;border-radius:18px;background:linear-gradient(160deg,#1f3d2a,#181818 78%)}
+  .cvhead img{width:158px;height:158px;border-radius:10px;object-fit:cover;box-shadow:0 14px 34px rgba(0,0,0,.55);flex:none;background:#333}
+  .cvhead .ck{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .cvhead h2{font-family:Sora,sans-serif;font-size:1.9rem;line-height:1.15;margin:7px 0 8px}
+  .cvhead .csub2{color:var(--mut);font-size:13.5px;line-height:1.5}
+  .backbtn{display:inline-flex;align-items:center;gap:7px;margin-top:22px;background:none;border:0;color:var(--mut);font:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:4px 0}
+  .backbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .backbtn:hover{color:#fff}
+  .playall{margin-top:16px;width:56px;height:56px;border-radius:50%;border:0;background:var(--green);display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.45);transition:transform .12s,background .12s}
+  .playall svg{width:23px;height:23px;fill:#000;margin-left:2px}
+  .playall:hover{background:var(--green2);transform:scale(1.05)}
+
+  .loadmore{display:block;margin:20px auto 0;background:#2a2a2a;border:1px solid #3a3a3a;color:#fff;font:inherit;font-weight:800;font-size:14px;border-radius:999px;padding:12px 26px;cursor:pointer}
+  .loadmore:hover{background:#3a3a3a}
+  .loadmore:disabled{opacity:.65;cursor:wait}
+
+  /* skeletons */
+  .sklrow{display:flex;align-items:center;gap:13px;padding:9px 10px}
+  .sklrow .sk{border-radius:6px;background:#242424;position:relative;overflow:hidden;flex:none}
+  .sklrow .sk::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);animation:shim 1.2s infinite;transform:translateX(-100%)}
+  @keyframes shim{to{transform:translateX(100%)}}
+  .sklrow .ln{flex:1}
+  .sklrow .ln .sk{height:12px;margin-bottom:8px}
+  .sklrow .ln .sk:last-child{margin-bottom:0;width:55%}
+
+  /* ---------- Steps / footer ---------- */
+  .steps{margin-top:38px}
+  .steps h2{font-family:Sora,sans-serif;font-size:1.18rem;margin:0 0 12px}
+  .step{display:flex;gap:13px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .step:last-child{border-bottom:0}
+  .step .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--green);color:#000;font-weight:800;font-size:14px;display:grid;place-items:center}
+  .step b{font-size:15px}
+  .step p{margin:2px 0 0;color:var(--mut);font-size:13.5px;line-height:1.5}
+  .fine{text-align:center;color:var(--mut2);font-size:12.5px;margin-top:26px;line-height:1.55}
+  .foot{text-align:center;color:var(--mut);font-size:13.5px;margin-top:10px}
+  .foot a{color:var(--green);font-weight:700;text-decoration:none}
+
+  /* ---------- Player bar ---------- */
+  .player{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#000;border-top:1px solid var(--line);padding:10px 18px 12px;box-shadow:0 -12px 34px rgba(0,0,0,.5)}
+  .player[hidden]{display:none}
+  .pseek{display:flex;align-items:center;gap:11px;max-width:1020px;margin:0 auto}
+  .ptime{font-size:11.5px;color:var(--mut);min-width:36px;text-align:center;font-variant-numeric:tabular-nums}
+  input[type=range].seek{flex:1;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:#4d4d4d;outline:none;cursor:pointer;padding:0;border:0;min-height:0}
+  input[type=range].seek::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.5);opacity:0;transition:opacity .12s}
+  input[type=range].seek::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:#fff;opacity:0}
+  .pseek:hover input[type=range].seek::-webkit-slider-thumb{opacity:1}
+  .pseek:hover input[type=range].seek::-moz-range-thumb{opacity:1}
+  @media(hover:none){input[type=range].seek::-webkit-slider-thumb{opacity:1}input[type=range].seek::-moz-range-thumb{opacity:1}}
+  .prow{display:flex;align-items:center;gap:16px;max-width:1020px;margin:8px auto 0}
+  .pinfo{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+  .pinfo img{width:52px;height:52px;border-radius:6px;object-fit:cover;background:#333;flex:none}
+  .pinfo .pt{min-width:0}
+  .pinfo .pt b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pinfo .pt span{display:block;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+  .pctrl{display:flex;align-items:center;gap:14px;flex:none}
+  .cbtn{width:38px;height:38px;border-radius:50%;border:0;background:none;color:#bdbdbd;display:grid;place-items:center;cursor:pointer;padding:0}
+  .cbtn svg{width:21px;height:21px;fill:currentColor}
+  .cbtn:hover{color:#fff}
+  .cbtn:disabled{opacity:.35;cursor:default}
+  .pmain{width:46px;height:46px;border-radius:50%;border:0;background:#fff;color:#000;display:grid;place-items:center;cursor:pointer;padding:0;transition:transform .12s}
+  .pmain svg{width:20px;height:20px;fill:#000}
+  .pmain:hover{transform:scale(1.05)}
+  .pright{display:flex;align-items:center;gap:9px;flex:1;justify-content:flex-end}
+  .pright .vicon{width:19px;height:19px;fill:#bdbdbd;flex:none}
+  input[type=range].vol{width:92px;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:#4d4d4d;outline:none;cursor:pointer;padding:0;border:0;min-height:0}
+  input[type=range].vol::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;background:#fff}
+  input[type=range].vol::-moz-range-thumb{width:11px;height:11px;border:0;border-radius:50%;background:#fff}
+  .pdl{width:40px;height:40px;border-radius:50%;background:var(--green);display:grid;place-items:center;text-decoration:none;flex:none;transition:background .12s,transform .12s}
+  .pdl svg{width:18px;height:18px;fill:none;stroke:#000;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .pdl:hover{background:var(--green2);transform:scale(1.05)}
+  @media(max-width:640px){
+    .hero h1{font-size:1.95rem}
+    .panel{padding:16px}
+    .cvhead{flex-direction:column;align-items:flex-start;gap:14px}
+    .cvhead img{width:118px;height:118px}
+    .cvhead h2{font-size:1.45rem}
+    .pright .vol,.pright .vicon{display:none}
+    .player{padding:9px 12px 10px}
+    .pinfo img{width:44px;height:44px}
+    .tdur{display:none}
+    .wrap{padding:0 14px 200px}
+  }
+</style>
 </head>
 <body>
-<p>This downloader has been merged into one tool — the <a href="/downloader">Universal Download</a>. Taking you there now&hellip;</p>
+<div class="wrap">
+<!-- Spotify Downloader - HamzaEditz · app-style player page -->
+
+<header class="topbar">
+  <a class="brand" href="/">
+    <span class="mark"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+    <span class="bname">HamzaEditz<small>Spotify Downloader</small></span>
+  </a>
+  <div class="tactions">
+    <a class="pill" href="/downloader"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Universal</a>
+    <a class="pill icon" href="/tools-hub" aria-label="All tools"><svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></a>
+  </div>
+</header>
+
+<section class="hero">
+  <span class="badge"><i></i>Free &middot; Play in your browser &middot; MP3 downloads</span>
+  <svg class="slogo" viewBox="0 0 24 24" fill="#1DB954" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.42 1.56-.299.421-1.02.599-1.56.3z"/></svg>
+  <h1>The <em>free</em> Spotify downloader</h1>
+  <p class="sub">Search any song, playlist or album — press play and listen right here, or save the MP3 to your device. No account, no sign-up.</p>
+</section>
+
+<div class="panel">
+  <p class="flabel"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Download by link</p>
+  <div class="inwrap">
+    <span class="gic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
+    <input id="link" type="url" placeholder="Paste a Spotify link — track, album or playlist" inputmode="url" autocomplete="off" spellcheck="false">
+    <button class="clearx" id="linkClear" type="button" aria-label="Clear link" style="display:none"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    <button class="paste" id="linkPaste" type="button">Paste</button>
+  </div>
+  <button class="go" id="fetchBtn" type="button"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Fetch song</button>
+
+  <div class="ordiv"><span>or search by name</span></div>
+
+  <div class="inwrap">
+    <span class="gic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>
+    <input id="q" type="search" placeholder="Search a song, artist, playlist or album" autocomplete="off" spellcheck="false">
+    <button class="clearx" id="qClear" type="button" aria-label="Clear search" style="display:none"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    <button class="paste" id="searchBtn" type="button">Search</button>
+  </div>
+  <div class="tabs" id="tabs">
+    <button class="tab on" type="button" data-type="track">Tracks</button>
+    <button class="tab" type="button" data-type="playlist">Playlists</button>
+    <button class="tab" type="button" data-type="album">Albums</button>
+  </div>
+  <p class="helper">Tip: press play on any song to listen instantly — the green button on a row saves that song as an MP3 instead.</p>
+</div>
+
+<div class="msg" id="msg"></div>
+
+<section id="results"></section>
+<section id="collection" hidden></section>
+
+<section class="steps">
+  <h2>How it works</h2>
+  <div class="step"><span class="n">1</span><div><b>Search or paste a link</b><p>Type a song name above, or paste any Spotify track, album or playlist link.</p></div></div>
+  <div class="step"><span class="n">2</span><div><b>Press play</b><p>Tap a song and it starts playing right here — use the player bar to pause, skip and seek.</p></div></div>
+  <div class="step"><span class="n">3</span><div><b>Save the MP3</b><p>Tap the download button on any song, or in the player bar, to save it to your device.</p></div></div>
+</section>
+
+<p class="fine">For personal use only. Please respect the creators' rights.</p>
+<p class="foot">Free tool by <b>HamzaEditz</b> &middot; <a href="/tools-hub">Open Tools Hub</a></p>
+
+</div>
+
+<div class="player" id="playerBar" hidden>
+  <div class="pseek">
+    <span class="ptime" id="curT">0:00</span>
+    <input type="range" class="seek" id="seek" min="0" max="1000" value="0" aria-label="Seek">
+    <span class="ptime" id="durT">0:00</span>
+  </div>
+  <div class="prow">
+    <div class="pinfo">
+      <img id="pCover" alt="">
+      <div class="pt"><b id="pTitle">—</b><span id="pArtist">—</span></div>
+    </div>
+    <div class="pctrl">
+      <button class="cbtn" id="prevBtn" type="button" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button>
+      <button class="pmain" id="playBtn" type="button" aria-label="Play or pause"><svg id="playIco" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+      <button class="cbtn" id="nextBtn" type="button" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button>
+    </div>
+    <div class="pright">
+      <svg class="vicon" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+      <input type="range" class="vol" id="vol" min="0" max="100" value="90" aria-label="Volume">
+      <a class="pdl" id="pDl" href="#" download aria-label="Download current track as MP3"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></a>
+    </div>
+  </div>
+</div>
+<audio id="au" preload="metadata"></audio>
+<script>
+const $ = function(id){ return document.getElementById(id); };
+const au = $('au'), resultsEl = $('results'), collEl = $('collection'), msgEl = $('msg');
+const linkInp = $('link'), qInp = $('q'), fetchBtn = $('fetchBtn'), searchBtn = $('searchBtn');
+const playerBar = $('playerBar'), playBtn = $('playBtn'), seekEl = $('seek'), volEl = $('vol');
+const DL_SVG = '<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+const PLAY_SVG = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+const PAUSE_SVG = '<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+const CHEV_SVG = '<svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg>';
+let uid = 0;
+
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]; }); }
+function fmtDur(s){ s = parseInt(s, 10) || 0; if (!s) return ''; const m = Math.floor(s / 60), r = s % 60; return m + ':' + (r < 10 ? '0' : '') + r; }
+function fmtT(s){ if (!isFinite(s) || s < 0) s = 0; const m = Math.floor(s / 60), r = Math.floor(s % 60); return m + ':' + (r < 10 ? '0' : '') + r; }
+function findLink(t){ const m = String(t).match(/https?:\/\/[^\s<>"']+|spotify:(track|album|playlist|episode):[A-Za-z0-9]+/); return m ? m[0].replace(/[).,;]+$/, '') : ''; }
+function streamUrl(t){ return '/api/spot?mode=stream&title=' + encodeURIComponent(t.title) + '&artist=' + encodeURIComponent(t.artist || ''); }
+function dlUrl(t){ return streamUrl(t) + '&dl=1'; }
+function fileName(t){ const b = (t.title + (t.artist ? ' - ' + t.artist : '')).replace(/[\\/:*?"<>|]/g, '').slice(0, 90).trim(); return (b || 'track') + '.mp3'; }
+
+function showMsg(text, isErr){
+  msgEl.className = 'msg ' + (isErr ? 'err' : 'ok');
+  msgEl.innerHTML = (isErr ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>' : '') + '<span>' + esc(text) + '</span>';
+}
+function hideMsg(){ msgEl.className = 'msg'; msgEl.innerHTML = ''; }
+
+async function apiPost(body){
+  const r = await fetch('/api/spot', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  return r.json();
+}
+
+/* ================= Player ================= */
+let queue = [], cur = -1, curTrack = null, isPlaying = false, isLoading = false, seeking = false;
+
+function startTrack(){
+  const t = queue[cur];
+  if (!t) return;
+  curTrack = t;
+  $('pCover').src = t.cover || '';
+  $('pTitle').textContent = t.title || 'Unknown title';
+  $('pArtist').textContent = t.artist || '';
+  const pd = $('pDl');
+  pd.href = dlUrl(t);
+  pd.setAttribute('download', fileName(t));
+  playerBar.hidden = false;
+  isLoading = true; isPlaying = false;
+  updatePlayerUI();
+  au.src = streamUrl(t);
+  const p = au.play();
+  if (p && p.catch) p.catch(function(){});
+  document.title = t.title + (t.artist ? ' · ' + t.artist : '') + ' — HamzaEditz';
+}
+function playFrom(list, idx){ queue = list; cur = idx; startTrack(); }
+function togglePlay(){
+  if (!curTrack) return;
+  if (au.paused) { const p = au.play(); if (p && p.catch) p.catch(function(){}); }
+  else au.pause();
+}
+function updatePlayerUI(){
+  playBtn.innerHTML = isLoading ? '<span class="spin k"></span>' : (isPlaying ? PAUSE_SVG : PLAY_SVG);
+  $('prevBtn').disabled = cur <= 0;
+  $('nextBtn').disabled = cur < 0 || cur >= queue.length - 1;
+  refreshRowStates();
+}
+function refreshRowStates(){
+  document.querySelectorAll('.trow').forEach(function(row){
+    const on = curTrack && +row.dataset.tid === curTrack._id;
+    row.classList.toggle('playing', !!on);
+    row.classList.toggle('live', !!on && isPlaying);
+    row.classList.toggle('loading', !!on && isLoading);
+  });
+}
+playBtn.addEventListener('click', togglePlay);
+$('prevBtn').addEventListener('click', function(){ if (cur > 0) { cur--; startTrack(); } });
+$('nextBtn').addEventListener('click', function(){ if (cur < queue.length - 1) { cur++; startTrack(); } });
+au.addEventListener('play', function(){ isPlaying = true; isLoading = false; updatePlayerUI(); });
+au.addEventListener('playing', function(){ isPlaying = true; isLoading = false; updatePlayerUI(); });
+au.addEventListener('pause', function(){ isPlaying = false; updatePlayerUI(); });
+au.addEventListener('loadstart', function(){ if (curTrack) { isLoading = true; updatePlayerUI(); } });
+au.addEventListener('waiting', function(){ if (curTrack) { isLoading = true; updatePlayerUI(); } });
+au.addEventListener('canplay', function(){ isLoading = false; updatePlayerUI(); });
+au.addEventListener('loadedmetadata', function(){ $('durT').textContent = fmtT(au.duration); });
+au.addEventListener('timeupdate', function(){
+  if (seeking || !isFinite(au.duration) || !au.duration) return;
+  const pc = Math.round(au.currentTime / au.duration * 1000);
+  seekEl.value = pc;
+  paintRange(seekEl, pc / 10, '#1DB954');
+  $('curT').textContent = fmtT(au.currentTime);
+});
+au.addEventListener('ended', function(){
+  if (cur < queue.length - 1) { cur++; startTrack(); }
+  else { isPlaying = false; updatePlayerUI(); }
+});
+au.addEventListener('error', function(){
+  if (!curTrack) return;
+  isLoading = false; isPlaying = false; updatePlayerUI();
+  showMsg('Couldn\'t play "' + curTrack.title + '" right now. The download button on the song usually still works — try that instead.', true);
+});
+seekEl.addEventListener('input', function(){
+  seeking = true;
+  paintRange(seekEl, seekEl.value / 10, '#1DB954');
+  if (isFinite(au.duration) && au.duration) $('curT').textContent = fmtT(seekEl.value / 1000 * au.duration);
+});
+seekEl.addEventListener('change', function(){
+  if (isFinite(au.duration) && au.duration) au.currentTime = seekEl.value / 1000 * au.duration;
+  seeking = false;
+});
+function paintRange(el, pc, color){
+  el.style.background = 'linear-gradient(90deg,' + color + ' ' + pc + '%,#4d4d4d ' + pc + '%)';
+}
+volEl.addEventListener('input', function(){ au.volume = volEl.value / 100; paintRange(volEl, volEl.value, '#B3B3B3'); });
+au.volume = 0.9;
+paintRange(volEl, 90, '#B3B3B3');
+paintRange(seekEl, 0, '#1DB954');
+
+/* ================= Rows ================= */
+function trackRow(t, i){
+  return '<div class="trow" data-tid="' + t._id + '">'
+    + '<span class="tidx"><span class="tnum">' + (i + 1) + '</span>'
+    + '<svg class="miniplay" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>'
+    + '<span class="teq"><i></i><i></i><i></i></span><span class="rspin spin g"></span></span>'
+    + '<img class="tcov" src="' + esc(t.cover) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'
+    + '<div class="tmeta"><div class="ttitle">' + esc(t.title) + '</div><div class="tartist">' + esc(t.artist) + '</div></div>'
+    + (t.duration ? '<span class="tdur">' + fmtDur(t.duration) + '</span>' : '')
+    + '<a class="tbtn tdl" data-dl href="' + esc(dlUrl(t)) + '" download="' + esc(fileName(t)) + '" aria-label="Download MP3" title="Download MP3">' + DL_SVG + '</a>'
+    + '</div>';
+}
+function skeletonRows(n){
+  let h = '<div class="tlist">';
+  for (let i = 0; i < n; i++) h += '<div class="sklrow"><div class="sk" style="width:48px;height:48px"></div><div class="ln"><div class="sk"></div><div class="sk"></div></div></div>';
+  return h + '</div>';
+}
+function dlBusy(a){
+  if (a.dataset.busy) return;
+  a.dataset.busy = '1';
+  const old = a.innerHTML;
+  a.innerHTML = '<span class="spin"></span>';
+  a.classList.add('busy');
+  setTimeout(function(){ a.innerHTML = old; a.classList.remove('busy'); delete a.dataset.busy; }, 4500);
+}
+
+/* ================= Search ================= */
+const searchState = { type: 'track', total: 0, items: [], busy: false };
+
+function setSearchBusy(b){
+  searchBtn.disabled = b;
+  searchBtn.innerHTML = b ? '<span class="spin"></span>' : 'Search';
+}
+function renderSearch(){
+  const items = searchState.items, type = searchState.type;
+  if (!items.length){
+    resultsEl.innerHTML = '<div class="rhead"><h2>No results</h2></div><p style="color:var(--mut);margin:4px 2px">Nothing matched that search. Check the spelling or try another song name.</p>';
+    return;
+  }
+  let h = '';
+  if (type === 'track'){
+    h += '<div class="rhead"><h2>Tracks</h2><span class="rcount">' + searchState.total + ' results</span></div><div class="tlist">';
+    h += items.map(trackRow).join('');
+    h += '</div>';
+  } else {
+    const label = type === 'playlist' ? 'Playlists' : 'Albums';
+    h += '<div class="rhead"><h2>' + label + '</h2><span class="rcount">' + searchState.total + ' results</span></div><div class="tlist">';
+    h += items.map(function(r, i){
+      return '<div class="crow" data-open="' + i + '"><img src="' + esc(r.cover) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'
+        + '<div class="cmeta"><div class="cname">' + esc(r.title) + '</div><div class="csub">' + (type === 'playlist' ? 'Playlist' : 'Album') + (r.artist ? ' &middot; ' + esc(r.artist) : '') + '</div></div>'
+        + '<span class="chev">' + CHEV_SVG + '</span></div>';
+    }).join('');
+    h += '</div>';
+  }
+  if (items.length < searchState.total) h += '<button class="loadmore" id="moreBtn" type="button">Load more</button>';
+  resultsEl.innerHTML = h;
+  refreshRowStates();
+}
+async function doSearch(append){
+  const q = qInp.value.trim();
+  if (!q){ showMsg('Type a song name in the search box first.', true); qInp.focus(); return; }
+  if (searchState.busy) return;
+  searchState.busy = true;
+  if (!append){ searchState.items = []; searchState.total = 0; closeCollection(); resultsEl.innerHTML = skeletonRows(6); }
+  setSearchBusy(true);
+  const moreBtn = $('moreBtn');
+  if (append && moreBtn){ moreBtn.disabled = true; moreBtn.innerHTML = '<span class="spin"></span>'; }
+  try {
+    const d = await apiPost({ step: 'search', q: q, type: searchState.type, limit: 30, offset: searchState.items.length });
+    if (!d || d.success === false){
+      showMsg((d && d.error) || 'Search failed — please try again.', true);
+      if (!append) resultsEl.innerHTML = '';
+    } else {
+      hideMsg();
+      searchState.total = d.total || 0;
+      const items = (d.results || []).map(function(r){
+        return { _id: ++uid, title: r.name || '', artist: r.artist || '', cover: r.cover || '', duration: 0, url: r.url || '', type: r.type || searchState.type };
+      });
+      searchState.items = searchState.items.concat(items);
+      renderSearch();
+    }
+  } catch(e){
+    showMsg('Something went wrong while searching. Please try again.', true);
+    if (!append) resultsEl.innerHTML = '';
+  }
+  searchState.busy = false;
+  setSearchBusy(false);
+}
+searchBtn.addEventListener('click', function(){ doSearch(false); });
+qInp.addEventListener('keydown', function(e){ if (e.key === 'Enter') doSearch(false); });
+$('tabs').addEventListener('click', function(e){
+  const b = e.target.closest('.tab');
+  if (!b || b.dataset.type === searchState.type) return;
+  document.querySelectorAll('.tab').forEach(function(x){ x.classList.toggle('on', x === b); });
+  searchState.type = b.dataset.type;
+  if (qInp.value.trim()) doSearch(false);
+});
+
+/* ================= Collection view ================= */
+let collState = null;
+function renderCollection(){
+  if (!collState) return;
+  const c = collState;
+  let h = '<button class="backbtn" id="backBtn" type="button"><svg viewBox="0 0 24 24"><polyline points="15 6 9 12 15 18"/></svg>Back to results</button>';
+  h += '<div class="cvhead"><img src="' + esc(c.cover) + '" alt="" onerror="this.style.visibility=\'hidden\'"><div>'
+    + '<span class="ck">' + esc(c.kind) + '</span><h2>' + esc(c.title) + '</h2>'
+    + '<p class="csub2">' + esc(c.sub) + (c.sub ? ' &middot; ' : '') + c.tracks.length + ' songs</p>'
+    + '<button class="playall" id="playAllBtn" type="button" aria-label="Play all"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>'
+    + '</div></div>';
+  h += '<div class="tlist" style="margin-top:14px">' + c.tracks.map(trackRow).join('') + '</div>';
+  collEl.innerHTML = h;
+  collEl.hidden = false;
+  resultsEl.style.display = 'none';
+  refreshRowStates();
+}
+function closeCollection(){
+  collEl.hidden = true;
+  collEl.innerHTML = '';
+  collState = null;
+  resultsEl.style.display = '';
+}
+function collectionSkeleton(){
+  collEl.innerHTML = '<div class="cvhead"><div class="sk" style="width:158px;height:158px;border-radius:10px;background:#242424"></div><div><div class="sk" style="width:220px;height:22px;border-radius:6px;background:#242424"></div></div></div>' + skeletonRows(6);
+  collEl.hidden = false;
+  resultsEl.style.display = 'none';
+}
+async function openCollectionByUrl(url, seed){
+  hideMsg();
+  collectionSkeleton();
+  try {
+    const d = await apiPost({ step: 'spotify', url: url });
+    if (!d || !d.items || !d.items.length){
+      showMsg('Could not open that one — it may be unavailable or private.', true);
+      closeCollection();
+      return;
+    }
+    const meta = d.meta || {};
+    const cover = meta.thumbnail || (seed && seed.cover) || '';
+    const tracks = d.items.map(function(it){
+      return { _id: ++uid, title: it.title || '', artist: it.artist || '', cover: it.thumbnail || cover, duration: it.duration || 0 };
+    });
+    let sub = '';
+    if (meta.owner) sub = 'By ' + meta.owner;
+    else if (d.type === 'album' && tracks[0]) sub = tracks[0].artist;
+    else if (seed && seed.artist) sub = seed.artist;
+    collState = {
+      title: meta.title || (seed && seed.title) || 'Playlist',
+      kind: d.type === 'album' ? 'Album' : (d.type === 'track' ? 'Track' : 'Playlist'),
+      sub: sub, cover: cover, tracks: tracks
+    };
+    renderCollection();
+  } catch(e){
+    showMsg('Something went wrong opening that. Please try again.', true);
+    closeCollection();
+  }
+}
+
+/* ================= Download by link ================= */
+const FETCH_HTML = fetchBtn.innerHTML;
+function setFetchBusy(b){
+  fetchBtn.disabled = b;
+  fetchBtn.innerHTML = b ? '<span class="spin k"></span>Fetching...' : FETCH_HTML;
+}
+async function fetchLink(){
+  const link = findLink(linkInp.value);
+  if (!link){ showMsg('Paste a Spotify link in the box first, then tap Fetch song.', true); linkInp.focus(); return; }
+  let url = link;
+  const um = url.match(/^spotify:(track|album|playlist|episode):([A-Za-z0-9]+)/);
+  if (um) url = 'https://open.spotify.com/' + um[1] + '/' + um[2];
+  if (!/spotify\.com\/(track|album|playlist|episode)\//.test(url) && !/spotify\.(link|app\.link)\//.test(url)){
+    showMsg('That doesn\'t look like a Spotify link. Copy a track, album or playlist link from Spotify and try again.', true);
+    return;
+  }
+  setFetchBusy(true);
+  hideMsg();
+  try {
+    const d = await apiPost({ step: 'spotify', url: url });
+    if (!d || !d.items || !d.items.length){
+      showMsg('No songs found at that link. It may be private or removed — check the link and try again.', true);
+    } else if (d.type === 'track'){
+      const it = d.items[0];
+      const tracks = d.items.map(function(x){
+        return { _id: ++uid, title: x.title || '', artist: x.artist || '', cover: x.thumbnail || '', duration: x.duration || 0 };
+      });
+      collState = { title: it.title || 'Track', kind: 'Track', sub: it.artist || '', cover: it.thumbnail || '', tracks: tracks };
+      renderCollection();
+      collEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      await openCollectionByUrl(url, null);
+    }
+  } catch(e){
+    showMsg('Something went wrong while fetching. Please try again.', true);
+  }
+  setFetchBusy(false);
+}
+fetchBtn.addEventListener('click', fetchLink);
+linkInp.addEventListener('keydown', function(e){ if (e.key === 'Enter') fetchLink(); });
+
+/* ================= List clicks (delegated) ================= */
+function onListClick(e){
+  const dl = e.target.closest('[data-dl]');
+  if (dl){ dlBusy(dl); return; }
+  if (e.target.closest('#moreBtn')){ doSearch(true); return; }
+  if (e.target.closest('#backBtn')){ closeCollection(); return; }
+  if (e.target.closest('#playAllBtn')){
+    if (collState && collState.tracks.length) playFrom(collState.tracks, 0);
+    return;
+  }
+  const crow = e.target.closest('[data-open]');
+  if (crow){
+    const item = searchState.items[+crow.dataset.open];
+    if (item) openCollectionByUrl(item.url, item);
+    return;
+  }
+  const row = e.target.closest('.trow');
+  if (!row) return;
+  const list = collEl.contains(row) ? (collState ? collState.tracks : []) : searchState.items;
+  const idx = list.findIndex(function(t){ return t._id === +row.dataset.tid; });
+  if (idx < 0) return;
+  if (curTrack && curTrack._id === list[idx]._id && queue === list){ togglePlay(); return; }
+  playFrom(list, idx);
+}
+resultsEl.addEventListener('click', onListClick);
+collEl.addEventListener('click', onListClick);
+
+/* ================= Inputs: clear + paste ================= */
+function wireClear(inp, btn){
+  function sync(){ btn.style.display = inp.value ? 'grid' : 'none'; }
+  inp.addEventListener('input', sync);
+  btn.addEventListener('click', function(){ inp.value = ''; sync(); inp.focus(); });
+  sync();
+}
+wireClear(linkInp, $('linkClear'));
+wireClear(qInp, $('qClear'));
+const linkPaste = $('linkPaste');
+if (navigator.clipboard && navigator.clipboard.readText){
+  linkPaste.addEventListener('click', async function(){
+    try {
+      const t = await navigator.clipboard.readText();
+      if (t){ linkInp.value = t; linkInp.dispatchEvent(new Event('input', { bubbles: true })); linkInp.focus(); }
+      else showMsg('Your clipboard looks empty — copy a Spotify link first, then tap Paste.', false);
+    } catch(e){
+      linkInp.focus();
+      showMsg('Couldn\'t read the clipboard — tap the box, long-press and choose Paste.', false);
+    }
+  });
+} else {
+  linkPaste.style.display = 'none';
+}
+</script>
+<script src="hamza-ui.js?v=7"></script>
+<script src="hamza-ads.js?v=3"></script>
 </body>
 </html>

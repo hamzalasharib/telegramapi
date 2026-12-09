@@ -90,6 +90,47 @@ def _search(req):
     return 200, {"success": True, "total": raw.get("total", len(results)),
                  "results": results}
 
+_TUNNEL_CACHE = {}  # (title, artist) -> (tunnel url, ts); warm-instance only
+
+def _resolve_tunnel(title, artist):
+    """Resolve a track (by title + artist) to its short-lived audio
+    tunnel URL, entirely server-side, so callers only ever talk to
+    this API. Tunnel URLs live for minutes; cache briefly so media
+    Range requests reuse one resolution."""
+    import time
+    key = (title.lower(), artist.lower())
+    now = time.time()
+    hit = _TUNNEL_CACHE.get(key)
+    if hit and now - hit[1] < 360:
+        return hit[0]
+    got = out = None
+    for _attempt in range(2):
+        try:
+            got = call("POST", "get-id/", {"title": title, "artist": artist})
+            vid = got.get("videoId") if isinstance(got, dict) else None
+            if not vid:
+                return None
+            out = call("POST", "download/", {
+                "videoId": vid, "candidateIds": got.get("candidateIds", []),
+                "format": "mp3", "title": title, "licenseKey": None})
+            break
+        except Exception:
+            got = out = None
+    if not isinstance(out, dict):
+        return None
+    dl = None
+    if isinstance(out, dict):
+        dl = out.get("downloadUrl") or out.get("mediaUrl") or out.get("url")
+    if not dl:
+        return None
+    host = urllib.parse.urlparse(dl).netloc.lower().split(":")[0]
+    if not (host == "dlsrv.online" or host.endswith(".dlsrv.online")):
+        return None
+    if len(_TUNNEL_CACHE) > 24:
+        _TUNNEL_CACHE.clear()
+    _TUNNEL_CACHE[key] = (dl, now)
+    return dl
+
 def _hz_blocked(h):
     """Origin lock (added 2026-12-01): only pages on Hamza's own
     domains may call this API. Direct scripts and other websites
@@ -151,19 +192,41 @@ class handler(BaseHTTPRequestHandler):
         except Exception as e:
             return self._send(502, {"error": f"Upstream unreachable: {str(e)[:80]}"})
 
-    def do_GET(self):
-        if _hz_blocked(self): return
-        q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
-        if q.get("mode", [""])[0] != "media":
-            return self._send(405, {"error": "POST only"})
-        u = (q.get("u", [""]) or [""])[0]
-        host = urllib.parse.urlparse(u).netloc.lower().split(":")[0]
-        if not (host == "dlsrv.online" or host.endswith(".dlsrv.online")):
-            return self._send(400, {"error": "Bad media host"})
-        try:
-            ctype, data = _fetch_media(u)
-        except Exception as e:
-            return self._send(502, {"error": f"Media unavailable: {str(e)[:60]}"})
+    def _get_stream(self, q):
+        """Playable/downloadable MP3 for a track, addressed only by
+        title + artist: /api/spot?mode=stream&title=..&artist=..
+        (add &dl=1 for an attachment download). The browser never
+        sees any upstream URL."""
+        title = (q.get("title", [""])[0] or "").strip()[:200]
+        artist = (q.get("artist", [""])[0] or "").strip()[:200]
+        if not title:
+            return self._send(400, {"error": "Missing title"})
+        ctype = data = None
+        for _attempt in range(2):
+            try:
+                u = _resolve_tunnel(title, artist)
+            except Exception:
+                u = None
+            if not u:
+                break
+            try:
+                ctype, data = _fetch_media(u)
+                break
+            except Exception:
+                ctype = data = None
+                _TUNNEL_CACHE.pop((title.lower(), artist.lower()), None)
+        if data is None:
+            return self._send(502, {"error": "Playback unavailable for this track"})
+        dl_name = None
+        if (q.get("dl", [""])[0] == "1"):
+            base = (title + (" - " + artist if artist else "")).strip()
+            base = "".join(c for c in base
+                           if ord(c) < 128
+                           and (c.isalnum() or c in " ._-"))[:90].strip()
+            dl_name = (base or "track") + ".mp3"
+        return self._serve_audio(ctype, data, dl_name)
+
+    def _serve_audio(self, ctype, data, dl_name=None):
         total = len(data)
         start, end, code = 0, total - 1, 200
         rng = self.headers.get("Range", "")
@@ -189,8 +252,29 @@ class handler(BaseHTTPRequestHandler):
         self.send_header("Accept-Ranges", "bytes")
         if code == 206:
             self.send_header("Content-Range", f"bytes {start}-{end}/{total}")
+        if dl_name:
+            self.send_header("Content-Disposition",
+                             'attachment; filename="' + dl_name + '"')
         self.end_headers()
         self.wfile.write(body)
+
+    def do_GET(self):
+        if _hz_blocked(self): return
+        q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+        mode = q.get("mode", [""])[0]
+        if mode == "stream":
+            return self._get_stream(q)
+        if mode != "media":
+            return self._send(405, {"error": "POST only"})
+        u = (q.get("u", [""]) or [""])[0]
+        host = urllib.parse.urlparse(u).netloc.lower().split(":")[0]
+        if not (host == "dlsrv.online" or host.endswith(".dlsrv.online")):
+            return self._send(400, {"error": "Bad media host"})
+        try:
+            ctype, data = _fetch_media(u)
+        except Exception as e:
+            return self._send(502, {"error": f"Media unavailable: {str(e)[:60]}"})
+        return self._serve_audio(ctype, data)
 
     def log_message(self, *args):
         pass
