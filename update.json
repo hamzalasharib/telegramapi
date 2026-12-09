@@ -2,6 +2,18 @@
   "app": "Dhunn",
   "changelog": [
     {
+      "version": "2.52.2",
+      "date": "2026-12-09",
+      "changes": [
+        "Fixed: Spotify search in the Search tab showed no results — search works again, and if a search ever fails you now get a message with a Retry button instead of a blank list",
+        "New in Search: Artists — a fourth chip next to Tracks, Playlists and Albums; tap an artist to open their songs",
+        "Your own app icon is back: the exact artwork you picked, on the launcher and in About — not a redraw",
+        "About page redesigned: clean and simple — your icon, the version, what the app does, and the developer links",
+        "Lyrics: the translate chip now cycles Original, Urdu, English — and synced lyrics fade in and out smoothly as the song moves",
+        "The classic UI now uses the same text sizes as the New UI"
+      ]
+    },
+    {
       "version": "2.52.1",
       "date": "2026-12-09",
       "changes": [
@@ -522,11 +534,11 @@
     }
   ],
   "latest": {
-    "versionName": "2.52.1",
-    "versionCode": 64,
-    "apkUrl": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/dhunn/DHUNN-v2.52.1.apk",
+    "versionName": "2.52.2",
+    "versionCode": 65,
+    "apkUrl": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/dhunn/DHUNN-v2.52.2.apk",
     "forceUpdate": false,
-    "notes": "Spotify search is now Dhunn's own — real tracks, playlists and albums in Search, and playlist/album results open their full song list."
+    "notes": "Spotify search is fixed — plus your own icon is back, Artists in Search, and a cleaner About page."
   },
   "pcLatest": {
     "versionName": "1.3.0",
