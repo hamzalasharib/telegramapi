@@ -124,6 +124,16 @@ section.dark .kick::before,section.dark .kick::after{background:var(--kick-d)}
 .shots figure{flex:0 0 auto;width:200px;scroll-snap-align:start}
 .shots img{width:200px;height:356px;object-fit:cover;border-radius:18px;border:1px solid var(--line);background:#fff;padding:6px;box-shadow:0 1px 2px rgba(0,0,0,.25),0 16px 36px rgba(0,0,0,.35)}
 .shots figcaption{color:var(--on-dark-mut);font-size:13.5px;margin-top:10px;text-align:center}
+/* Showcase — the user's own 3D renders on a soft dark band inside the light page */
+.showband{margin:38px auto 0;max-width:880px;background:var(--inkband);border-radius:24px;padding:28px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;box-shadow:0 1px 2px rgba(23,16,45,.05),0 28px 60px rgba(23,16,45,.16)}
+.showband figure{text-align:center}
+.showband a{display:block;border-radius:16px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.showband img{width:100%;height:auto;aspect-ratio:1/1;transition:transform .35s ease}
+@media (hover:hover){.showband a:hover img{transform:scale(1.03)}}
+.showband figcaption{color:var(--on-dark);font-family:var(--font-d);font-size:15px;font-weight:600;margin-top:14px}
+@media (max-width:700px){
+  .showband{grid-template-columns:1fr;padding:20px;gap:26px}
+}
 /* Changelog */
 .rel{padding:26px 0;border-bottom:1px solid var(--line);text-align:center}
 .rel:first-of-type{padding-top:30px}
@@ -252,6 +262,28 @@ footer a:hover{text-decoration:underline}
       <p>Dhunn is a music player for Android that plays the songs stored on your phone. When you first open it, it reads your music library and arranges it by song, artist and album, with playlists and a favourites list on top.</p>
       <p>Lyrics are a central part of the app. Dhunn fetches lyrics that scroll in time with the song, can show them in Roman script, and can translate them. A multi-band equalizer with AutoEQ profiles, a ringtone maker and a report of your listening are also built in.</p>
       <p>Dhunn is free and works without an account, and your music and listening data stay on your phone.</p>
+    </div>
+  </section>
+
+  <section id="showcase">
+    <div class="wrap">
+      <p class="kick" aria-hidden="true">Showcase</p>
+      <h2>See Dhunn in action</h2>
+      <p class="sub">The player, the lyrics and the home screen — as they look on your phone. Tap any picture to see it full size.</p>
+      <div class="showband">
+        <figure>
+          <a href="assets/showcase-player-full.webp"><img src="assets/showcase-player.webp" alt="Dhunn player screen with album art, lyrics card and playback controls" loading="lazy" width="800" height="800"></a>
+          <figcaption>Player</figcaption>
+        </figure>
+        <figure>
+          <a href="assets/showcase-lyrics-full.webp"><img src="assets/showcase-lyrics.webp" alt="Dhunn library showing the songs that have lyrics" loading="lazy" width="800" height="800"></a>
+          <figcaption>Lyrics</figcaption>
+        </figure>
+        <figure>
+          <a href="assets/showcase-home-full.webp"><img src="assets/showcase-home.webp" alt="Dhunn home screen with Spotify Download, Music Report and recently added songs" loading="lazy" width="800" height="800"></a>
+          <figcaption>Home</figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 
@@ -482,7 +514,7 @@ footer a:hover{text-decoration:underline}
   function onScroll(){hd.classList.toggle('scrolled',window.scrollY>4)}
   window.addEventListener('scroll',onScroll,{passive:true});onScroll();
   var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var els=[].slice.call(document.querySelectorAll('.appcard,.dlblock,.heroshot,.intro,.shots,section h2,section .sub,.fitem,.step,.rel,.faq .q,.support'));
+  var els=[].slice.call(document.querySelectorAll('.appcard,.dlblock,.heroshot,.intro,.shots,.showband,section h2,section .sub,.fitem,.step,.rel,.faq .q,.support'));
   els.forEach(function(el){el.classList.add('rvi')});
   ['.grid .fitem','.steps .step','.faq .q','#whatsnew .rel'].forEach(function(g){
     [].forEach.call(document.querySelectorAll(g),function(el,i){el.style.transitionDelay=Math.min(i*60,420)+'ms'});
