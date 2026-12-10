@@ -2,6 +2,17 @@
   "app": "Dhunn",
   "changelog": [
     {
+      "version": "2.53.2",
+      "date": "2026-12-10",
+      "changes": [
+        "Tap a Spotify song link (from WhatsApp, your browser or anywhere) and Dhunn opens and plays that song at once",
+        "Tap a Spotify playlist or album link and Dhunn opens showing the full song list, with a playlist icon so it is clear it is a playlist",
+        "You can also paste a Spotify link inside Dhunn, in the Spotify section — song, album or playlist, it loads automatically",
+        "Share any audio file into Dhunn (mp3, m4a, wav, flac, ogg and more) and it plays at once — Dhunn now appears in the share sheet for audio files too",
+        "Ringtone fix helper: if the ringtone permission switch is blocked, the ringtone screen and Settings now explain the exact step — open Dhunn's App info, tap the ⋮ menu, tap 'Allow restricted settings' — with a one-tap button to that page. Dhunn cannot turn it on by itself, only you can"
+      ]
+    },
+    {
       "version": "2.53.1",
       "date": "2026-12-10",
       "changes": [
@@ -559,11 +570,11 @@
     }
   ],
   "latest": {
-    "versionName": "2.53.1",
-    "versionCode": 67,
-    "apkUrl": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/dhunn/DHUNN-v2.53.1.apk",
+    "versionName": "2.53.2",
+    "versionCode": 68,
+    "apkUrl": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/dhunn/DHUNN-v2.53.2.apk",
     "forceUpdate": false,
-    "notes": "Spotify songs play again — a system setting was blocking the player, and songs now start faster and fall back to a downloaded copy if a stream fails."
+    "notes": "Tap a Spotify link and it opens in Dhunn — a song plays at once, a playlist shows its full song list. Audio files can be shared into Dhunn too, and the ringtone screen now guides you to 'Allow restricted settings' when the switch is blocked."
   },
   "pcLatest": {
     "versionName": "1.3.0",
