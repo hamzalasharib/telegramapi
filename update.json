@@ -2,6 +2,21 @@
   "app": "Dhunn",
   "changelog": [
     {
+      "version": "2.53.0",
+      "date": "2026-12-10",
+      "changes": [
+        "Fixed: Spotify songs found in Search would not play on the phone — online playback now uses a new in-app path, and if a song ever fails it retries once through the second route before showing an error",
+        "Fixed: when an online song plays, the player colours now come from that song's real album cover, same as your local songs",
+        "The New UI is removed — the classic interface is now the only one, and every feature is kept",
+        "Album art styles are now just the four best ones: Studio Sleeve, Spotify Card, CD Circle and Sleeve & Disc — if the one you used was removed, it switches to Studio Sleeve",
+        "Home greets you by the time of day now: Good morning, Good afternoon, Good evening or Good night",
+        "While a song is playing, small music notes float next to the Dhunn title — and they stop when the music stops",
+        "Ringtone maker fixed: allow the permission once and the ringtone sets itself when you come back — and the app now checks the ringtone really changed before it says done",
+        "Smoother: the mini player no longer redraws itself many times a second while a song plays, and cover colours are remembered instead of being worked out again and again",
+        "Clean-up: the old glass effects, an unused import screen and other dead code are removed — the app is leaner"
+      ]
+    },
+    {
       "version": "2.52.2",
       "date": "2026-12-09",
       "changes": [
@@ -529,16 +544,16 @@
       "q": "Does Dhunn collect my personal data?"
     },
     {
-      "a": "While a song is playing, tap the style icon at the top of the player — or go to Settings → Player & Lyrics → Album art style. There are 11 styles with a live preview.",
+      "a": "While a song is playing, tap the style icon at the top of the player — or go to Settings → Player & Lyrics → Album art style. There are 4 styles with a live preview.",
       "q": "How do I change the album art style?"
     }
   ],
   "latest": {
-    "versionName": "2.52.2",
-    "versionCode": 65,
-    "apkUrl": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/dhunn/DHUNN-v2.52.2.apk",
+    "versionName": "2.53.0",
+    "versionCode": 66,
+    "apkUrl": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/dhunn/DHUNN-v2.53.0.apk",
     "forceUpdate": false,
-    "notes": "Spotify search is fixed — plus your own icon is back, Artists in Search, and a cleaner About page."
+    "notes": "Spotify playback fixed, the classic UI is the only UI now, the ringtone maker is fixed, and Home greets you by the time of day."
   },
   "pcLatest": {
     "versionName": "1.3.0",
