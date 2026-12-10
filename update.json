@@ -2,6 +2,16 @@
   "app": "Dhunn",
   "changelog": [
     {
+      "version": "2.53.1",
+      "date": "2026-12-10",
+      "changes": [
+        "Fixed: Spotify songs would not play at all — a system security setting was blocking the app's built-in player path before any music could load; the player can now use it, so songs play again",
+        "Songs now start faster: each song downloads once inside the app and plays as it arrives, instead of the player waiting on the full stream",
+        "If a song's stream still fails, Dhunn now retries through the second route and then plays the downloaded copy — and the error message now says what actually went wrong",
+        "Removed the boxy music icon from the playing notes next to the Dhunn title — only plain music notes float now"
+      ]
+    },
+    {
       "version": "2.53.0",
       "date": "2026-12-10",
       "changes": [
@@ -549,11 +559,11 @@
     }
   ],
   "latest": {
-    "versionName": "2.53.0",
-    "versionCode": 66,
-    "apkUrl": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/dhunn/DHUNN-v2.53.0.apk",
+    "versionName": "2.53.1",
+    "versionCode": 67,
+    "apkUrl": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/dhunn/DHUNN-v2.53.1.apk",
     "forceUpdate": false,
-    "notes": "Spotify playback fixed, the classic UI is the only UI now, the ringtone maker is fixed, and Home greets you by the time of day."
+    "notes": "Spotify songs play again — a system setting was blocking the player, and songs now start faster and fall back to a downloaded copy if a stream fails."
   },
   "pcLatest": {
     "versionName": "1.3.0",
