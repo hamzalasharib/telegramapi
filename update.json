@@ -2,6 +2,21 @@
   "app": "Dhunn",
   "changelog": [
     {
+      "version": "2.53.3",
+      "date": "2026-12-10",
+      "changes": [
+        "No ads anymore — ads are removed from the app completely",
+        "The stylish lyrics card now wears the playing song's own cover, blurred, instead of a flat colour",
+        "Fixed: the lyrics card header no longer overflows on narrow phones",
+        "Liking a song now sends a small burst of hearts floating up",
+        "Smoother screen transitions, including when you go back",
+        "Accent colour now lives in one dialog — colour wheel, custom shades and presets together",
+        "Navbar corner slider now shows a live preview of the bar as you drag",
+        "Removed the outlines feature and the theme-switch animation layer — the app runs lighter",
+        "Original Telegram icon, shorter setting descriptions, and the delete-permission setting is gone"
+      ]
+    },
+    {
       "version": "2.53.2",
       "date": "2026-12-10",
       "changes": [
@@ -570,11 +585,11 @@
     }
   ],
   "latest": {
-    "versionName": "2.53.2",
-    "versionCode": 68,
-    "apkUrl": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/dhunn/DHUNN-v2.53.2.apk",
+    "versionName": "2.53.3",
+    "versionCode": 69,
+    "apkUrl": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/dhunn/DHUNN-v2.53.3.apk",
     "forceUpdate": false,
-    "notes": "Tap a Spotify link and it opens in Dhunn — a song plays at once, a playlist shows its full song list. Audio files can be shared into Dhunn too, and the ringtone screen now guides you to 'Allow restricted settings' when the switch is blocked."
+    "notes": "No ads at all now, the lyrics card wears the song's blurred cover, liking a song pops floating hearts, transitions are smoother, and the accent colour picker is one tidy dialog with a live navbar preview in Settings."
   },
   "pcLatest": {
     "versionName": "1.3.0",

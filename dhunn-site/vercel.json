@@ -1,7 +1,7 @@
 {
   "rewrites": [
     {
-      "destination": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/dhunn/DHUNN-v2.53.2.apk",
+      "destination": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/dhunn/DHUNN-v2.53.3.apk",
       "source": "/latest.apk"
     }
   ]
