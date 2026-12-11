@@ -272,6 +272,67 @@ html{overflow-x:clip}
   </div>
 </section>
 
+<!-- ================= RAMADAN COUNTDOWN ================= -->
+<section id="ramadan" style="padding:6px 0 34px">
+  <div class="wrap">
+    <div class="ramcard">
+      <div class="ramhead">
+        <span class="ramicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+        <div>
+          <div class="ramtitle" id="ramTitle">Ramadan Countdown</div>
+          <div class="ramsub" id="ramSub">First Roza expected 9 February 2027 in Pakistan</div>
+        </div>
+      </div>
+      <div class="ramgrid" id="ramGrid">
+        <div class="ramunit"><div class="ramnum" id="ramD">--</div><div class="ramlbl">Days</div></div>
+        <div class="ramunit"><div class="ramnum" id="ramH">--</div><div class="ramlbl">Hours</div></div>
+        <div class="ramunit"><div class="ramnum" id="ramM">--</div><div class="ramlbl">Minutes</div></div>
+        <div class="ramunit"><div class="ramnum" id="ramS">--</div><div class="ramlbl">Seconds</div></div>
+      </div>
+      <div class="ramnote">Expected date, subject to moon sighting.</div>
+    </div>
+  </div>
+</section>
+<style>
+.ramcard{background:#ffffff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px 24px 20px;text-align:center}
+.ramhead{display:flex;align-items:center;justify-content:center;gap:14px;text-align:left;margin-bottom:20px}
+.ramicon{width:48px;height:48px;flex:0 0 48px;border-radius:14px;background:var(--tint);color:var(--blue);display:flex;align-items:center;justify-content:center}
+.ramicon svg{width:26px;height:26px}
+.ramtitle{font-family:var(--font-head);font-size:clamp(20px,3vw,26px);font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.ramsub{color:var(--mut);font-size:14.5px;margin-top:2px}
+.ramgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:560px;margin:0 auto}
+.ramunit{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px 6px 12px}
+.ramnum{font-family:var(--font-head);font-size:clamp(28px,5vw,40px);font-weight:700;color:var(--blue);line-height:1;font-variant-numeric:tabular-nums}
+.ramlbl{color:var(--mut);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-top:8px}
+.ramnote{color:var(--mut2);font-size:12.5px;margin-top:16px}
+@media(max-width:480px){.ramgrid{gap:8px}.ramunit{padding:12px 2px 10px}}
+</style>
+<script>
+(function(){
+  var start=new Date('2027-02-09T00:00:00+05:00').getTime();
+  var end=new Date('2027-03-11T00:00:00+05:00').getTime();
+  var d=document.getElementById('ramD'),h=document.getElementById('ramH'),
+      m=document.getElementById('ramM'),s=document.getElementById('ramS');
+  function pad(n){return (n<10?'0':'')+n;}
+  function tick(){
+    var now=Date.now();
+    if(now>=end){document.getElementById('ramadan').style.display='none';return;}
+    if(now>=start){
+      document.getElementById('ramTitle').textContent='Ramadan Mubarak';
+      document.getElementById('ramSub').textContent='May this month bring you peace and blessings.';
+      document.getElementById('ramGrid').style.display='none';
+      return;
+    }
+    var diff=start-now;
+    d.textContent=Math.floor(diff/86400000);
+    h.textContent=pad(Math.floor(diff/3600000)%24);
+    m.textContent=pad(Math.floor(diff/60000)%60);
+    s.textContent=pad(Math.floor(diff/1000)%60);
+  }
+  tick();setInterval(tick,1000);
+})();
+</script>
+
 <!-- ================= LATEST ================= -->
 <section id="latest">
   <div class="wrap">
