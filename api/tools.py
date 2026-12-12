@@ -415,7 +415,7 @@ class handler(BaseHTTPRequestHandler):
         # modes stay locked.
         if action == "dlfile":
             if _hz_rate(self): return
-        elif _dl_key_ok(qs) and (mode in ("dl", "media") or
+        elif _dl_key_ok(qs) and (mode in ("dl", "media", "nsdl", "mp3dl", "ytsearch") or
                 (mode == "hub" and (qs.get("path") or [""])[0]
                     .startswith("/files/"))):
             # Key holders may call the downloader - and the relay
@@ -428,6 +428,12 @@ class handler(BaseHTTPRequestHandler):
                 return self._mode_media(qs)
             if mode == "dl":
                 return self._mode_dl(qs)
+            if mode == "nsdl":
+                return self._mode_nsdl(qs)
+            if mode == "mp3dl":
+                return self._mode_mp3dl(qs)
+            if mode == "ytsearch":
+                return self._mode_ytsearch(qs)
             if mode == "tgdl":
                 return self._mode_tgdl(qs)
             if mode == "spotdl":
@@ -691,12 +697,9 @@ class handler(BaseHTTPRequestHandler):
                 "downloads": downloads, "photos": []}
 
 
-    def _dl_newserver(self, url, plat):
-        """New Server source: signed extractor API (signature scheme
-        read from the service's own public web client). Returns the
-        unified shape plus languages/subtitles when the source
-        provides them. Upstream name/URLs never reach the page:
-        every media link is rewritten to this site's relay."""
+
+    def _ns_fetch(self, url):
+        """Signed extractor call; returns parsed JSON or None."""
         import hashlib, time
         locale = "en"
         ts = str(int(time.time() * 1000))
@@ -726,6 +729,144 @@ class handler(BaseHTTPRequestHandler):
                     raw = getattr(e, "partial", b"") or b""
                 data = json.loads(raw.decode("utf-8", "ignore"))
         except Exception:
+            return None
+        return data if isinstance(data, dict) and data.get("medias") else None
+
+    def _mode_nsdl(self, qs):
+        """New Server click-time relay: media URLs from the extractor
+        are IP-bound, so re-extract inside this request and stream
+        from the same egress. Params: url, kind=video|audio,
+        quality=<label>, lang=<tag>."""
+        url = (qs.get("url") or [""])[0].strip()[:2000]
+        kind = (qs.get("kind") or ["video"])[0].strip().lower()
+        quality = (qs.get("quality") or [""])[0].strip()
+        lang = (qs.get("lang") or [""])[0].strip()
+        if not url.startswith(("http://", "https://")):
+            return self._send(400, {"error": "Bad request"})
+        data = self._ns_fetch(url)
+        if not data:
+            return self._send(502, {"error": "Media unavailable"})
+        for m in data.get("medias") or []:
+            if not isinstance(m, dict):
+                continue
+            mtype = str(m.get("media_type") or "").lower()
+            for v in m.get("variants") or []:
+                if not isinstance(v, dict):
+                    continue
+                if kind == "audio":
+                    if mtype != "audio" and v.get("video_url"):
+                        continue
+                    if lang and str(v.get("language_tag") or "") != lang:
+                        continue
+                    raw = v.get("audio_url")
+                    ext = str(v.get("audio_ext") or "m4a")
+                else:
+                    if mtype != "video":
+                        continue
+                    if quality and str(v.get("quality_label") or "") != quality:
+                        continue
+                    raw = v.get("video_url")
+                    ext = str(v.get("video_ext") or "mp4")
+                if raw:
+                    return self._relay(raw, dl_name="media." + ext)
+            if not m.get("variants") and mtype == kind and m.get("resource_url"):
+                ext = "mp3" if kind == "audio" else "mp4"
+                return self._relay(m["resource_url"], dl_name="media." + ext)
+        return self._send(502, {"error": "Media unavailable"})
+
+    def _mode_mp3dl(self, qs):
+        """MP3/MP4 converter click-time relay (YouTube): start the
+        conversion, poll its status, stream the finished file.
+        Upstream host/token never reach the page."""
+        import time
+        url = (qs.get("url") or [""])[0].strip()[:2000]
+        fmt = (qs.get("fmt") or ["mp3"])[0].strip().lower()
+        if not url.startswith(("http://", "https://")) or fmt not in ("mp3", "mp4"):
+            return self._send(400, {"error": "Bad request"})
+        headers = {"Content-Type": "application/json",
+                   "Origin": "https://media.ytmp3.gg",
+                   "Referer": "https://media.ytmp3.gg/",
+                   "User-Agent": UA, "Accept": "application/json"}
+        if fmt == "mp3":
+            body = {"url": url, "os": "android",
+                    "output": {"type": "audio", "format": "mp3"},
+                    "audio": {"bitrate": "320k"}}
+        else:
+            body = {"url": url, "os": "android",
+                    "output": {"type": "video", "format": "mp4",
+                               "quality": "720p"},
+                    "audio": {"bitrate": "320k"}}
+        try:
+            req = urllib.request.Request(
+                "https://hub.convert1s.com/api/download",
+                data=json.dumps(body).encode(), headers=headers,
+                method="POST")
+            with urllib.request.urlopen(req, timeout=30) as r:
+                data = json.loads(r.read().decode("utf-8", "ignore"))
+            status_url = data.get("statusUrl")
+            if not status_url:
+                return self._send(502, {"error": "Media unavailable"})
+            for _ in range(18):
+                with urllib.request.urlopen(
+                        urllib.request.Request(status_url, headers=headers),
+                        timeout=30) as r:
+                    st = json.loads(r.read().decode("utf-8", "ignore"))
+                if st.get("downloadUrl"):
+                    return self._relay(st["downloadUrl"],
+                                       dl_name="media." + fmt)
+                if str(st.get("status") or "").lower() in (
+                        "failed", "error"):
+                    break
+                time.sleep(3)
+        except Exception:
+            pass
+        return self._send(502, {"error": "Media unavailable"})
+
+    def _mode_ytsearch(self, qs):
+        """YouTube search for the downloader search flow. Clean
+        shape only; thumbnails relayed like all other media."""
+        q = (qs.get("q") or [""])[0].strip()[:200]
+        if not q:
+            return self._send(200, {"success": False, "error": "Type something to search."})
+        api = ("https://yt-meta.convert1s.com/search?q="
+               + urllib.parse.quote(q, safe=""))
+        headers = {"Origin": "https://media.ytmp3.gg",
+                   "Referer": "https://media.ytmp3.gg/",
+                   "User-Agent": UA, "Accept": "application/json"}
+        try:
+            with urllib.request.urlopen(
+                    urllib.request.Request(api, headers=headers),
+                    timeout=30) as r:
+                try:
+                    raw = r.read()
+                except Exception as e:
+                    raw = getattr(e, "partial", b"") or b""
+                data = json.loads(raw.decode("utf-8", "ignore"))
+        except Exception:
+            return self._send(200, {"success": False,
+                                    "error": "Search is unavailable right now."})
+        items = []
+        for it in (data.get("items") or [])[:20]:
+            if not isinstance(it, dict) or not it.get("id"):
+                continue
+            items.append({
+                "title": str(it.get("title") or "Video"),
+                "url": str(it["id"]),
+                "author": str(it.get("uploaderName") or ""),
+                "duration": it.get("duration") or 0,
+                "views": it.get("viewCount") or 0,
+                "thumb": self._dl_media(it.get("thumbnailUrl")) or "",
+            })
+        return self._send(200, {"success": True, "items": items})
+
+    def _dl_newserver(self, url, plat):
+        """New Server source: signed extractor API (signature scheme
+        read from the service's own public web client). Returns the
+        unified shape plus languages/subtitles when the source
+        provides them. Upstream name/URLs never reach the page:
+        every media link is rewritten to this site's relay."""
+        data = self._ns_fetch(url)
+        if not data:
             return None
         if not isinstance(data, dict) or not data.get("medias"):
             return None
@@ -781,7 +922,8 @@ class handler(BaseHTTPRequestHandler):
             if not variants:
                 raw = m.get("resource_url")
                 ext = "mp3" if mtype == "audio" else "mp4"
-                link = self._dl_media(raw, "media." + ext)
+                link = ("/api/tools?mode=nsdl&kind=" + mtype
+                        + "&url=" + urllib.parse.quote(url, safe=""))
                 if link:
                     downloads.append({
                         "label": "Audio" if mtype == "audio" else "Video",
@@ -797,9 +939,9 @@ class handler(BaseHTTPRequestHandler):
                 if mtype == "audio" or (v.get("audio_url")
                                         and not v.get("video_url")):
                     ext = str(v.get("audio_ext") or "m4a")
-                    link = self._dl_media(
-                        v.get("audio_url") or v.get("resource_url"),
-                        "audio-%s.%s" % (lang or "default", ext))
+                    link = ("/api/tools?mode=nsdl&kind=audio&lang="
+                            + urllib.parse.quote(lang, safe="")
+                            + "&url=" + urllib.parse.quote(url, safe=""))
                     if link:
                         label = "Audio"
                         if lang_name:
@@ -818,8 +960,9 @@ class handler(BaseHTTPRequestHandler):
                 if fps and int(fps) > 30:
                     label += " " + str(int(fps)) + "fps"
                 ext = str(v.get("video_ext") or "mp4")
-                link = self._dl_media(v.get("video_url"),
-                                      "video-%s.%s" % (q, ext))
+                link = ("/api/tools?mode=nsdl&kind=video&quality="
+                        + urllib.parse.quote(q, safe="")
+                        + "&url=" + urllib.parse.quote(url, safe=""))
                 if link:
                     # Adaptive streams carry no sound; the paired
                     # audio is offered separately under Audio.
@@ -856,6 +999,16 @@ class handler(BaseHTTPRequestHandler):
             if k not in seen:
                 seen.add(k); uniq.append(d)
         downloads = uniq
+        if plat == "YouTube":
+            enc = urllib.parse.quote(url, safe="")
+            downloads = [
+                {"label": "MP3 Audio · 320k", "kind": "audio",
+                 "url": "/api/tools?mode=mp3dl&fmt=mp3&url=" + enc,
+                 "group": "Audio", "lang": ""},
+                {"label": "Video MP4 720p (with sound)", "kind": "video",
+                 "url": "/api/tools?mode=mp3dl&fmt=mp4&url=" + enc,
+                 "group": "Video", "lang": ""},
+            ] + downloads
         if not downloads and not photos:
             return None
         author = data.get("author")

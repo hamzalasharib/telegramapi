@@ -57,6 +57,19 @@
   .lang{border:1.5px solid var(--line2);background:#fff;color:var(--mut);font:inherit;font-size:12.5px;font-weight:700;border-radius:999px;padding:7px 12px;cursor:pointer}
   .lang.on{border-color:var(--vio);background:var(--chip);color:var(--vio-d)}
   .dhead{font-family:Sora,sans-serif;font-weight:800;font-size:13px;color:var(--ink);margin:16px 0 2px;text-transform:uppercase;letter-spacing:.04em}
+  .searchbox{margin-top:26px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:18px;box-shadow:0 1px 2px rgba(23,16,45,.04),0 16px 40px rgba(23,16,45,.08)}
+  .searchbox h2{font-size:1.15rem;margin:0 0 4px}
+  .searchbox p{color:var(--mut);font-size:13.5px;margin:0 0 14px;line-height:1.5}
+  .srow{display:flex;gap:9px}
+  .srow input{flex:1;border:1px solid var(--line);border-radius:14px;padding:13px 15px;font:inherit;font-size:15px;color:var(--ink);min-width:0}
+  .srow input:focus{border-color:var(--vio);outline:none;box-shadow:0 0 0 3px rgba(109,40,217,.18)}
+  .sbtn{flex:none;border:0;border-radius:14px;padding:0 20px;background:linear-gradient(135deg,var(--vio2),var(--vio) 55%,var(--vio-d));color:#fff;font:inherit;font-weight:800;cursor:pointer}
+  .sbtn:disabled{opacity:.7;cursor:wait}
+  .sitem{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;margin-top:10px;cursor:pointer;font:inherit}
+  .sitem:hover{border-color:var(--vio)}
+  .sitem img{width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;flex:none;background:#14101F}
+  .sitem b{display:block;font-size:14px;color:var(--ink);line-height:1.35}
+  .sitem span{display:block;font-size:12.5px;color:var(--mut);margin-top:3px}
   .helper{text-align:center;color:var(--mut);font-size:13.5px;margin:16px auto 0;max-width:440px;line-height:1.5}
   .clearx{flex:none;width:30px;height:30px;border:0;border-radius:50%;background:var(--chip);display:grid;place-items:center;cursor:pointer;padding:0}
   .clearx svg{width:14px;height:14px;fill:none;stroke:var(--vio-d);stroke-width:2.6;stroke-linecap:round}
@@ -180,6 +193,16 @@
 <p class="helper">Videos, reels, MP3 audio and photo carousels. One public link at a time.</p>
 
 <div class="result" id="result"></div>
+
+<section class="searchbox">
+  <h2>Search YouTube</h2>
+  <p>No link? Search a song or video, tap it, and the download options open above.</p>
+  <div class="srow">
+    <input id="sq" type="search" placeholder="Search a song or video" autocomplete="off">
+    <button class="sbtn" id="sgo" type="button">Search</button>
+  </div>
+  <div id="sres"></div>
+</section>
 
 <section class="nets">
   <h2>Every network, and any public page</h2>
@@ -389,6 +412,48 @@ if (navigator.clipboard && navigator.clipboard.readText) {
   pasteBtn.style.display = 'none';
 }
 syncClear();
+const sq = document.getElementById('sq');
+const sgo = document.getElementById('sgo');
+const sres = document.getElementById('sres');
+function fmtViews(n){
+  n = parseInt(n, 10) || 0;
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M views';
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K views';
+  return n ? n + ' views' : '';
+}
+async function doSearch(){
+  const q = sq.value.trim();
+  if (!q) { sq.focus(); return; }
+  sgo.disabled = true;
+  sres.innerHTML = '<div class="loadbox"><span class="spin dark"></span>Searching…</div>';
+  try {
+    const d = await fetchJson('/api/tools?mode=ytsearch&q=' + encodeURIComponent(q));
+    const items = (d && d.items) || [];
+    if (!items.length) {
+      sres.innerHTML = '<p class="helper">' + esc((d && d.error) || 'Nothing found. Try different words.') + '</p>';
+    } else {
+      sres.innerHTML = items.map(function(it){
+        const meta = [it.author || '', it.duration ? fmtDur(it.duration) : '', fmtViews(it.views)].filter(Boolean).join(' · ');
+        return '<button type="button" class="sitem" data-url="' + esc(it.url) + '">'
+          + (it.thumb ? '<img src="' + esc(it.thumb) + '" alt="" loading="lazy">' : '')
+          + '<span><b>' + esc(it.title) + '</b><span>' + esc(meta) + '</span></span></button>';
+      }).join('');
+      sres.querySelectorAll('.sitem').forEach(function(b){
+        b.addEventListener('click', function(){
+          inp.value = b.getAttribute('data-url');
+          inp.dispatchEvent(new Event('input', { bubbles: true }));
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          run();
+        });
+      });
+    }
+  } catch(e) {
+    sres.innerHTML = '<p class="helper">Search is unavailable right now. Please try again.</p>';
+  }
+  sgo.disabled = false;
+}
+sgo.addEventListener('click', doSearch);
+sq.addEventListener('keydown', function(e){ if (e.key === 'Enter') doSearch(); });
 </script>
 <script src="hamza-ui.js?v=7"></script>
 <script src="hamza-ads.js?v=3"></script>
