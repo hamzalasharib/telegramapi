@@ -819,12 +819,9 @@ class handler(BaseHTTPRequestHandler):
                         "failed", "error"):
                     break
                 time.sleep(3)
-        except Exception as e:
-            return self._send(502, {"error": "Media unavailable",
-                                    "stage": type(e).__name__,
-                                    "code": getattr(e, "code", None)})
-        return self._send(502, {"error": "Media unavailable",
-                                "stage": "poll-timeout"})
+        except Exception:
+            pass
+        return self._send(502, {"error": "Media unavailable"})
 
     def _mode_ytsearch(self, qs):
         """YouTube search for the downloader search flow. Clean
@@ -1003,16 +1000,6 @@ class handler(BaseHTTPRequestHandler):
             if k not in seen:
                 seen.add(k); uniq.append(d)
         downloads = uniq
-        if plat == "YouTube":
-            enc = urllib.parse.quote(url, safe="")
-            downloads = [
-                {"label": "MP3 Audio · 320k", "kind": "audio",
-                 "url": "/api/tools?mode=mp3dl&fmt=mp3&url=" + enc,
-                 "group": "Audio", "lang": ""},
-                {"label": "Video MP4 720p (with sound)", "kind": "video",
-                 "url": "/api/tools?mode=mp3dl&fmt=mp4&url=" + enc,
-                 "group": "Video", "lang": ""},
-            ] + downloads
         if not downloads and not photos:
             return None
         author = data.get("author")
