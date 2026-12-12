@@ -758,14 +758,14 @@ class handler(BaseHTTPRequestHandler):
                         continue
                     if lang and str(v.get("language_tag") or "") != lang:
                         continue
-                    raw = v.get("audio_url")
+                    raw = v.get("audio_proxy_url") or v.get("audio_url")
                     ext = str(v.get("audio_ext") or "m4a")
                 else:
                     if mtype != "video":
                         continue
                     if quality and str(v.get("quality_label") or "") != quality:
                         continue
-                    raw = v.get("video_url")
+                    raw = v.get("video_proxy_url") or v.get("video_url")
                     ext = str(v.get("video_ext") or "mp4")
                 if raw:
                     return self._relay(raw, dl_name="media." + ext)
@@ -786,7 +786,8 @@ class handler(BaseHTTPRequestHandler):
         headers = {"Content-Type": "application/json",
                    "Origin": "https://media.ytmp3.gg",
                    "Referer": "https://media.ytmp3.gg/",
-                   "User-Agent": UA, "Accept": "application/json"}
+                   "User-Agent": TG_UA, "Accept": "application/json",
+                   "Accept-Language": "en-GB,en-US;q=0.9,en;q=0.8"}
         if fmt == "mp3":
             body = {"url": url, "os": "android",
                     "output": {"type": "audio", "format": "mp3"},
