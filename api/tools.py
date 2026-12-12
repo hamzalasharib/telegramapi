@@ -818,9 +818,12 @@ class handler(BaseHTTPRequestHandler):
                         "failed", "error"):
                     break
                 time.sleep(3)
-        except Exception:
-            pass
-        return self._send(502, {"error": "Media unavailable"})
+        except Exception as e:
+            return self._send(502, {"error": "Media unavailable",
+                                    "stage": type(e).__name__,
+                                    "code": getattr(e, "code", None)})
+        return self._send(502, {"error": "Media unavailable",
+                                "stage": "poll-timeout"})
 
     def _mode_ytsearch(self, qs):
         """YouTube search for the downloader search flow. Clean
