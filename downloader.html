@@ -49,6 +49,14 @@
   .spin{width:19px;height:19px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;flex:none}
   .spin.dark{border-color:rgba(109,40,217,.25);border-top-color:var(--vio)}
   @keyframes sp{to{transform:rotate(360deg)}}
+  .servers{display:flex;gap:8px;margin-top:14px}
+  .srv{flex:1;border:1.5px solid var(--line2);background:#fff;color:var(--mut);font:inherit;font-size:14px;font-weight:800;border-radius:13px;padding:11px;cursor:pointer}
+  .srv.on{border-color:var(--vio);background:var(--chip);color:var(--vio-d)}
+  .srv small{display:block;font-size:11px;font-weight:600;color:var(--mut);margin-top:1px}
+  .langs{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+  .lang{border:1.5px solid var(--line2);background:#fff;color:var(--mut);font:inherit;font-size:12.5px;font-weight:700;border-radius:999px;padding:7px 12px;cursor:pointer}
+  .lang.on{border-color:var(--vio);background:var(--chip);color:var(--vio-d)}
+  .dhead{font-family:Sora,sans-serif;font-weight:800;font-size:13px;color:var(--ink);margin:16px 0 2px;text-transform:uppercase;letter-spacing:.04em}
   .helper{text-align:center;color:var(--mut);font-size:13.5px;margin:16px auto 0;max-width:440px;line-height:1.5}
   .clearx{flex:none;width:30px;height:30px;border:0;border-radius:50%;background:var(--chip);display:grid;place-items:center;cursor:pointer;padding:0}
   .clearx svg{width:14px;height:14px;fill:none;stroke:var(--vio-d);stroke-width:2.6;stroke-linecap:round}
@@ -162,6 +170,10 @@
     <button class="clearx" id="clearBtn" type="button" aria-label="Clear link" style="display:none"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     <button class="paste" id="pasteBtn" type="button">Paste</button>
   </div>
+  <div class="servers" role="group" aria-label="Server">
+    <button class="srv on" id="srvMain" type="button">Main Server<small>All networks</small></button>
+    <button class="srv" id="srvNew" type="button">New Server<small>Qualities, languages, subtitles</small></button>
+  </div>
   <button class="go" id="go" type="button"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download</button>
 </div>
 <p class="pastehint" id="pasteHint" hidden></p>
@@ -207,6 +219,7 @@
 const inp = document.getElementById('link');
 const goBtn = document.getElementById('go');
 const out = document.getElementById('result');
+let serverSel = 'main';
 const DL_SVG = '<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
 const GO_HTML = goBtn.innerHTML;
 const CHIP_ICONS = {
@@ -245,11 +258,34 @@ function render(d){
   const meta = [d.author || '', d.duration ? fmtDur(d.duration) : ''].filter(Boolean).join(' · ');
   if (meta) h += '<div class="rmeta">' + esc(meta) + '</div>';
   h += '<div class="ready"><span class="ric"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span>Ready to save</div>';
-  h += '<div class="dbtns">';
-  (d.downloads || []).forEach(function(x, i){
-    h += '<a class="dbtn' + (i === 0 ? ' primary' : '') + '" href="' + esc(x.url) + '" target="_blank" rel="noopener" download>' + DL_SVG + '<span>' + esc(x.label) + '</span></a>';
+  if (d.server) h += '<div class="rmeta">' + esc(d.server) + '</div>';
+  const langs = d.languages || [];
+  if (langs.length > 1) {
+    h += '<div class="langs">' + langs.map(function(l, i){
+      return '<button type="button" class="lang' + (i === 0 ? ' on' : '') + '" data-lang="' + esc(l.tag) + '">' + esc(l.name) + '</button>';
+    }).join('') + '</div>';
+  }
+  const groups = ['Video', 'Audio', 'Thumbnail'];
+  let firstBtn = true;
+  groups.forEach(function(g){
+    const items = (d.downloads || []).filter(function(x){ return (x.group || (x.kind === 'audio' ? 'Audio' : x.kind === 'image' ? 'Thumbnail' : 'Video')) === g; });
+    if (!items.length) return;
+    if (d.server) h += '<div class="dhead">' + g + '</div>';
+    h += '<div class="dbtns">';
+    items.forEach(function(x){
+      h += '<a class="dbtn' + (firstBtn ? ' primary' : '') + '" data-lang="' + esc(x.lang || '') + '" href="' + esc(x.url) + '" target="_blank" rel="noopener" download>' + DL_SVG + '<span>' + esc(x.label) + '</span></a>';
+      firstBtn = false;
+    });
+    h += '</div>';
   });
-  h += '</div>';
+  const subs = d.subtitles || [];
+  if (subs.length) {
+    h += '<div class="dhead">Subtitles</div><div class="dbtns">';
+    subs.forEach(function(x){
+      h += '<a class="dbtn" data-lang="' + esc(x.lang || '') + '" href="' + esc(x.url) + '" target="_blank" rel="noopener" download>' + DL_SVG + '<span>' + esc(x.label) + '</span></a>';
+    });
+    h += '</div>';
+  }
   const photos = d.photos || d.images || [];
   if (photos.length) {
     h += '<div class="imgs">' + photos.map(function(im){
@@ -259,6 +295,23 @@ function render(d){
   h += '</div></div>';
   out.innerHTML = h;
   out.style.display = 'block';
+  const langBtns = out.querySelectorAll('.lang');
+  function applyLang(tag){
+    out.querySelectorAll('a.dbtn[data-lang]').forEach(function(a){
+      const l = a.getAttribute('data-lang');
+      a.style.display = (!l || l === tag) ? '' : 'none';
+    });
+  }
+  if (langBtns.length) {
+    applyLang(langBtns[0].getAttribute('data-lang'));
+    langBtns.forEach(function(b){
+      b.addEventListener('click', function(){
+        langBtns.forEach(function(x){ x.classList.remove('on'); });
+        b.classList.add('on');
+        applyLang(b.getAttribute('data-lang'));
+      });
+    });
+  }
 }
 function showErr(msg){
   out.innerHTML = '<div class="rcard err"><span class="eic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span><div><b>Couldn\'t fetch that link</b><p>' + esc(msg || 'No media was found at that link. It may be private or removed - check the link and try again.') + '</p></div></div>';
@@ -283,7 +336,7 @@ async function run(){
   try {
     // One unified endpoint for every network: the server detects the
     // platform and tries its sources in fallback order.
-    const d = await fetchJson('/api/tools?mode=dl&url=' + encodeURIComponent(link));
+    const d = await fetchJson('/api/tools?mode=dl&url=' + encodeURIComponent(link) + (serverSel === 'new' ? '&server=new' : ''));
     if (!d || d.success === false) showErr(d && d.error ? d.error : '');
     else render(d);
   } catch(e) {
@@ -292,6 +345,10 @@ async function run(){
   setBusy(false);
 }
 goBtn.addEventListener('click', run);
+const srvMain = document.getElementById('srvMain');
+const srvNew = document.getElementById('srvNew');
+srvMain.addEventListener('click', function(){ serverSel = 'main'; srvMain.classList.add('on'); srvNew.classList.remove('on'); });
+srvNew.addEventListener('click', function(){ serverSel = 'new'; srvNew.classList.add('on'); srvMain.classList.remove('on'); });
 inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') run(); });
 const clearBtn = document.getElementById('clearBtn');
 const pasteHint = document.getElementById('pasteHint');

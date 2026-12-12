@@ -87,7 +87,8 @@ MEDIA_HOST_SUFFIXES = ("cdninstagram.com", "fbcdn.net", "snapdownloader.com",
                        "instagram.com", "twimg.com", "pinimg.com",
                        "tiktokcdn.com", "tiktokcdn-us.com",
                        "tiktokcdn-in.com", "tikwm.com", "ytimg.com",
-                       "dlsrv.online", "spotifycdn.com", "scdn.co")
+                       "dlsrv.online", "spotifycdn.com", "scdn.co", "googlevideo.com",
+                       "www.youtube.com", "akamaihd.net", "cloudfront.net")
 
 
 def _fetch(url, headers=None, timeout=30, data=None, method=None):
@@ -144,6 +145,9 @@ def _dl_stamp_key(res, key):
             for f in ("view", "url"):
                 if f in p:
                     p[f] = fix(p[f])
+    for d in res.get("subtitles") or []:
+        if isinstance(d, dict) and "url" in d:
+            d["url"] = fix(d["url"])
     if res.get("cover"):
         res["cover"] = fix(res["cover"])
     return res
@@ -685,6 +689,185 @@ class handler(BaseHTTPRequestHandler):
         return {"success": True, "platform": "YouTube", "title": title,
                 "author": author, "duration": 0, "cover": cover,
                 "downloads": downloads, "photos": []}
+
+
+    def _dl_newserver(self, url, plat):
+        """New Server source: signed extractor API (signature scheme
+        read from the service's own public web client). Returns the
+        unified shape plus languages/subtitles when the source
+        provides them. Upstream name/URLs never reach the page:
+        every media link is rewritten to this site's relay."""
+        import hashlib, time
+        locale = "en"
+        ts = str(int(time.time() * 1000))
+        key = b"a5wU-SVyy5gXIyMbPQIfIz7UP7rCBp76U8Z8i-FtDMU"
+        sig = hmac.new(key, (url + locale + ts).encode(),
+                       hashlib.sha256).hexdigest()
+        headers = {
+            "Content-Type": "application/json",
+            "Origin": "https://snapany.com",
+            "Referer": "https://snapany.com/",
+            "User-Agent": UA,
+            "Accept-Language": locale,
+            "G-Timestamp": ts,
+            "G-Footer": sig,
+            "G-Api-Version": "2",
+            "G-Timezone": "Asia/Karachi",
+        }
+        try:
+            req = urllib.request.Request(
+                "https://api.snapany.com/v1/extract/post",
+                data=json.dumps({"link": url}).encode(),
+                headers=headers, method="POST")
+            with urllib.request.urlopen(req, timeout=45) as r:
+                try:
+                    raw = r.read()
+                except Exception as e:
+                    raw = getattr(e, "partial", b"") or b""
+                data = json.loads(raw.decode("utf-8", "ignore"))
+        except Exception:
+            return None
+        if not isinstance(data, dict) or not data.get("medias"):
+            return None
+
+        def size(n):
+            try:
+                n = float(n)
+            except Exception:
+                return ""
+            if n <= 0:
+                return ""
+            for unit in ("B", "KB", "MB", "GB"):
+                if n < 1024 or unit == "GB":
+                    return " · %.1f %s" % (n, unit) if unit != "B" else ""
+                n /= 1024
+            return ""
+
+        downloads, photos, subtitles = [], [], []
+        languages = {}
+        cover = ""
+        duration = 0
+        for m in data.get("medias") or []:
+            if not isinstance(m, dict):
+                continue
+            duration = duration or m.get("duration") or 0
+            thumb = self._dl_media(m.get("preview_url"))
+            if thumb and not cover:
+                cover = thumb
+            if thumb:
+                save = self._dl_media(m.get("preview_url"),
+                                      "thumbnail.jpg")
+                if save and not any(d.get("kind") == "image"
+                                    for d in downloads):
+                    downloads.append({"label": "Thumbnail",
+                                      "kind": "image", "url": save,
+                                      "group": "Thumbnail"})
+            mtype = str(m.get("media_type") or "").lower()
+            variants = [v for v in (m.get("variants") or [])
+                        if isinstance(v, dict)]
+            if mtype == "image" or (not variants and mtype != "audio"
+                                    and m.get("resource_url")
+                                    and str(m.get("resource_url"))
+                                    .lower().split("?")[0]
+                                    .endswith((".jpg", ".jpeg",
+                                               ".png", ".webp"))):
+                view = self._dl_media(m.get("resource_url"))
+                save = self._dl_media(m.get("resource_url"),
+                                      "photo.jpg")
+                if view and save:
+                    photos.append({"label": "Photo %d" % (len(photos) + 1),
+                                   "view": view, "url": save})
+                continue
+            if not variants:
+                raw = m.get("resource_url")
+                ext = "mp3" if mtype == "audio" else "mp4"
+                link = self._dl_media(raw, "media." + ext)
+                if link:
+                    downloads.append({
+                        "label": "Audio" if mtype == "audio" else "Video",
+                        "kind": "audio" if mtype == "audio" else "video",
+                        "url": link,
+                        "group": "Audio" if mtype == "audio" else "Video"})
+                continue
+            for v in variants:
+                lang = str(v.get("language_tag") or "")
+                lang_name = str(v.get("language_name") or "")
+                if lang and lang_name:
+                    languages[lang] = lang_name
+                if mtype == "audio" or (v.get("audio_url")
+                                        and not v.get("video_url")):
+                    ext = str(v.get("audio_ext") or "m4a")
+                    link = self._dl_media(
+                        v.get("audio_url") or v.get("resource_url"),
+                        "audio-%s.%s" % (lang or "default", ext))
+                    if link:
+                        label = "Audio"
+                        if lang_name:
+                            label += " · " + lang_name
+                        label += size(v.get("audio_filesize"))
+                        downloads.append({"label": label, "kind": "audio",
+                                          "url": link, "group": "Audio",
+                                          "lang": lang})
+                    continue
+                # video variant
+                q = str(v.get("quality_label") or
+                        (str(v.get("quality")) + "p"
+                         if v.get("quality") else "Video"))
+                fps = v.get("fps")
+                label = "Video " + q
+                if fps and int(fps) > 30:
+                    label += " " + str(int(fps)) + "fps"
+                ext = str(v.get("video_ext") or "mp4")
+                link = self._dl_media(v.get("video_url"),
+                                      "video-%s.%s" % (q, ext))
+                if link:
+                    # Adaptive streams carry no sound; the paired
+                    # audio is offered separately under Audio.
+                    note = " (no sound)" if v.get("audio_url") else ""
+                    downloads.append({
+                        "label": label + note +
+                                 size(v.get("video_filesize")),
+                        "kind": "video", "url": link, "group": "Video",
+                        "lang": lang})
+            for sub in m.get("subtitles") or []:
+                if not isinstance(sub, dict):
+                    continue
+                stag = str(sub.get("language_tag") or "")
+                sname = str(sub.get("language_name") or stag or "Subtitle")
+                if stag:
+                    languages.setdefault(stag, sname)
+                for u in sub.get("urls") or []:
+                    if not isinstance(u, dict):
+                        continue
+                    fmt = str(u.get("format") or "").lower()
+                    if fmt not in ("srt", "vtt"):
+                        continue
+                    link = self._dl_media(
+                        u.get("url"),
+                        "subtitles-%s.%s" % (stag or "sub", fmt))
+                    if link:
+                        subtitles.append({
+                            "label": "%s · %s" % (sname, fmt.upper()),
+                            "url": link, "lang": stag})
+        # de-dupe downloads/subtitles by label+url
+        seen, uniq = set(), []
+        for d in downloads:
+            k = (d["label"], d["url"])
+            if k not in seen:
+                seen.add(k); uniq.append(d)
+        downloads = uniq
+        if not downloads and not photos:
+            return None
+        author = data.get("author")
+        if isinstance(author, dict):
+            author = author.get("display_name") or author.get("username") or ""
+        return {"success": True, "platform": plat, "server": "New Server",
+                "title": str(data.get("title") or plat + " media").strip(),
+                "author": str(author or ""), "duration": duration,
+                "cover": cover, "downloads": downloads, "photos": photos,
+                "subtitles": subtitles,
+                "languages": [{"tag": t, "name": n}
+                              for t, n in languages.items()]}
 
     def _dl_alldl(self, url, plat):
         """Generic page fetcher as a unified-shape source: the last
@@ -1309,6 +1492,9 @@ class handler(BaseHTTPRequestHandler):
         chain = chains.get(key) or [
             lambda: self._dl_alldl(url, plat),
             lambda: self._dl_hub(url, "/api/download", plat)]
+        if (qs.get("server") or [""])[0].strip().lower() == "new":
+            # New Server first; existing sources stay as fallback.
+            chain = [lambda: self._dl_newserver(url, plat)] + chain
         for step in chain:
             try:
                 res = step()
@@ -1394,7 +1580,11 @@ class handler(BaseHTTPRequestHandler):
                 headers={"Content-Type": "application/json",
                          "User-Agent": UA}, method="POST")
             with urllib.request.urlopen(req, timeout=45) as r:
-                data = json.loads(r.read().decode("utf-8", "ignore"))
+                try:
+                    raw = r.read()
+                except Exception as e:
+                    raw = getattr(e, "partial", b"") or b""
+                data = json.loads(raw.decode("utf-8", "ignore"))
             return self._send(200, data)
         except Exception:
             return self._send(502, {"success": False,
