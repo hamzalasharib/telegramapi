@@ -122,15 +122,15 @@ section.dark .kick::before,section.dark .kick::after{background:var(--kick-d)}
 .shots::-webkit-scrollbar-thumb{background:#3E3757;border-radius:99px}
 .shots::-webkit-scrollbar-track{background:transparent}
 .shots figure{flex:0 0 auto;width:216px;scroll-snap-align:start}
-.shots .phone{border-radius:34px;padding:9px}.shots .phone img{border-radius:26px}
+
 .shots figcaption{color:var(--on-dark-mut);font-size:13.5px;margin-top:10px;text-align:center}
 /* Phone frame for screenshots */
-.phone{position:relative;display:block;background:#101014;border:1px solid #2A2A32;border-radius:38px;padding:11px;box-shadow:0 2px 6px rgba(0,0,0,.35),0 24px 48px rgba(0,0,0,.42),inset 0 0 0 2px #000}
-.phone::before{content:"";position:absolute;top:20px;left:50%;transform:translateX(-50%);width:11px;height:11px;border-radius:50%;background:#000;box-shadow:inset 0 0 2px 1px #2E3A4A;z-index:2}
-.phone::after{content:"";position:absolute;right:-3px;top:118px;width:3px;height:64px;border-radius:2px;background:#2A2A32}
-.phone img{display:block;width:100%;height:auto;aspect-ratio:760/1617;object-fit:cover;border-radius:29px}
+.phone{position:relative;display:block;filter:drop-shadow(0 24px 34px rgba(23,16,45,.28))}
+
+
+.phone img{display:block;width:100%;height:auto}
 /* Showcase — the user's own 3D renders on a soft dark band inside the light page */
-.showband{margin:38px auto 0;max-width:880px;background:linear-gradient(165deg,#1E193C 0%,var(--inkband) 52%,#131024 100%);border-radius:24px;padding:28px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;box-shadow:inset 0 0 0 1px rgba(196,181,253,.14),inset 0 1px 0 rgba(196,181,253,.10),0 1px 2px rgba(23,16,45,.05),0 28px 60px rgba(23,16,45,.16),0 20px 54px -14px rgba(109,40,217,.30)}
+.showband{margin:38px auto 0;max-width:880px;padding:28px 6px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
 .showband figure{text-align:center;perspective:900px}
 .showband a{display:block;transition:transform .25s ease-out;will-change:transform}
 .showband .phone{max-width:250px;margin:0 auto}
@@ -138,7 +138,7 @@ section.dark .kick::before,section.dark .kick::after{background:var(--kick-d)}
   .showband a:hover{transform:translateY(-4px)}
   
 }
-.showband figcaption{color:var(--on-dark);font-family:var(--font-d);font-size:15px;font-weight:600;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px}
+.showband figcaption{color:var(--ink);font-family:var(--font-d);font-size:15px;font-weight:600;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px}
 .showband .capic{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;border-radius:7px;background:rgba(124,58,237,.22);color:var(--kick-d);flex:0 0 auto}
 .showband .capic svg{width:13px;height:13px}
 @keyframes showFloat{0%,100%{translate:0 0}50%{translate:0 -7px}}
@@ -159,11 +159,11 @@ section.dark .kick::before,section.dark .kick::after{background:var(--kick-d)}
 .showband .phone.spin{animation:phoneSpin 1.1s cubic-bezier(.3,.7,.3,1)}
 @keyframes phoneSpin{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
 .anim-paused .phone,.anim-paused .mnote,.anim-paused .plane{animation-play-state:paused !important}
-.mnote{position:absolute;color:rgba(196,181,253,.55);pointer-events:none;animation:noteFloat 7s ease-in infinite;opacity:0}
+.mnote{position:absolute;color:rgba(124,58,237,.45);pointer-events:none;animation:noteFloat 7s ease-in infinite;opacity:0}
 .mnote svg{display:block}
 @keyframes noteFloat{0%{transform:translateY(26px) rotate(-8deg);opacity:0}18%{opacity:.85}82%{opacity:.7}100%{transform:translateY(-150px) translateX(18px) rotate(10deg);opacity:0}}
 .plane-wrap{position:absolute;inset:0;pointer-events:none;overflow:visible}
-.plane{position:absolute;top:6%;left:-70px;color:rgba(196,181,253,.9);animation:planeFly 13s linear infinite;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
+.plane{position:absolute;top:6%;left:-70px;color:rgba(124,58,237,.75);animation:planeFly 13s linear infinite;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
 @keyframes planeFly{0%{transform:translate(0,34px) rotate(6deg);opacity:0}8%{opacity:1}50%{transform:translate(46vw,-26px) rotate(-4deg)}92%{opacity:1}100%{transform:translate(96vw,20px) rotate(8deg);opacity:0}}
 .plane-trail{position:absolute;top:9%;left:0;width:100%;height:90px;opacity:.45}
 @media (prefers-reduced-motion: reduce){.showband .phone,.mnote,.plane{animation:none !important}.mnote,.plane-wrap{display:none}}
@@ -285,7 +285,7 @@ footer a:hover{text-decoration:underline}
       <a class="btn big btn-pulse" href="/latest.apk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Download APK</a>
       <p class="note">Version 2.53.3 &middot; 12.2 MB &middot; APK file for Android</p>
     </div>
-    <div class="heroshot"><picture><source media="(max-width:700px)" srcset="assets/screen-player.jpg"><img src="assets/hero.jpg" alt="Dhunn music player artwork"></picture></div>
+    <div class="heroshot"><picture><source media="(max-width:700px)" srcset="assets/mockup-player.png"><img src="assets/hero.jpg" alt="Dhunn music player artwork"></picture></div>
    </div>
   </div>
 
@@ -304,17 +304,17 @@ footer a:hover{text-decoration:underline}
       <p class="kick" aria-hidden="true">Showcase</p>
       <h2>See Dhunn in action</h2>
       <p class="sub">The player, the lyrics and the home screen — as they look on your phone. Tap any picture to see it full size.</p>
-      <div class="showband"><div class="plane-wrap" aria-hidden="true"><svg class="plane-trail" viewBox="0 0 1200 90" preserveAspectRatio="none" fill="none"><path d="M0 62 C 260 8, 520 96, 780 34 S 1120 20, 1200 48" stroke="rgba(196,181,253,.65)" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"/></svg><span class="plane"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 2.1 2.7 10.4c-.9.4-.86 1.7.07 2.02l4.7 1.55 1.8 5.62c.27.84 1.36 1.05 1.94.38l2.55-2.93 4.66 3.42c.76.56 1.86.12 2.05-.8l2.5-16.2c.16-1.02-.84-1.83-1.77-1.36ZM8.4 13.1 18.6 4.6 10.1 12.5l-1.7.6Zm2.28 1.22 8.06-7.5-5.9 8.66-2.16-1.16Z"/></svg></span></div><span class="mnote" style="left:6%;bottom:8%;animation-delay:0s" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M9 18.5A3.5 3.5 0 1 1 5.5 15c.54 0 1.05.13 1.5.35V4h11v3H9v11.5zM18 16.5a3.5 3.5 0 1 1-3.5-3.5c.54 0 1.05.13 1.5.35V6h2v10.5z" transform="scale(.92)"/></svg></span><span class="mnote" style="left:16%;bottom:4%;animation-delay:2.4s" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M9 18.5A3.5 3.5 0 1 1 5.5 15c.54 0 1.05.13 1.5.35V4h11v3H9v11.5zM18 16.5a3.5 3.5 0 1 1-3.5-3.5c.54 0 1.05.13 1.5.35V6h2v10.5z" transform="scale(.92)"/></svg></span><span class="mnote" style="left:84%;bottom:6%;animation-delay:1.2s" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9 18.5A3.5 3.5 0 1 1 5.5 15c.54 0 1.05.13 1.5.35V4h11v3H9v11.5zM18 16.5a3.5 3.5 0 1 1-3.5-3.5c.54 0 1.05.13 1.5.35V6h2v10.5z" transform="scale(.92)"/></svg></span><span class="mnote" style="left:92%;bottom:12%;animation-delay:3.6s" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 18.5A3.5 3.5 0 1 1 5.5 15c.54 0 1.05.13 1.5.35V4h11v3H9v11.5zM18 16.5a3.5 3.5 0 1 1-3.5-3.5c.54 0 1.05.13 1.5.35V6h2v10.5z" transform="scale(.92)"/></svg></span><span class="mnote" style="left:48%;bottom:2%;animation-delay:4.8s" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M9 18.5A3.5 3.5 0 1 1 5.5 15c.54 0 1.05.13 1.5.35V4h11v3H9v11.5zM18 16.5a3.5 3.5 0 1 1-3.5-3.5c.54 0 1.05.13 1.5.35V6h2v10.5z" transform="scale(.92)"/></svg></span><span class="mnote" style="left:70%;bottom:3%;animation-delay:5.9s" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M9 18.5A3.5 3.5 0 1 1 5.5 15c.54 0 1.05.13 1.5.35V4h11v3H9v11.5zM18 16.5a3.5 3.5 0 1 1-3.5-3.5c.54 0 1.05.13 1.5.35V6h2v10.5z" transform="scale(.92)"/></svg></span>
+      <div class="showband"><div class="plane-wrap" aria-hidden="true"><svg class="plane-trail" viewBox="0 0 1200 90" preserveAspectRatio="none" fill="none"><path d="M0 62 C 260 8, 520 96, 780 34 S 1120 20, 1200 48" stroke="rgba(124,58,237,.45)" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"/></svg><span class="plane"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 2.1 2.7 10.4c-.9.4-.86 1.7.07 2.02l4.7 1.55 1.8 5.62c.27.84 1.36 1.05 1.94.38l2.55-2.93 4.66 3.42c.76.56 1.86.12 2.05-.8l2.5-16.2c.16-1.02-.84-1.83-1.77-1.36ZM8.4 13.1 18.6 4.6 10.1 12.5l-1.7.6Zm2.28 1.22 8.06-7.5-5.9 8.66-2.16-1.16Z"/></svg></span></div><span class="mnote" style="left:6%;bottom:8%;animation-delay:0s" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M9 18.5A3.5 3.5 0 1 1 5.5 15c.54 0 1.05.13 1.5.35V4h11v3H9v11.5zM18 16.5a3.5 3.5 0 1 1-3.5-3.5c.54 0 1.05.13 1.5.35V6h2v10.5z" transform="scale(.92)"/></svg></span><span class="mnote" style="left:16%;bottom:4%;animation-delay:2.4s" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M9 18.5A3.5 3.5 0 1 1 5.5 15c.54 0 1.05.13 1.5.35V4h11v3H9v11.5zM18 16.5a3.5 3.5 0 1 1-3.5-3.5c.54 0 1.05.13 1.5.35V6h2v10.5z" transform="scale(.92)"/></svg></span><span class="mnote" style="left:84%;bottom:6%;animation-delay:1.2s" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9 18.5A3.5 3.5 0 1 1 5.5 15c.54 0 1.05.13 1.5.35V4h11v3H9v11.5zM18 16.5a3.5 3.5 0 1 1-3.5-3.5c.54 0 1.05.13 1.5.35V6h2v10.5z" transform="scale(.92)"/></svg></span><span class="mnote" style="left:92%;bottom:12%;animation-delay:3.6s" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 18.5A3.5 3.5 0 1 1 5.5 15c.54 0 1.05.13 1.5.35V4h11v3H9v11.5zM18 16.5a3.5 3.5 0 1 1-3.5-3.5c.54 0 1.05.13 1.5.35V6h2v10.5z" transform="scale(.92)"/></svg></span><span class="mnote" style="left:48%;bottom:2%;animation-delay:4.8s" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M9 18.5A3.5 3.5 0 1 1 5.5 15c.54 0 1.05.13 1.5.35V4h11v3H9v11.5zM18 16.5a3.5 3.5 0 1 1-3.5-3.5c.54 0 1.05.13 1.5.35V6h2v10.5z" transform="scale(.92)"/></svg></span><span class="mnote" style="left:70%;bottom:3%;animation-delay:5.9s" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M9 18.5A3.5 3.5 0 1 1 5.5 15c.54 0 1.05.13 1.5.35V4h11v3H9v11.5zM18 16.5a3.5 3.5 0 1 1-3.5-3.5c.54 0 1.05.13 1.5.35V6h2v10.5z" transform="scale(.92)"/></svg></span>
         <figure>
-          <a href="assets/screen-player-full.jpg"><span class="phone"><img src="assets/screen-player.jpg" alt="Dhunn player screen with album art and playback controls" loading="lazy" width="760" height="1617"></span></a>
+          <a href="assets/screen-player-full.jpg"><span class="phone"><img src="assets/mockup-player.png" alt="Dhunn player screen with album art and playback controls" loading="lazy" width="558" height="993"></span></a>
           <figcaption><span class="capic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>Player</figcaption>
         </figure>
         <figure class="mid">
-          <a href="assets/screen-lyrics-full.jpg"><span class="phone"><img src="assets/screen-lyrics.jpg" alt="Dhunn animated lyrics screen" loading="lazy" width="760" height="1617"></span></a>
+          <a href="assets/screen-lyrics-full.jpg"><span class="phone"><img src="assets/mockup-lyrics.png" alt="Dhunn animated lyrics screen" loading="lazy" width="558" height="993"></span></a>
           <figcaption><span class="capic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h13"/><path d="M4 18h16"/></svg></span>Lyrics</figcaption>
         </figure>
         <figure>
-          <a href="assets/screen-home-full.jpg"><span class="phone"><img src="assets/screen-home.jpg" alt="Dhunn home screen with Top Picks and moods" loading="lazy" width="760" height="1617"></span></a>
+          <a href="assets/screen-home-full.jpg"><span class="phone"><img src="assets/mockup-home.png" alt="Dhunn home screen with Top Picks and moods" loading="lazy" width="558" height="993"></span></a>
           <figcaption><span class="capic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10.5 9-7.5 9 7.5"/><path d="M5 9.8V21h14V9.8"/></svg></span>Home</figcaption>
         </figure>
       </div>
@@ -326,9 +326,9 @@ footer a:hover{text-decoration:underline}
       <p class="kick" aria-hidden="true">Gallery</p>
       <h2>Screenshots</h2>
       <div class="shots">
-        <figure><span class="phone"><img src="assets/screen-player.jpg" alt="Dhunn player" loading="lazy"></span><figcaption>Player</figcaption></figure>
-        <figure><span class="phone"><img src="assets/screen-lyrics.jpg" alt="Dhunn animated lyrics" loading="lazy"></span><figcaption>Animated lyrics</figcaption></figure>
-        <figure><span class="phone"><img src="assets/screen-home.jpg" alt="Dhunn home screen" loading="lazy"></span><figcaption>Home screen</figcaption></figure>
+        <figure><span class="phone"><img src="assets/mockup-player.png" alt="Dhunn player" loading="lazy" width="558" height="993"></span><figcaption>Player</figcaption></figure>
+        <figure><span class="phone"><img src="assets/mockup-lyrics.png" alt="Dhunn animated lyrics" loading="lazy" width="558" height="993"></span><figcaption>Animated lyrics</figcaption></figure>
+        <figure><span class="phone"><img src="assets/mockup-home.png" alt="Dhunn home screen" loading="lazy" width="558" height="993"></span><figcaption>Home screen</figcaption></figure>
       </div>
     </div>
   </section>
