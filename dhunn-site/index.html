@@ -124,11 +124,11 @@ section.dark .kick::before,section.dark .kick::after{background:var(--kick-d)}
 .shots figure{flex:0 0 auto;width:216px;scroll-snap-align:start}
 
 .shots figcaption{color:var(--on-dark-mut);font-size:13.5px;margin-top:10px;text-align:center}
-/* Phone frame for screenshots */
-.phone{position:relative;display:block;filter:drop-shadow(0 24px 34px rgba(23,16,45,.28))}
-
-
-.phone img{display:block;width:100%;height:auto}
+/* Phone frame for screenshots — CSS frame, natural phone aspect, no squeeze */
+.phone{position:relative;display:block;background:#101014;padding:9px;border-radius:36px;box-shadow:0 24px 44px rgba(23,16,45,.30),inset 0 0 0 1px rgba(255,255,255,.08)}
+.phone::before{content:"";position:absolute;top:17px;left:50%;transform:translateX(-50%);width:10px;height:10px;border-radius:50%;background:#050507;box-shadow:inset 0 0 0 2px rgba(255,255,255,.10);z-index:2}
+.phone::after{content:"";position:absolute;right:-2.5px;top:23%;width:3px;height:58px;border-radius:2px;background:#2B2B31}
+.phone img{display:block;width:100%;height:auto;aspect-ratio:760/1617;object-fit:cover;border-radius:27px}
 /* Showcase — the user's own 3D renders on a soft dark band inside the light page */
 .showband{margin:38px auto 0;max-width:880px;padding:28px 6px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
 .showband figure{text-align:center;perspective:900px}
@@ -223,7 +223,7 @@ footer a:hover{text-decoration:underline}
   .dlblock .btn.big{width:100%}
   .heroshot{border:0;border-radius:0;overflow:visible;margin-top:38px;box-shadow:none;max-width:100%}
   .heroshot picture{display:block}
-  .heroshot img{display:block;width:min(300px,100%);height:auto;aspect-ratio:760/1617;margin-left:auto;margin-right:auto;border:1px solid var(--line);border-radius:24px;box-shadow:0 24px 48px rgba(23,16,45,.18)}
+  .heroshot img{display:block;width:min(300px,100%);height:auto;aspect-ratio:760/1617;object-fit:cover;box-sizing:border-box;padding:9px;background:#101014;margin-left:auto;margin-right:auto;border:0;border-radius:36px;box-shadow:0 24px 48px rgba(23,16,45,.28)}
   nav a.nl{display:none}
   .shots figure{width:190px}
 }
@@ -285,7 +285,7 @@ footer a:hover{text-decoration:underline}
       <a class="btn big btn-pulse" href="/latest.apk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Download APK</a>
       <p class="note">Version 2.53.3 &middot; 12.2 MB &middot; APK file for Android</p>
     </div>
-    <div class="heroshot"><picture><source media="(max-width:700px)" srcset="assets/mockup-player.png"><img src="assets/hero.jpg" alt="Dhunn music player artwork"></picture></div>
+    <div class="heroshot"><picture><source media="(max-width:700px)" srcset="assets/screen-player.jpg"><img src="assets/hero.jpg" alt="Dhunn music player artwork"></picture></div>
    </div>
   </div>
 
@@ -316,15 +316,15 @@ footer a:hover{text-decoration:underline}
 <circle cx="130" cy="150" r="80" stroke="rgba(23,16,45,.07)" stroke-width="1.5"/>
 </svg><div class="plane-wrap" aria-hidden="true"><svg class="plane-trail" viewBox="0 0 1200 90" preserveAspectRatio="none" fill="none"><path d="M0 62 C 260 8, 520 96, 780 34 S 1120 20, 1200 48" stroke="rgba(124,58,237,.45)" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"/></svg><span class="plane"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 2.1 2.7 10.4c-.9.4-.86 1.7.07 2.02l4.7 1.55 1.8 5.62c.27.84 1.36 1.05 1.94.38l2.55-2.93 4.66 3.42c.76.56 1.86.12 2.05-.8l2.5-16.2c.16-1.02-.84-1.83-1.77-1.36ZM8.4 13.1 18.6 4.6 10.1 12.5l-1.7.6Zm2.28 1.22 8.06-7.5-5.9 8.66-2.16-1.16Z"/></svg></span></div><span class="mnote" style="left:6%;bottom:8%;animation-delay:0s" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M9 18.5A3.5 3.5 0 1 1 5.5 15c.54 0 1.05.13 1.5.35V4h11v3H9v11.5zM18 16.5a3.5 3.5 0 1 1-3.5-3.5c.54 0 1.05.13 1.5.35V6h2v10.5z" transform="scale(.92)"/></svg></span><span class="mnote" style="left:16%;bottom:4%;animation-delay:2.4s" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M9 18.5A3.5 3.5 0 1 1 5.5 15c.54 0 1.05.13 1.5.35V4h11v3H9v11.5zM18 16.5a3.5 3.5 0 1 1-3.5-3.5c.54 0 1.05.13 1.5.35V6h2v10.5z" transform="scale(.92)"/></svg></span><span class="mnote" style="left:84%;bottom:6%;animation-delay:1.2s" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9 18.5A3.5 3.5 0 1 1 5.5 15c.54 0 1.05.13 1.5.35V4h11v3H9v11.5zM18 16.5a3.5 3.5 0 1 1-3.5-3.5c.54 0 1.05.13 1.5.35V6h2v10.5z" transform="scale(.92)"/></svg></span><span class="mnote" style="left:92%;bottom:12%;animation-delay:3.6s" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 18.5A3.5 3.5 0 1 1 5.5 15c.54 0 1.05.13 1.5.35V4h11v3H9v11.5zM18 16.5a3.5 3.5 0 1 1-3.5-3.5c.54 0 1.05.13 1.5.35V6h2v10.5z" transform="scale(.92)"/></svg></span><span class="mnote" style="left:48%;bottom:2%;animation-delay:4.8s" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M9 18.5A3.5 3.5 0 1 1 5.5 15c.54 0 1.05.13 1.5.35V4h11v3H9v11.5zM18 16.5a3.5 3.5 0 1 1-3.5-3.5c.54 0 1.05.13 1.5.35V6h2v10.5z" transform="scale(.92)"/></svg></span><span class="mnote" style="left:70%;bottom:3%;animation-delay:5.9s" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M9 18.5A3.5 3.5 0 1 1 5.5 15c.54 0 1.05.13 1.5.35V4h11v3H9v11.5zM18 16.5a3.5 3.5 0 1 1-3.5-3.5c.54 0 1.05.13 1.5.35V6h2v10.5z" transform="scale(.92)"/></svg></span>
         <figure>
-          <a href="assets/screen-player-full.jpg"><span class="phone"><img src="assets/mockup-player.png" alt="Dhunn player screen with album art and playback controls" loading="lazy" width="558" height="993"></span></a>
+          <a href="assets/screen-player-full.jpg"><span class="phone"><img src="assets/screen-player.jpg" alt="Dhunn player screen with album art and playback controls" loading="lazy" width="760" height="1617"></span></a>
           <figcaption><span class="capic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>Player</figcaption>
         </figure>
         <figure class="mid">
-          <a href="assets/screen-lyrics-full.jpg"><span class="phone"><img src="assets/mockup-lyrics.png" alt="Dhunn animated lyrics screen" loading="lazy" width="558" height="993"></span></a>
+          <a href="assets/screen-lyrics-full.jpg"><span class="phone"><img src="assets/screen-lyrics.jpg" alt="Dhunn animated lyrics screen" loading="lazy" width="760" height="1617"></span></a>
           <figcaption><span class="capic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h13"/><path d="M4 18h16"/></svg></span>Lyrics</figcaption>
         </figure>
         <figure>
-          <a href="assets/screen-home-full.jpg"><span class="phone"><img src="assets/mockup-home.png" alt="Dhunn home screen with Top Picks and moods" loading="lazy" width="558" height="993"></span></a>
+          <a href="assets/screen-home-full.jpg"><span class="phone"><img src="assets/screen-home.jpg" alt="Dhunn home screen with Top Picks and moods" loading="lazy" width="760" height="1617"></span></a>
           <figcaption><span class="capic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10.5 9-7.5 9 7.5"/><path d="M5 9.8V21h14V9.8"/></svg></span>Home</figcaption>
         </figure>
       </div>
@@ -336,9 +336,9 @@ footer a:hover{text-decoration:underline}
       <p class="kick" aria-hidden="true">Gallery</p>
       <h2>Screenshots</h2>
       <div class="shots">
-        <figure><span class="phone"><img src="assets/mockup-player.png" alt="Dhunn player" loading="lazy" width="558" height="993"></span><figcaption>Player</figcaption></figure>
-        <figure><span class="phone"><img src="assets/mockup-lyrics.png" alt="Dhunn animated lyrics" loading="lazy" width="558" height="993"></span><figcaption>Animated lyrics</figcaption></figure>
-        <figure><span class="phone"><img src="assets/mockup-home.png" alt="Dhunn home screen" loading="lazy" width="558" height="993"></span><figcaption>Home screen</figcaption></figure>
+        <figure><span class="phone"><img src="assets/screen-player.jpg" alt="Dhunn player" loading="lazy" width="760" height="1617"></span><figcaption>Player</figcaption></figure>
+        <figure><span class="phone"><img src="assets/screen-lyrics.jpg" alt="Dhunn animated lyrics" loading="lazy" width="760" height="1617"></span><figcaption>Animated lyrics</figcaption></figure>
+        <figure><span class="phone"><img src="assets/screen-home.jpg" alt="Dhunn home screen" loading="lazy" width="760" height="1617"></span><figcaption>Home screen</figcaption></figure>
       </div>
     </div>
   </section>
