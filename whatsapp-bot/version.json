@@ -1,6 +1,10 @@
 {
-  "version": "1.2.3",
+  "version": "1.2.4",
   "url": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
-  "sha256": "15276b857d761669792cc1ebc6fd49142d46259c903201069e8f67698377b4ca",
-  "notes": "v1.2.3: panel app_bin support \u2014 auto-update replaces whatever the real exe name is (app_bin/whatsapp-bot), only go run temp cache blocked; shipped ownerNumber 923091645255; panel Build/Start steps in README"
+  "url_amd64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
+  "url_arm64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot-arm64",
+  "sha256": "eee85fb26250d55e1374de8150878bf6d13520e8f1a9685a47b7f8d60dddc02e",
+  "sha256_amd64": "eee85fb26250d55e1374de8150878bf6d13520e8f1a9685a47b7f8d60dddc02e",
+  "sha256_arm64": "5fe2c5a38a44ba10d0b1e460d10045e89d72512ad63b2edb724d50344b4c3dbf",
+  "notes": "v1.2.4: amd64 + arm64 binaries, auto-update picks per-arch url (panel Exec format error fix)"
 }
