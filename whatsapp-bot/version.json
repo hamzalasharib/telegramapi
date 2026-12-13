@@ -1,6 +1,6 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "url": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
-  "sha256": "c6cf399b52a0508e458e77644a623137dc3a9d8a956de733a3a5c012aca28fca",
-  "notes": "Auto-update added: bot checks every 6 hours and updates itself. session.db/config.json untouched, no re-pairing."
+  "sha256": "2f5d403047b27e7211dfa38ed2f7061a4d2ee9d202001b238a0d34846dcce840",
+  "notes": "v1.2.0: buttons menu/settings, anti-link, anti-spam, tagall/kick/promote/demote, sticker, .dl downloader, status-kick (non-admin status mention = delete + direct kick, default ON)"
 }
