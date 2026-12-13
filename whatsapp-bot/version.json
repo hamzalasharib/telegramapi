@@ -1,6 +1,6 @@
 {
-  "version": "1.2.2",
+  "version": "1.2.3",
   "url": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
-  "sha256": "8e69a9a31dbde0cae2a461c8e05cc60dcd4337216407d3b33c0e6128ca13c038",
-  "notes": "v1.2.2: owner detection fix \u2014 LID/store mapping, bot own number (fromMe/self-chat), +92/03xx number formats, device suffix; .update/.version always reply (ack + result or reason), never silent"
+  "sha256": "15276b857d761669792cc1ebc6fd49142d46259c903201069e8f67698377b4ca",
+  "notes": "v1.2.3: panel app_bin support \u2014 auto-update replaces whatever the real exe name is (app_bin/whatsapp-bot), only go run temp cache blocked; shipped ownerNumber 923091645255; panel Build/Start steps in README"
 }
