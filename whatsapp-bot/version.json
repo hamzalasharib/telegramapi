@@ -1,6 +1,6 @@
 {
-  "version": "1.2.1",
+  "version": "1.2.2",
   "url": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
-  "sha256": "b43db88049f88fc2a4c2611119c28ab9e7d0a5c1f40f2721142362ec5be79135",
-  "notes": "v1.2.1: buttons menu/settings, anti-link (all message types incl payment/captions/quoted), anti-spam, tagall/kick/promote/demote, sticker, .dl downloader, status-kick (non-admin status mention = delete + direct kick, default ON)"
+  "sha256": "8e69a9a31dbde0cae2a461c8e05cc60dcd4337216407d3b33c0e6128ca13c038",
+  "notes": "v1.2.2: owner detection fix \u2014 LID/store mapping, bot own number (fromMe/self-chat), +92/03xx number formats, device suffix; .update/.version always reply (ack + result or reason), never silent"
 }
