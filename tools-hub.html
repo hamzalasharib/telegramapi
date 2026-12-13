@@ -169,7 +169,7 @@ let cat = 'All';
 const grid = document.getElementById('grid');
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
 function tileHtml(t){
-  return '<a class="tool" href="' + (t.u || ('tools/' + t.s + '.html')) + '"><span class="ic" style="background:' + t.col + '">' + tileIcon(t) + '</span><h3>' + esc(t.n) + '</h3><p>' + esc(t.d) + '</p><span class="ct">' + esc(t.c) + '</span></a>';
+  return '<a class="tool" href="' + (t.u || ('tools/' + t.s)) + '"><span class="ic" style="background:' + t.col + '">' + tileIcon(t) + '</span><h3>' + esc(t.n) + '</h3><p>' + esc(t.d) + '</p><span class="ct">' + esc(t.c) + '</span></a>';
 }
 function draw(){
   const q = document.getElementById('q').value.trim().toLowerCase();
