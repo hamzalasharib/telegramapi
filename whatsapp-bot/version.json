@@ -1,10 +1,10 @@
 {
-  "version": "1.2.4",
+  "version": "1.2.5",
   "url": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
   "url_amd64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
   "url_arm64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot-arm64",
-  "sha256": "eee85fb26250d55e1374de8150878bf6d13520e8f1a9685a47b7f8d60dddc02e",
-  "sha256_amd64": "eee85fb26250d55e1374de8150878bf6d13520e8f1a9685a47b7f8d60dddc02e",
-  "sha256_arm64": "5fe2c5a38a44ba10d0b1e460d10045e89d72512ad63b2edb724d50344b4c3dbf",
-  "notes": "v1.2.4: amd64 + arm64 binaries, auto-update picks per-arch url (panel Exec format error fix)"
+  "sha256": "4853c4c064ce919f3fcfd3ae1fdc5ed51826f64924e4c20ceeeddf8f24925a87",
+  "sha256_amd64": "4853c4c064ce919f3fcfd3ae1fdc5ed51826f64924e4c20ceeeddf8f24925a87",
+  "sha256_arm64": "8e9f1c3a228a14bf3b52401836be33dbd9c839c5562644d785172ae0d9286904",
+  "notes": "v1.2.5: .menu/.settings text menu hamesha + sahi NativeFlow buttons (viewOnce+deviceListMetadata+biz node); Group Black Box: deleted message owner/admins ko DM, .deleted/.find/.blackbox"
 }
