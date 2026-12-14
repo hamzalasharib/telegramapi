@@ -1,10 +1,10 @@
 {
-  "version": "1.2.6",
+  "version": "1.2.7",
   "url": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
   "url_amd64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
   "url_arm64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot-arm64",
-  "sha256": "ec6fb300681f404566fca5ba9c06c287a9e7a5db370d46be2c5705565ef7d4e6",
-  "sha256_amd64": "ec6fb300681f404566fca5ba9c06c287a9e7a5db370d46be2c5705565ef7d4e6",
-  "sha256_arm64": "c7ccf77a714b86de071add39c43eef30b49a268771db1a5b2daa1e92bec8f826",
-  "notes": "Session durability: stable session path beside binary, session.db.bak auto backup/restore, single-instance lock (do bot ek saath = WhatsApp logout), LoggedOut reason log, session files kabhi delete nahi."
+  "sha256": "e14f7eb64bfb4bc120cbb49e167dd292a9d9dd06a8eea9ac56fa09fbfb41c4ea",
+  "sha256_amd64": "e14f7eb64bfb4bc120cbb49e167dd292a9d9dd06a8eea9ac56fa09fbfb41c4ea",
+  "sha256_arm64": "884fc67af3a8de5b3ba8cae36f4c8c4a07efaa75b15391df3af4f66c2215665f",
+  "notes": "v1.2.7: .blackbox/.deleted/.find commands fix (knownCommands mein missing thay), .blacbox alias bhi chalta hai."
 }
