@@ -88,7 +88,7 @@ MEDIA_HOST_SUFFIXES = ("cdninstagram.com", "fbcdn.net", "snapdownloader.com",
                        "tiktokcdn.com", "tiktokcdn-us.com",
                        "tiktokcdn-in.com", "tikwm.com", "ytimg.com",
                        "dlsrv.online", "spotifycdn.com", "scdn.co", "googlevideo.com",
-                       "www.youtube.com", "akamaihd.net", "cloudfront.net")
+                       "www.youtube.com", "akamaihd.net", "cloudfront.net", "saavncdn.com")
 
 
 def _fetch(url, headers=None, timeout=30, data=None, method=None):
@@ -438,6 +438,8 @@ class handler(BaseHTTPRequestHandler):
                 return self._mode_tgdl(qs)
             if mode == "spotdl":
                 return self._mode_spotdl(qs)
+            if mode == "saavn":
+                return self._mode_saavn(qs)
             if mode == "tts":
                 return self._mode_tts(qs)
             if mode in ("knight", "hub"):
@@ -465,6 +467,211 @@ class handler(BaseHTTPRequestHandler):
             return self._catalog()
         except Exception:
             return self._send(502, {"error": "Service unavailable"})
+
+    # ---------- Saavn (mode=saavn): own music API for Dhunn ----------
+    # Upstream instances stay server-side; responses are reshaped to
+    # HamzaEditz's own fields and stream/art URLs point back here.
+    _SAAVN_UPS = ("https://jiosaavn-api.oksurya-in.workers.dev",
+                  "https://saavn.sumit.co",
+                  "https://saavn.dev")
+
+    def _saavn_get(self, path):
+        for base in self._SAAVN_UPS:
+            try:
+                with _fetch(base + path, {"User-Agent": UA,
+                            "Accept": "application/json"}, timeout=20) as r:
+                    if r.status != 200:
+                        continue
+                    j = json.loads(r.read().decode("utf-8", "ignore"))
+                if isinstance(j, dict) and j.get("success") and j.get("data") is not None:
+                    return j["data"]
+            except Exception:
+                continue
+        return None
+
+    @staticmethod
+    def _saavn_img(images):
+        if isinstance(images, list) and images:
+            u = (images[-1] or {}).get("url") or ""
+            if u:
+                return _media_url(u)
+        return ""
+
+    def _saavn_song(self, s):
+        if not isinstance(s, dict):
+            return None
+        arts = ((s.get("artists") or {}).get("primary") or [])
+        artists = [{"id": str(a.get("id") or ""), "name": a.get("name") or "",
+                    "image": self._saavn_img(a.get("image"))}
+                   for a in arts if isinstance(a, dict) and a.get("name")]
+        alb = s.get("album") or {}
+        sid = str(s.get("id") or "")
+        quals = [d.get("quality") for d in (s.get("downloadUrl") or [])
+                 if isinstance(d, dict)]
+        return {
+            "id": sid, "title": s.get("name") or "",
+            "artist": ", ".join(a["name"] for a in artists),
+            "artists": artists,
+            "album": {"id": str(alb.get("id") or ""), "name": alb.get("name") or ""},
+            "image": self._saavn_img(s.get("image")),
+            "duration": s.get("duration") or 0,
+            "year": s.get("year") or "", "language": s.get("language") or "",
+            "plays": s.get("playCount") or 0,
+            "hasLyrics": bool(s.get("hasLyrics")),
+            "quality": "320kbps" if "320kbps" in quals else (quals[-1] if quals else ""),
+            "stream": "/api/tools?mode=saavn&op=stream&id=" + urllib.parse.quote(sid),
+        }
+
+    def _saavn_card(self, c, kind):
+        if not isinstance(c, dict):
+            return None
+        return {"id": str(c.get("id") or ""), "kind": kind,
+                "title": c.get("name") or c.get("title") or "",
+                "subtitle": c.get("description") or c.get("subtitle") or
+                            (c.get("artists") or {}).get("primary", [{}])[0].get("name", "")
+                            if isinstance(c.get("artists"), dict) else
+                            (c.get("description") or c.get("subtitle") or ""),
+                "image": self._saavn_img(c.get("image")),
+                "year": c.get("year") or "", "language": c.get("language") or "",
+                "songCount": c.get("songCount") or 0}
+
+    def _saavn_songs(self, items):
+        return [x for x in (self._saavn_song(s) for s in (items or [])) if x and x["id"]]
+
+    def _mode_saavn(self, qs):
+        op = (qs.get("op") or ["search"])[0].strip().lower()
+        q = (qs.get("q") or [""])[0].strip()
+        sid = (qs.get("id") or [""])[0].strip()
+        page = (qs.get("page") or ["0"])[0].strip()
+        limit = (qs.get("limit") or ["25"])[0].strip()
+        enc = urllib.parse.quote
+        if op in ("stream", "download"):
+            if not sid:
+                return self._send(400, {"success": False, "error": "Missing id"})
+            data = self._saavn_get("/api/songs/" + enc(sid))
+            song = data[0] if isinstance(data, list) and data else data
+            urls = (song or {}).get("downloadUrl") or []
+            want = (qs.get("quality") or ["320kbps"])[0].strip().lower()
+            order = ["12kbps", "48kbps", "96kbps", "160kbps", "320kbps"]
+            avail = [d for d in urls if d.get("url")]
+            pick = next((d for d in avail if d.get("quality") == want), None)
+            if pick is None and avail:
+                wi = order.index(want) if want in order else len(order) - 1
+                lower = [d for d in avail
+                         if d.get("quality") in order[:wi + 1]]
+                pick = lower[-1] if lower else avail[0]
+            if not pick or not pick.get("url"):
+                return self._send(502, {"success": False, "error": "Song unavailable"})
+            name = re.sub(r"[^\w\- ]+", "", (song or {}).get("name") or "song").strip()
+            return self._relay(pick["url"],
+                               (name or "song") + ".mp3" if op == "download" else None)
+        if op == "search":
+            if not q:
+                return self._send(400, {"success": False, "error": "Missing q"})
+            typ = (qs.get("type") or ["songs"])[0].strip().lower()
+            if typ == "all":
+                data = self._saavn_get("/api/search?query=" + enc(q))
+                if data is None:
+                    return self._send(502, {"success": False, "error": "Service unavailable"})
+                def cards(key, kind):
+                    sec = data.get(key) or {}
+                    return [x for x in (self._saavn_card(c, kind)
+                            for c in (sec.get("results") or [])) if x and x["id"]]
+                songs = []
+                for s in ((data.get("songs") or {}).get("results") or []):
+                    c = self._saavn_card(s, "song")
+                    if c:
+                        c["artist"] = c.pop("subtitle")
+                        c["stream"] = ("/api/tools?mode=saavn&op=stream&id=" +
+                                       enc(c["id"]))
+                        songs.append(c)
+                return self._send(200, {"success": True, "data": {
+                    "songs": songs, "albums": cards("albums", "album"),
+                    "artists": cards("artists", "artist"),
+                    "playlists": cards("playlists", "playlist")}})
+            if typ not in ("songs", "albums", "artists", "playlists"):
+                return self._send(400, {"success": False, "error": "Unknown type"})
+            data = self._saavn_get("/api/search/%s?query=%s&page=%s&limit=%s"
+                                   % (typ, enc(q), enc(page), enc(limit)))
+            if data is None:
+                return self._send(502, {"success": False, "error": "Service unavailable"})
+            if typ == "songs":
+                items = self._saavn_songs(data.get("results"))
+            else:
+                kind = typ[:-1]
+                items = [x for x in (self._saavn_card(c, kind)
+                         for c in (data.get("results") or [])) if x and x["id"]]
+            return self._send(200, {"success": True, "data": {
+                "total": data.get("total") or len(items), "results": items}})
+        if op == "song":
+            data = self._saavn_get("/api/songs/" + enc(sid))
+            song = data[0] if isinstance(data, list) and data else data
+            out = self._saavn_song(song) if song else None
+            if not out:
+                return self._send(502, {"success": False, "error": "Song unavailable"})
+            return self._send(200, {"success": True, "data": out})
+        if op == "suggestions":
+            data = self._saavn_get("/api/songs/%s/suggestions?limit=%s"
+                                   % (enc(sid), enc(limit)))
+            if data is None:
+                # Upstream suggestions sometimes 500s; related songs
+                # by the same artist keep autoplay alive.
+                base = self._saavn_get("/api/songs/" + enc(sid))
+                song = base[0] if isinstance(base, list) and base else base
+                arts = ((song or {}).get("artists") or {}).get("primary") or []
+                name = arts[0].get("name") if arts else (song or {}).get("name")
+                if name:
+                    rel = self._saavn_get(
+                        "/api/search/songs?query=%s&page=0&limit=%s"
+                        % (enc(name), enc(limit)))
+                    if rel:
+                        items = [x for x in self._saavn_songs(rel.get("results"))
+                                 if x["id"] != sid]
+                        return self._send(200, {"success": True, "data": {
+                            "results": items}})
+                return self._send(502, {"success": False, "error": "Service unavailable"})
+            items = data if isinstance(data, list) else data.get("results")
+            return self._send(200, {"success": True, "data": {
+                "results": self._saavn_songs(items)}})
+        if op == "album":
+            data = self._saavn_get("/api/albums?id=" + enc(sid))
+            if not data:
+                return self._send(502, {"success": False, "error": "Album unavailable"})
+            card = self._saavn_card(data, "album")
+            card["songs"] = self._saavn_songs(data.get("songs"))
+            return self._send(200, {"success": True, "data": card})
+        if op == "playlist":
+            data = self._saavn_get("/api/playlists?id=%s&page=%s&limit=%s"
+                                   % (enc(sid), enc(page), enc(limit)))
+            if not data:
+                return self._send(502, {"success": False, "error": "Playlist unavailable"})
+            card = self._saavn_card(data, "playlist")
+            card["songs"] = self._saavn_songs(data.get("songs"))
+            return self._send(200, {"success": True, "data": card})
+        if op == "artist":
+            data = self._saavn_get("/api/artists/%s?songCount=25&albumCount=25"
+                                   % enc(sid))
+            if not data:
+                return self._send(502, {"success": False, "error": "Artist unavailable"})
+            card = self._saavn_card(data, "artist")
+            card["title"] = data.get("name") or card["title"]
+            card["followers"] = data.get("followerCount") or 0
+            card["songs"] = self._saavn_songs(
+                (data.get("topSongs") or data.get("songs") or []))
+            card["albums"] = [x for x in (self._saavn_card(c, "album")
+                              for c in (data.get("topAlbums") or
+                                        data.get("albums") or [])) if x and x["id"]]
+            return self._send(200, {"success": True, "data": card})
+        if op == "artist_songs":
+            data = self._saavn_get(
+                "/api/artists/%s/songs?page=%s&sortBy=popularity&sortOrder=desc"
+                % (enc(sid), enc(page)))
+            if data is None:
+                return self._send(502, {"success": False, "error": "Service unavailable"})
+            items = data.get("songs") if isinstance(data, dict) else data
+            return self._send(200, {"success": True, "data": {
+                "results": self._saavn_songs(items)}})
+        return self._send(400, {"success": False, "error": "Unknown op"})
 
     def _catalog(self):
         tools = []
