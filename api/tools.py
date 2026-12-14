@@ -36,6 +36,29 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
 CHUNK = 65536
 
+# ---------- Dhunn remote API config (mode=appconfig) ----------
+# Hamza: nayi API add karni ho to bas neeche "apis" mein aik
+# line add karke push kar do — Dhunn next launch par khud utha
+# legi, app update nahi chahiye. Sirf public https URLs yahan
+# rakho, koi secret/key kabhi nahi (app URLs validate karti hai).
+APP_CONFIG = {
+    "version": 1,
+    "apis": {
+        "site": ["https://hamzaeditz.tech"],
+        "saavn": ["https://hamzaeditz.tech/api/tools?mode=saavn"],
+        "spotify": ["https://hamzaeditz.tech/api/spot"],
+        "youtube": ["https://hamzaeditz.tech/api/youtube"],
+        "ytsearch": ["https://hamzaeditz.tech/api/tools?mode=ytsearch"],
+        "downloader": ["https://hamzaeditz.tech/api/tools?mode=dl"],
+        "lyrics_lrcred": ["https://lrc.red"],
+        "lyrics_paxsenix": ["https://lyrics.paxsenix.org"],
+        "lyrics_lrclib": ["https://lrclib.net"],
+        "lyrics_netease": ["https://music.163.com"],
+        "lyrics_ovh": ["https://api.lyrics.ovh"],
+        "update": ["https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/update.json"],
+    },
+}
+
 TOOLS = [
     {"id": "dhunn", "name": "Dhunn Music Player", "desc": "Music player with synced lyrics, art designs and themes.",
      "page": "dhunn.html", "icon": "music", "colors": ["#f59e0b", "#8b5cf6"], "new": True, "api": None},
@@ -438,6 +461,8 @@ class handler(BaseHTTPRequestHandler):
                 return self._mode_tgdl(qs)
             if mode == "spotdl":
                 return self._mode_spotdl(qs)
+            if mode == "appconfig":
+                return self._send(200, APP_CONFIG)
             if mode == "saavn":
                 return self._mode_saavn(qs)
             if mode == "tts":
