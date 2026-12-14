@@ -1,10 +1,10 @@
 {
-  "version": "1.2.5",
+  "version": "1.2.6",
   "url": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
   "url_amd64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
   "url_arm64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot-arm64",
-  "sha256": "4853c4c064ce919f3fcfd3ae1fdc5ed51826f64924e4c20ceeeddf8f24925a87",
-  "sha256_amd64": "4853c4c064ce919f3fcfd3ae1fdc5ed51826f64924e4c20ceeeddf8f24925a87",
-  "sha256_arm64": "8e9f1c3a228a14bf3b52401836be33dbd9c839c5562644d785172ae0d9286904",
-  "notes": "v1.2.5: .menu/.settings text menu hamesha + sahi NativeFlow buttons (viewOnce+deviceListMetadata+biz node); Group Black Box: deleted message owner/admins ko DM, .deleted/.find/.blackbox"
+  "sha256": "ec6fb300681f404566fca5ba9c06c287a9e7a5db370d46be2c5705565ef7d4e6",
+  "sha256_amd64": "ec6fb300681f404566fca5ba9c06c287a9e7a5db370d46be2c5705565ef7d4e6",
+  "sha256_arm64": "c7ccf77a714b86de071add39c43eef30b49a268771db1a5b2daa1e92bec8f826",
+  "notes": "Session durability: stable session path beside binary, session.db.bak auto backup/restore, single-instance lock (do bot ek saath = WhatsApp logout), LoggedOut reason log, session files kabhi delete nahi."
 }
