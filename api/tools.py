@@ -432,11 +432,19 @@ class handler(BaseHTTPRequestHandler):
         qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
         mode = (qs.get("mode") or [""])[0].strip().lower()
         action = (qs.get("action") or [""])[0].strip().lower()
-        # dlfile is a download relay: taps on it may carry no Referer
-        # (download managers, webviews), so it skips the origin lock —
-        # the per-IP rate limit still applies. All other actions and
-        # modes stay locked.
-        if action == "dlfile":
+        # Download relays (dlfile, media&dl=1, nsdl, mp3dl, tgdl,
+        # spotdl, hub /files/): taps on them may carry no Referer
+        # (rel=noopener strips it, Android download managers and
+        # webviews drop it too), so they skip the origin lock — the
+        # per-IP rate limit still applies. Without this the browser
+        # saved the 403 JSON as "tools.json" instead of the video.
+        # All other actions and modes stay locked.
+        _dl_relay = (
+            mode in ("nsdl", "mp3dl", "tgdl", "spotdl")
+            or (mode == "media" and (qs.get("dl") or [""])[0] == "1")
+            or (mode in ("knight", "hub")
+                and (qs.get("path") or [""])[0].startswith("/files/")))
+        if action == "dlfile" or _dl_relay:
             if _hz_rate(self): return
         elif _dl_key_ok(qs) and (mode in ("dl", "media", "nsdl", "mp3dl", "ytsearch") or
                 (mode == "hub" and (qs.get("path") or [""])[0]
@@ -2618,7 +2626,11 @@ class handler(BaseHTTPRequestHandler):
             if v:
                 flat[k] = v[0]
         if path.startswith("/files/"):
-            return self._relay(KNIGHT_UP + path)
+            _bn = path.rsplit("/", 1)[-1]
+            _bn = "".join(c for c in _bn
+                          if c.isalnum() or c in "._-")[:80]
+            return self._relay(KNIGHT_UP + path,
+                               dl_name=_bn or "download.mp4")
         if path not in KNIGHT_ALLOWED:
             return self._send(400, {"success": False, "error": "Unknown endpoint"})
         flat["apikey"] = KNIGHT_KEY

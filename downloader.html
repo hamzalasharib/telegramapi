@@ -305,7 +305,7 @@ function render(d){
       + '<select id="' + id + '">' + items.map(function(x){
           return '<option value="' + esc(x.url) + '" data-lang="' + esc(x.lang || '') + '">' + esc(x.label) + '</option>';
         }).join('') + '</select>'
-      + '<a class="dbtn primary" id="' + id + 'Btn" href="' + esc(items[0].url) + '" target="_blank" rel="noopener" download>' + DL_SVG + '<span>Download</span></a></div>';
+      + '<a class="dbtn primary" id="' + id + 'Btn" href="' + esc(items[0].url) + '" target="_blank" download>' + DL_SVG + '<span>Download</span></a></div>';
   }
   if (langs.length > 1) {
     h += '<div class="selabel">Language</div><div class="selrow"><select id="langSel">'
@@ -317,17 +317,17 @@ function render(d){
   h += selRow('subSel', 'Subtitles', subs);
   if (thumbs.length) {
     h += '<div class="selabel">Thumbnail</div><div class="dbtns">'
-      + '<a class="dbtn" href="' + esc(thumbs[0].url) + '" target="_blank" rel="noopener" download>' + DL_SVG + '<span>Download thumbnail</span></a></div>';
+      + '<a class="dbtn" href="' + esc(thumbs[0].url) + '" target="_blank" download>' + DL_SVG + '<span>Download thumbnail</span></a></div>';
   }
   if (!vids.length && !auds.length && !subs.length && !thumbs.length) {
     h += '<div class="dbtns">' + (d.downloads || []).map(function(x){
-      return '<a class="dbtn" href="' + esc(x.url) + '" target="_blank" rel="noopener" download>' + DL_SVG + '<span>' + esc(x.label) + '</span></a>';
+      return '<a class="dbtn" href="' + esc(x.url) + '" target="_blank" download>' + DL_SVG + '<span>' + esc(x.label) + '</span></a>';
     }).join('') + '</div>';
   }
   const photos = d.photos || d.images || [];
   if (photos.length) {
     h += '<div class="imgs">' + photos.map(function(im){
-      return '<figure><img src="' + esc(im.view) + '" alt="" loading="lazy"><a class="ibtn" href="' + esc(im.url) + '" target="_blank" rel="noopener" download>' + DL_SVG + '<span>' + esc(im.label) + '</span></a></figure>';
+      return '<figure><img src="' + esc(im.view) + '" alt="" loading="lazy"><a class="ibtn" href="' + esc(im.url) + '" target="_blank" download>' + DL_SVG + '<span>' + esc(im.label) + '</span></a></figure>';
     }).join('') + '</div>';
   }
   h += '</div></div>';
