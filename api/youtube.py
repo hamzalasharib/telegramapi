@@ -251,6 +251,17 @@ def _postprocess(video_url, formats):
                 is_av1 = "AV1" in up
                 if size is not None and size > MERGE_MAX_MB:
                     f["label"] = (f.get("label") or "Video") + " · no audio"
+                elif is_mp4 and not is_av1 and 251 in audio:
+                    # Upstream MP4 video streams currently 403 on
+                    # download; the same quality merged as WEBM with
+                    # Opus audio works, so offer that, honestly
+                    # labelled, instead of a dead MP4 button.
+                    f["label"] = (f.get("label") or "Video").replace(
+                        "MP4", "WEBM")
+                    f["download"] = _merge_url(
+                        raw, audio[251],
+                        _merge_name(video_url, f, "webm"))
+                    f["kind"] = "video+audio"
                 elif is_mp4 and not is_av1 and 140 in audio:
                     f["download"] = _merge_url(
                         raw, audio[140],
@@ -509,6 +520,33 @@ class handler(BaseHTTPRequestHandler):
     def do_OPTIONS(self):
         self._send({}, 204)
 
+    def _probe_ok(self, u):
+        """True when the upstream media URL answers a 1-byte Range
+        request with real media (not a JSON/HTML error body)."""
+        headers = {"User-Agent": UA, "Referer": SITE,
+                   "Accept": "*/*", "Range": "bytes=0-0"}
+        try:
+            resp = urllib.request.urlopen(
+                urllib.request.Request(u, headers=headers), timeout=20)
+        except Exception:
+            return False
+        with resp:
+            ctype = (resp.headers.get("Content-Type") or "").lower()
+            if "application/json" in ctype or "text/html" in ctype:
+                return False
+            try:
+                return resp.status in (200, 206) and bool(resp.read(1))
+            except Exception:
+                return False
+
+    def _probe_reply(self, ok):
+        if ok:
+            return self._send({"success": True})
+        return self._send(
+            {"success": False,
+             "error": "This download is unavailable right now. "
+                      "Try another quality or link."}, 502)
+
     def _mode_dl(self, qs):
         """Relay one snapyt force-download URL back as a same-page file
         download. The URL is a short-lived signed capability link, and
@@ -523,6 +561,8 @@ class handler(BaseHTTPRequestHandler):
             return self._send({"success": False, "error": "Bad request"}, 400)
         if not _valid_media_url(u):
             return self._send({"success": False, "error": "Bad request"}, 400)
+        if (qs.get("probe", [""])[0] or "") == "1":
+            return self._probe_reply(self._probe_ok(u))
         raw = (qs.get("name", [""])[0] or "").strip()
         fname = "".join(c for c in raw if c.isalnum() or c in "._-")[:90] \
             or "youtube-video.mp4"
@@ -601,6 +641,9 @@ class handler(BaseHTTPRequestHandler):
         if not v or not a or not _valid_media_url(v) \
                 or not _valid_media_url(a):
             return self._send({"success": False, "error": "Bad request"}, 400)
+        if (qs.get("probe", [""])[0] or "") == "1":
+            return self._probe_reply(
+                self._probe_ok(v) and self._probe_ok(a))
         fname = self._clean_name(qs, "youtube-video.mp4")
         ext = ".webm" if fname.lower().endswith(".webm") else ".mp4"
         tmp = tempfile.mkdtemp(prefix="ytmerge-")
@@ -633,6 +676,8 @@ class handler(BaseHTTPRequestHandler):
         a = self._param_url(qs, "a")
         if not a or not _valid_media_url(a):
             return self._send({"success": False, "error": "Bad request"}, 400)
+        if (qs.get("probe", [""])[0] or "") == "1":
+            return self._probe_reply(self._probe_ok(a))
         fname = self._clean_name(qs, "youtube-audio.mp3")
         if not fname.lower().endswith(".mp3"):
             fname += ".mp3"

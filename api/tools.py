@@ -28,7 +28,7 @@ these actions instead, so upstream hosts/endpoints exist only here.
        page fetcher) until one returns media.
 Error bodies are neutral: no upstream host or endpoint is ever named.
 """
-import base64, hmac, os, http.client, http.cookiejar, json, re, urllib.request, urllib.parse, urllib.error, uuid
+import base64, hmac, os, http.client, http.cookiejar, json, re, time, urllib.request, urllib.parse, urllib.error, uuid
 from http.server import BaseHTTPRequestHandler
 
 BASE = "https://hamzaeditz.tech/"
@@ -382,17 +382,53 @@ class handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _relay(self, url, dl_name=None):
+        # probe=1 (downloader page checks before starting a real
+        # download): answer JSON ok/error only, never media bytes,
+        # so a dead relay can never be saved as a tools.json file.
+        probe = getattr(self, "_probe", False)
         headers = {"User-Agent": UA, "Accept": "*/*"}
         rng = self.headers.get("Range")
-        if rng:
+        if probe:
+            headers["Range"] = "bytes=0-0"
+        elif rng:
             headers["Range"] = rng
         try:
             resp = _fetch(url, headers, timeout=30)
         except urllib.error.HTTPError as e:
+            if probe:
+                return self._send(502, {"success": False,
+                    "error": "This download is unavailable right now. "
+                             "Try another quality or link."})
             return self._send(e.code, {"error": "Media unavailable"})
         except Exception:
+            if probe:
+                return self._send(502, {"success": False,
+                    "error": "This download is unavailable right now. "
+                             "Try another quality or link."})
             return self._send(502, {"error": "Media unavailable"})
         with resp:
+            ctype = (resp.headers.get("Content-Type") or "").lower()
+            is_sub = bool(dl_name) and dl_name.lower().endswith(
+                (".srt", ".vtt"))
+            # An upstream JSON/HTML error body is not media: never
+            # stream it as a download (that was the tools.json bug).
+            if dl_name and not is_sub and (
+                    "application/json" in ctype or "text/html" in ctype):
+                if probe:
+                    return self._send(502, {"success": False,
+                        "error": "This download is unavailable right "
+                                 "now. Try another quality or link."})
+                return self._send(502, {"error": "Media unavailable"})
+            if probe:
+                try:
+                    first = resp.read(1)
+                except Exception:
+                    first = b""
+                if resp.status in (200, 206) and first:
+                    return self._send(200, {"success": True})
+                return self._send(502, {"success": False,
+                    "error": "This download is unavailable right now. "
+                             "Try another quality or link."})
             self.send_response(resp.status)
             for name in ("Content-Type", "Content-Length", "Content-Range",
                          "Accept-Ranges", "ETag", "Last-Modified"):
@@ -432,6 +468,7 @@ class handler(BaseHTTPRequestHandler):
         qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
         mode = (qs.get("mode") or [""])[0].strip().lower()
         action = (qs.get("action") or [""])[0].strip().lower()
+        self._probe = (qs.get("probe") or [""])[0] == "1"
         # Download relays (dlfile, media&dl=1, nsdl, mp3dl, tgdl,
         # spotdl, hub /files/): taps on them may carry no Referer
         # (rel=noopener strips it, Android download managers and
@@ -1140,7 +1177,7 @@ class handler(BaseHTTPRequestHandler):
         api = ("https://www.tikwm.com/api/?url="
                + urllib.parse.quote(url, safe="") + "&hd=1")
         try:
-            with _fetch(api, timeout=25) as r:
+            with _fetch(api, timeout=12) as r:
                 data = json.loads(r.read().decode("utf-8", "ignore"))
         except Exception:
             return None
@@ -1198,7 +1235,7 @@ class handler(BaseHTTPRequestHandler):
                 "User-Agent": UA,
                 "Origin": "https://hamzaeditz.tech",
                 "Referer": "https://hamzaeditz.tech/downloader"})
-            with urllib.request.urlopen(req, timeout=55) as r:
+            with urllib.request.urlopen(req, timeout=30) as r:
                 data = json.loads(r.read().decode("utf-8", "ignore"))
         except Exception:
             return None
@@ -1223,7 +1260,7 @@ class handler(BaseHTTPRequestHandler):
             oe = self._json_get(
                 "https://www.youtube.com/oembed?url="
                 + urllib.parse.quote(url, safe="") + "&format=json",
-                timeout=15)
+                timeout=8)
             title = str(oe.get("title") or title).strip() or title
             author = str(oe.get("author_name") or "")
             cover = self._dl_media(oe.get("thumbnail_url")) or ""
@@ -1259,7 +1296,7 @@ class handler(BaseHTTPRequestHandler):
                 "https://api.snapany.com/v1/extract/post",
                 data=json.dumps({"link": url}).encode(),
                 headers=headers, method="POST")
-            with urllib.request.urlopen(req, timeout=45) as r:
+            with urllib.request.urlopen(req, timeout=25) as r:
                 try:
                     raw = r.read()
                 except Exception as e:
@@ -1583,7 +1620,7 @@ class handler(BaseHTTPRequestHandler):
         try:
             api = (KNIGHT_UP + path + "?" + urllib.parse.urlencode(
                 {"apikey": KNIGHT_KEY, "url": url}))
-            with _fetch(api, timeout=40) as r:
+            with _fetch(api, timeout=15) as r:
                 data = json.loads(r.read().decode("utf-8", "ignore"))
         except Exception:
             return None
@@ -1782,6 +1819,8 @@ class handler(BaseHTTPRequestHandler):
         rtok = res.get("resource_token")
         if not rtok:
             return self._send(404, {"error": "Media unavailable"})
+        if getattr(self, "_probe", False):
+            return self._send(200, {"success": True})
         token = None
         nodes = []
         for did in (TG_DID, str(uuid.uuid4())):
@@ -2176,7 +2215,10 @@ class handler(BaseHTTPRequestHandler):
         if (qs.get("server") or [""])[0].strip().lower() == "new":
             # New Server first; existing sources stay as fallback.
             chain = [lambda: self._dl_newserver(url, plat)] + chain
+        deadline = time.time() + 48
         for step in chain:
+            if time.time() > deadline:
+                break
             try:
                 res = step()
             except Exception:
@@ -2381,7 +2423,7 @@ class handler(BaseHTTPRequestHandler):
         download already on this site's own dlfile relay, or None
         when the fetcher found no media. Transport errors raise."""
         data = self._json_get(RAMZAN_API + "/downloader/fetch?url=" +
-                              urllib.parse.quote(url, safe=""), timeout=50)
+                              urllib.parse.quote(url, safe=""), timeout=20)
         info = data.get("video_info") or {}
         formats = []
         for f in info.get("available_formats") or []:

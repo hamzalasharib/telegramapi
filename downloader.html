@@ -204,6 +204,7 @@
 <p class="pastehint" id="pasteHint" hidden></p>
 <p class="helper">Videos, reels, MP3 audio and photo carousels. One public link at a time.</p>
 
+<p class="pastehint" id="dlErr" hidden></p>
 <div class="result" id="result"></div>
 
 <section class="searchbox">
@@ -389,6 +390,45 @@ async function run(){
   setBusy(false);
 }
 goBtn.addEventListener('click', run);
+// Download buttons probe the relay first (probe=1 answers JSON
+// ok/error). The real download only starts when media is ready,
+// so a dead relay shows an honest message here instead of saving
+// a tiny tools.json error file on the phone.
+document.addEventListener('click', async function(e){
+  const a = e.target.closest ? e.target.closest('a.dbtn, a.ibtn') : null;
+  if (!a || !a.getAttribute('href')) return;
+  e.preventDefault();
+  if (a.dataset.busy) return;
+  a.dataset.busy = '1';
+  const errBox = document.getElementById('dlErr');
+  errBox.hidden = true;
+  const oldHtml = a.innerHTML;
+  a.innerHTML = '<span class="spin dark"></span><span>Checking...</span>';
+  const href = a.getAttribute('href');
+  try {
+    const probeUrl = href + (href.indexOf('?') >= 0 ? '&' : '?') + 'probe=1';
+    const r = await fetch(probeUrl);
+    const d = await r.json().catch(function(){ return null; });
+    if (d && d.success) {
+      const t = document.createElement('a');
+      t.href = href;
+      t.download = '';
+      document.body.appendChild(t);
+      t.click();
+      t.remove();
+    } else {
+      errBox.textContent = (d && d.error) ||
+        'This download is unavailable right now. Try another quality or link.';
+      errBox.hidden = false;
+      errBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  } catch(err) {
+    errBox.textContent = 'This download is unavailable right now. Try another quality or link.';
+    errBox.hidden = false;
+  }
+  a.innerHTML = oldHtml;
+  delete a.dataset.busy;
+});
 const srvMain = document.getElementById('srvMain');
 const srvNew = document.getElementById('srvNew');
 srvMain.addEventListener('click', function(){ serverSel = 'main'; srvMain.classList.add('on'); srvNew.classList.remove('on'); });
