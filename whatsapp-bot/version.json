@@ -1,10 +1,10 @@
 {
-  "version": "1.2.8",
+  "version": "1.2.9",
   "url": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
   "url_amd64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
   "url_arm64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot-arm64",
-  "sha256": "42803c15ffdc95ef84c60e161d5792866b383f46c14201e7c13379df85c4c2f0",
-  "sha256_amd64": "42803c15ffdc95ef84c60e161d5792866b383f46c14201e7c13379df85c4c2f0",
-  "sha256_arm64": "421693f4bdad9a3f9723a118990d93356110639877d4442aecbc82c6981bdba6",
-  "notes": "v1.2.8: owner ke dono number (personal + Jazz) owner maanay jayenge, DM .menu/.ping deny fix."
+  "sha256": "2a1341ee807bd763e238d7f779e55b62f43a5d3ac97f0879fc0089cb593e5af8",
+  "sha256_amd64": "2a1341ee807bd763e238d7f779e55b62f43a5d3ac97f0879fc0089cb593e5af8",
+  "sha256_arm64": "a5f7a74077216a577e7fffd8b81b8b981f874baa3d5161592552ee17b23633e4",
+  "notes": "v1.2.9: download ki hui file chat mein wapis bhej kar server se delete kar di jati hai. Owner ke dono number bhi chalte hain."
 }
