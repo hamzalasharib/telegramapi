@@ -250,6 +250,15 @@ def _postprocess(video_url, formats):
                 is_mp4 = "MP4" in up and "WEBM" not in up
                 is_av1 = "AV1" in up
                 if size is not None and size > MERGE_MAX_MB:
+                    # Direct MP4 streams 403 upstream; when the same
+                    # quality exists as WEBM, drop the dead MP4 entry
+                    # instead of offering a button that cannot work.
+                    q = re.match(r"\s*(\d+p\d*)", f.get("label") or "")
+                    if is_mp4 and not is_av1 and q and any(
+                            (g.get("label") or "").startswith(q.group(1))
+                            and "WEBM" in (g.get("label") or "").upper()
+                            for g in formats):
+                        continue
                     f["label"] = (f.get("label") or "Video") + " · no audio"
                 elif is_mp4 and not is_av1 and 251 in audio:
                     # Upstream MP4 video streams currently 403 on
