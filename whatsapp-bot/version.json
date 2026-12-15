@@ -1,10 +1,10 @@
 {
-  "version": "1.2.7",
+  "version": "1.2.8",
   "url": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
   "url_amd64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
   "url_arm64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot-arm64",
-  "sha256": "e14f7eb64bfb4bc120cbb49e167dd292a9d9dd06a8eea9ac56fa09fbfb41c4ea",
-  "sha256_amd64": "e14f7eb64bfb4bc120cbb49e167dd292a9d9dd06a8eea9ac56fa09fbfb41c4ea",
-  "sha256_arm64": "884fc67af3a8de5b3ba8cae36f4c8c4a07efaa75b15391df3af4f66c2215665f",
-  "notes": "v1.2.7: .blackbox/.deleted/.find commands fix (knownCommands mein missing thay), .blacbox alias bhi chalta hai."
+  "sha256": "42803c15ffdc95ef84c60e161d5792866b383f46c14201e7c13379df85c4c2f0",
+  "sha256_amd64": "42803c15ffdc95ef84c60e161d5792866b383f46c14201e7c13379df85c4c2f0",
+  "sha256_arm64": "421693f4bdad9a3f9723a118990d93356110639877d4442aecbc82c6981bdba6",
+  "notes": "v1.2.8: owner ke dono number (personal + Jazz) owner maanay jayenge, DM .menu/.ping deny fix."
 }
