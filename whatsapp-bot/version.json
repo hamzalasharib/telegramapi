@@ -1,10 +1,10 @@
 {
-  "version": "1.2.10",
+  "version": "1.2.11",
   "url": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
   "url_amd64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
   "url_arm64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot-arm64",
-  "sha256": "c342f7269987f56ab514b4ab2bc510443e5bc2d2448ab0446d4b1efe7c4976cc",
-  "sha256_amd64": "c342f7269987f56ab514b4ab2bc510443e5bc2d2448ab0446d4b1efe7c4976cc",
-  "sha256_arm64": "930f847941e5bf43dbf4742bed8c8106f0e31df72080627d4e9206bcb9e7994f",
-  "notes": "v1.2.10: status/broadcast messages ab foran skip ho jate hain, bot slow nahi hoga. Message handling background mein hai, log spam kam."
+  "sha256": "fafd169c6fadae03834bde2c9b83718893b527069f979fc30d0310061129a8d2",
+  "sha256_amd64": "fafd169c6fadae03834bde2c9b83718893b527069f979fc30d0310061129a8d2",
+  "sha256_arm64": "c47a3d1499b6afbbf8bfbc3721edf5227f2b1feb8709c0d77944073f4c803191",
+  "notes": "v1.2.11: anti-link fix \u2014 simple messages ab delete nahi honge. Sirf asal URL (http/https/www/domain.tld) delete hoga; mention/reply, numbers, dates, prices, file names safe hain. Admin/owner exempt."
 }
