@@ -1,0 +1,19 @@
+# HamzaEditz APIs Worker — separate from the pages Worker.
+# Route only /api/* here so static pages keep serving from the
+# existing hamzaeditz Worker (unlimited static requests, does
+# not touch the 100k/day Workers quota).
+name = "hamzaeditz-apis"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Uncomment after the zone is Active, or add the same routes
+# in the dashboard (Workers & Pages > hamzaeditz-apis >
+# Settings > Domains & Routes > Add route).
+# routes = [
+#   { pattern = "hamzaeditz.tech/api/*", zone_name = "hamzaeditz.tech" },
+#   { pattern = "www.hamzaeditz.tech/api/*", zone_name = "hamzaeditz.tech" },
+# ]
+
+# Optional vars (dashboard > Settings > Variables, or secrets):
+# SAAVN_API_BASE = "https://hamza-saavn-api.vercel.app"  # own Saavn API when redeployed
+# DL_API_KEY = "..."                                     # overrides the public dl key
