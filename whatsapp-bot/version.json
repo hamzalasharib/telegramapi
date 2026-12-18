@@ -1,10 +1,10 @@
 {
-  "version": "1.2.11",
+  "version": "1.2.12",
   "url": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
   "url_amd64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
   "url_arm64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot-arm64",
-  "sha256": "fafd169c6fadae03834bde2c9b83718893b527069f979fc30d0310061129a8d2",
-  "sha256_amd64": "fafd169c6fadae03834bde2c9b83718893b527069f979fc30d0310061129a8d2",
-  "sha256_arm64": "c47a3d1499b6afbbf8bfbc3721edf5227f2b1feb8709c0d77944073f4c803191",
-  "notes": "v1.2.11: anti-link fix \u2014 simple messages ab delete nahi honge. Sirf asal URL (http/https/www/domain.tld) delete hoga; mention/reply, numbers, dates, prices, file names safe hain. Admin/owner exempt."
+  "sha256": "8f5b817ef82a4b76d2134eeefce4cc708116e69c511d2e23134dd9cafb33a662",
+  "sha256_amd64": "8f5b817ef82a4b76d2134eeefce4cc708116e69c511d2e23134dd9cafb33a662",
+  "sha256_arm64": "77bb5107b8f68becf34d97a5bc65b0837589e21a8dcc80a8f2e2a3df27d74a6b",
+  "notes": "v1.2.12: download aur send limit 1.9 GB. Owner download aur .dl dono 1.9 GB tak, bari file disk par stream hoti hai, disk space check bhi hai."
 }
