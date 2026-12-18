@@ -1,10 +1,10 @@
 {
-  "version": "1.2.12",
+  "version": "1.2.13",
   "url": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
   "url_amd64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
   "url_arm64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot-arm64",
-  "sha256": "8f5b817ef82a4b76d2134eeefce4cc708116e69c511d2e23134dd9cafb33a662",
-  "sha256_amd64": "8f5b817ef82a4b76d2134eeefce4cc708116e69c511d2e23134dd9cafb33a662",
-  "sha256_arm64": "77bb5107b8f68becf34d97a5bc65b0837589e21a8dcc80a8f2e2a3df27d74a6b",
-  "notes": "v1.2.12: download aur send limit 1.9 GB. Owner download aur .dl dono 1.9 GB tak, bari file disk par stream hoti hai, disk space check bhi hai."
+  "sha256": "373525cbcb59a493f6dc50c66c0fa883768333de1f054d8e6347eb06a35ef128",
+  "sha256_amd64": "373525cbcb59a493f6dc50c66c0fa883768333de1f054d8e6347eb06a35ef128",
+  "sha256_arm64": "bc0ca8bb741cbd4e1847bc6d93e077b025d2e02958a12ebfd4f5aa6e14811b21",
+  "notes": "v1.2.13: download/upload progress animation \u2014 aik message edit ho kar bar, percent, size aur speed dikhata hai. Limit 1.9 GB."
 }
