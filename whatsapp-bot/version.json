@@ -1,10 +1,10 @@
 {
-  "version": "1.2.13",
+  "version": "1.2.14",
   "url": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
   "url_amd64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
   "url_arm64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot-arm64",
-  "sha256": "373525cbcb59a493f6dc50c66c0fa883768333de1f054d8e6347eb06a35ef128",
-  "sha256_amd64": "373525cbcb59a493f6dc50c66c0fa883768333de1f054d8e6347eb06a35ef128",
-  "sha256_arm64": "bc0ca8bb741cbd4e1847bc6d93e077b025d2e02958a12ebfd4f5aa6e14811b21",
-  "notes": "v1.2.13: download/upload progress animation \u2014 aik message edit ho kar bar, percent, size aur speed dikhata hai. Limit 1.9 GB."
+  "sha256": "5abc33e3e40feca286aeb20cd9d2bfd0304dd2e2db90212c58016db188e5e702",
+  "sha256_amd64": "5abc33e3e40feca286aeb20cd9d2bfd0304dd2e2db90212c58016db188e5e702",
+  "sha256_arm64": "905b5b2cf4463f47456e3b563876a4f312d5d5f95eebe1098bdff5d84dd37374",
+  "notes": "v1.2.14: payment message mein chhupaya spam link bhi anti-link pakrega; settings ab per-group hain, jis group mein on/off karo sirf wohi badlega."
 }
