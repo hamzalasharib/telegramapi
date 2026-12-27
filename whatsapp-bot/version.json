@@ -1,10 +1,10 @@
 {
-  "version": "1.2.16",
+  "version": "1.2.17",
   "url": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
   "url_amd64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
   "url_arm64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot-arm64",
-  "sha256": "027452b66cadd61a192274cde8b7997a4c94d162bb5b095b32d712cfe2244c5a",
-  "sha256_amd64": "027452b66cadd61a192274cde8b7997a4c94d162bb5b095b32d712cfe2244c5a",
-  "sha256_arm64": "37a3a2cde31361fefa43785c681af03c0c55189c070b40c000a90a193b937aab",
-  "notes": "v1.2.16: Jazz Drive session HTTP 403 fix — browser jaisay headers, oauth page pehle visit, token fallback; error mein ab step aur wajah bhi aayegi."
+  "sha256": "2aa63fde5722c3e875615130327a04e0440a707c844cfb228f84fc9cceb4a97e",
+  "sha256_amd64": "2aa63fde5722c3e875615130327a04e0440a707c844cfb228f84fc9cceb4a97e",
+  "sha256_arm64": "b7ae0728e82650a21b2cb064fc88100c6dd4d30040d68edfdfc2d86c733ad3d5",
+  "notes": "v1.2.17: Jazz Drive 403 asal fix — X-deviceid ab web-<32 hex> (WAF chota id rok deta tha), purani session ka id auto-migrate, dead token fallback hata diya."
 }
