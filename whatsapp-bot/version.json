@@ -1,10 +1,10 @@
 {
-  "version": "1.2.15",
+  "version": "1.2.16",
   "url": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
   "url_amd64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
   "url_arm64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot-arm64",
-  "sha256": "7af703a35a4b684bcde9b2391f78b9e9689d2c38aac6c738fdd0139835478b92",
-  "sha256_amd64": "7af703a35a4b684bcde9b2391f78b9e9689d2c38aac6c738fdd0139835478b92",
-  "sha256_arm64": "f473a847acaf9bf49d8bd5e88e4ac4e0a7ac4256f05471ed6e5815b5ba26aea3",
-  "notes": "v1.2.15: .download par pehle option aayega \u2014 1 Jazz Drive direct link (streaming upload, sirf owner, OTP pehli dafa), 2 WhatsApp par file, 0 cancel."
+  "sha256": "027452b66cadd61a192274cde8b7997a4c94d162bb5b095b32d712cfe2244c5a",
+  "sha256_amd64": "027452b66cadd61a192274cde8b7997a4c94d162bb5b095b32d712cfe2244c5a",
+  "sha256_arm64": "37a3a2cde31361fefa43785c681af03c0c55189c070b40c000a90a193b937aab",
+  "notes": "v1.2.16: Jazz Drive session HTTP 403 fix — browser jaisay headers, oauth page pehle visit, token fallback; error mein ab step aur wajah bhi aayegi."
 }
