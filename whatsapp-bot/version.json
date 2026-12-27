@@ -1,10 +1,10 @@
 {
-  "version": "1.2.17",
+  "version": "1.2.18",
   "url": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
   "url_amd64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
   "url_arm64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot-arm64",
-  "sha256": "2aa63fde5722c3e875615130327a04e0440a707c844cfb228f84fc9cceb4a97e",
-  "sha256_amd64": "2aa63fde5722c3e875615130327a04e0440a707c844cfb228f84fc9cceb4a97e",
-  "sha256_arm64": "b7ae0728e82650a21b2cb064fc88100c6dd4d30040d68edfdfc2d86c733ad3d5",
-  "notes": "v1.2.17: Jazz Drive 403 asal fix — X-deviceid ab web-<32 hex> (WAF chota id rok deta tha), purani session ka id auto-migrate, dead token fallback hata diya."
+  "sha256": "84d433d5631ad1a0b23e4c1160fdb035e9d9f714baac9f3b7a614d0c0916ae15",
+  "sha256_amd64": "84d433d5631ad1a0b23e4c1160fdb035e9d9f714baac9f3b7a614d0c0916ae15",
+  "sha256_arm64": "36ede264804507d3e8bac6a6d9b86819d9981c697835dea35f8cdc6553ef30c1",
+  "notes": "v1.2.18: Jazz Drive WAF 403 self-heal — OTP se pehle preflight, deviceid roka jaye to bina deviceid chalega; error mein version/deviceid shape bhi aayegi."
 }
