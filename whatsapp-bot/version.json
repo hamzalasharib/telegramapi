@@ -1,10 +1,10 @@
 {
-  "version": "1.2.18",
+  "version": "1.2.19",
   "url": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
   "url_amd64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
   "url_arm64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot-arm64",
-  "sha256": "84d433d5631ad1a0b23e4c1160fdb035e9d9f714baac9f3b7a614d0c0916ae15",
-  "sha256_amd64": "84d433d5631ad1a0b23e4c1160fdb035e9d9f714baac9f3b7a614d0c0916ae15",
-  "sha256_arm64": "36ede264804507d3e8bac6a6d9b86819d9981c697835dea35f8cdc6553ef30c1",
-  "notes": "v1.2.18: Jazz Drive WAF 403 self-heal — OTP se pehle preflight, deviceid roka jaye to bina deviceid chalega; error mein version/deviceid shape bhi aayegi."
+  "sha256": "2499617176906c22e74fd153b91ebc2ccdfa16238fcaeae843f2916fd09c3170",
+  "sha256_amd64": "2499617176906c22e74fd153b91ebc2ccdfa16238fcaeae843f2916fd09c3170",
+  "sha256_arm64": "a329b0fdc8ac2f1b1b6c6cc0a9937c1e51b287720815ed3955554ffe30bcff5c",
+  "notes": "v1.2.19: Jazz Drive relay via hamzaeditz.tech (panel IP WAF-blocked); owner .jazzrelay <token> se on karo, .jazzrelay off band. Relay par ~100MB se bari file nahi jayegi."
 }
