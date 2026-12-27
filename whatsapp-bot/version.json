@@ -1,10 +1,10 @@
 {
-  "version": "1.2.14",
+  "version": "1.2.15",
   "url": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
   "url_amd64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
   "url_arm64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot-arm64",
-  "sha256": "5abc33e3e40feca286aeb20cd9d2bfd0304dd2e2db90212c58016db188e5e702",
-  "sha256_amd64": "5abc33e3e40feca286aeb20cd9d2bfd0304dd2e2db90212c58016db188e5e702",
-  "sha256_arm64": "905b5b2cf4463f47456e3b563876a4f312d5d5f95eebe1098bdff5d84dd37374",
-  "notes": "v1.2.14: payment message mein chhupaya spam link bhi anti-link pakrega; settings ab per-group hain, jis group mein on/off karo sirf wohi badlega."
+  "sha256": "7af703a35a4b684bcde9b2391f78b9e9689d2c38aac6c738fdd0139835478b92",
+  "sha256_amd64": "7af703a35a4b684bcde9b2391f78b9e9689d2c38aac6c738fdd0139835478b92",
+  "sha256_arm64": "f473a847acaf9bf49d8bd5e88e4ac4e0a7ac4256f05471ed6e5815b5ba26aea3",
+  "notes": "v1.2.15: .download par pehle option aayega \u2014 1 Jazz Drive direct link (streaming upload, sirf owner, OTP pehli dafa), 2 WhatsApp par file, 0 cancel."
 }
