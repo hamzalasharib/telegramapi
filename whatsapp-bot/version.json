@@ -1,10 +1,1 @@
-{
-  "version": "1.2.20",
-  "url": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
-  "url_amd64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
-  "url_arm64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot-arm64",
-  "sha256": "a3003073389bc531c2a7f70dfc8d758f90be0bce0fc90da4f96d760583cfdfcd",
-  "sha256_amd64": "a3003073389bc531c2a7f70dfc8d758f90be0bce0fc90da4f96d760583cfdfcd",
-  "sha256_arm64": "4efa9fc9bb2962b27fd1b2517484cc09d8db7820aca94a27d6515acf6f9ea781",
-  "notes": "v1.2.20: Jazz Drive wala option hata diya. .download / owner DM link ya media ab seedha WhatsApp par file bhejta hai, koi option nahi poochta. Failure par 2 = dobara try, 0 = cancel."
-}
+{"notes":"v1.3.0 CypherX-style features: antiflood, badword (per-group list), antidelete/antiedit, inactive/kickinactive (confirm-safe), grouplink/resetlink, roundsticker, toaudio/tomp3/tovideo, stickerpack metadata, song/play, anticall, autoview/autoreact/autosave status, schedulemsg/remind (restart-safe), rank, getid. Naye moderation/auto toggles default OFF (antidelete ON, purana behaviour). Jazz Drive wapis nahi aaya.","sha256":"14e24863d9712a070434f5ff175add93f0df4c7fddbc5b965ee40b8d6091ea66","sha256_amd64":"14e24863d9712a070434f5ff175add93f0df4c7fddbc5b965ee40b8d6091ea66","sha256_arm64":"679fdab3acc5d23604db27ad415c9b512ebbcf72f177d12de2f205051db7e8d7","url":"https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot","url_amd64":"https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot","url_arm64":"https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot-arm64","version":"1.3.0"}
