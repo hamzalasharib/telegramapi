@@ -1,10 +1,10 @@
 {
-  "version": "1.2.19",
+  "version": "1.2.20",
   "url": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
   "url_amd64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot",
   "url_arm64": "https://raw.githubusercontent.com/hamzalasharib/telegramapi/main/whatsapp-bot/whatsapp-bot-arm64",
-  "sha256": "2499617176906c22e74fd153b91ebc2ccdfa16238fcaeae843f2916fd09c3170",
-  "sha256_amd64": "2499617176906c22e74fd153b91ebc2ccdfa16238fcaeae843f2916fd09c3170",
-  "sha256_arm64": "a329b0fdc8ac2f1b1b6c6cc0a9937c1e51b287720815ed3955554ffe30bcff5c",
-  "notes": "v1.2.19: Jazz Drive relay via hamzaeditz.tech (panel IP WAF-blocked); owner .jazzrelay <token> se on karo, .jazzrelay off band. Relay par ~100MB se bari file nahi jayegi."
+  "sha256": "a3003073389bc531c2a7f70dfc8d758f90be0bce0fc90da4f96d760583cfdfcd",
+  "sha256_amd64": "a3003073389bc531c2a7f70dfc8d758f90be0bce0fc90da4f96d760583cfdfcd",
+  "sha256_arm64": "4efa9fc9bb2962b27fd1b2517484cc09d8db7820aca94a27d6515acf6f9ea781",
+  "notes": "v1.2.20: Jazz Drive wala option hata diya. .download / owner DM link ya media ab seedha WhatsApp par file bhejta hai, koi option nahi poochta. Failure par 2 = dobara try, 0 = cancel."
 }
